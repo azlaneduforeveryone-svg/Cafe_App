@@ -61,7 +61,7 @@ export default async function Landing() {
       </header>
       <BrandIntro label={t.brand} />
 
-      <main className="flex-1">
+      <main id="main" className="flex-1">
         <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20 grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-6">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ember/10 text-ember text-xs font-bold">

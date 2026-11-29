@@ -13,7 +13,7 @@ export default async function MenuPage() {
   return (
     <LocaleRoot locale={locale}>
       <HostTopBar t={t} locale={locale} restaurant={restaurant} active="menu" />
-      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6 space-y-4">
+      <main id="main" className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6 space-y-4">
         <div>
           <h1 className="display text-2xl font-bold">{t.menuTitle}</h1>
           <p className="text-sm text-stone-500 mt-1">{t.menuSub}</p>

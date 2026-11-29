@@ -25,7 +25,7 @@ export default async function AdminBillingPage({ searchParams }: { searchParams:
 
   return (
     <div dir="ltr" lang="en" className="min-h-screen bg-cream">
-      <main className="max-w-6xl mx-auto px-4 py-8 space-y-6 text-sm">
+      <main id="main" className="max-w-6xl mx-auto px-4 py-8 space-y-6 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-2xl font-extrabold">Billing admin</h1>
           <nav className="flex gap-4 font-bold">

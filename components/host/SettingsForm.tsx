@@ -13,6 +13,7 @@ interface Values {
   nameAr: string;
   nameUr: string;
   sections: Section[];
+  guestOpenDefault: boolean;
   gracePeriodMin: number;
   minutesPerParty: number;
 }
@@ -63,10 +64,14 @@ export function SettingsForm({ t, initial }: { t: Dict; initial: Values }) {
       <Card title={t.sectionsTitle} help={t.sectionsHelp}>
         <div className="space-y-2">
           {v.sections.map((s, i) => (
-            <div key={s.id} className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 items-center">
+            <div key={s.id} className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_1fr_auto_auto] gap-2 items-center">
               <input aria-label={`${t.nameEn} ${i + 1}`} required maxLength={40} value={s.en} onChange={(e) => setSection(i, { en: e.target.value })} dir="ltr" className={input} placeholder={t.nameEn} />
               <input aria-label={`${t.nameAr} ${i + 1}`} maxLength={40} value={s.ar} onChange={(e) => setSection(i, { ar: e.target.value })} dir="rtl" className={input} placeholder={t.nameAr} />
               <input aria-label={`${t.nameUr} ${i + 1}`} maxLength={40} value={s.ur} onChange={(e) => setSection(i, { ur: e.target.value })} dir="rtl" className={input} placeholder={t.nameUr} />
+              <label className="flex items-center gap-1.5 text-[11px] font-semibold text-stone-600 whitespace-nowrap" title={t.guestOpenHelp}>
+                <input type="checkbox" checked={s.guestOpen === true} onChange={(e) => setSection(i, { guestOpen: e.target.checked })} className="w-4 h-4 accent-ember" />
+                {t.guestOpenShort}
+              </label>
               <button
                 type="button"
                 aria-label={t.remove}
@@ -90,6 +95,14 @@ export function SettingsForm({ t, initial }: { t: Dict; initial: Values }) {
             {t.addSection}
           </button>
         )}
+        {/* SEC-08: who opens a table. Staff-opened sections ignore a scan until staff seat a party there. */}
+        <div className="mt-4 p-3 rounded-xl bg-cream border border-line text-xs text-stone-600 space-y-2">
+          <p>{t.guestOpenHelp}</p>
+          <label className="flex items-center gap-2 font-semibold text-stone-700">
+            <input type="checkbox" checked={v.guestOpenDefault} onChange={(e) => set("guestOpenDefault", e.target.checked)} className="w-4 h-4 accent-ember" />
+            {t.guestOpenNoSection}
+          </label>
+        </div>
       </Card>
 
       <Card title={t.timingTitle}>

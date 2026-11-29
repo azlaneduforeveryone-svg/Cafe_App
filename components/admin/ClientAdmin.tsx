@@ -131,7 +131,7 @@ export function ClientAdmin({ clients }: { clients: ClientRow[] }) {
 
         <Section title="Owner">
           <Field label="Owner name *" name="ownerName" required maxLength={60} />
-          <Field label="Owner mobile or email *" name="ownerContact" required maxLength={120} placeholder="05xxxxxxxx or name@example.com" />
+          <Field label="Owner mobile or email *" name="ownerContact" required maxLength={120} placeholder="05xxxxxxxx, 03xxxxxxxxx or name@example.com" />
         </Section>
 
         {error && (

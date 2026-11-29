@@ -35,7 +35,7 @@ async function post(url: string, body?: unknown, method = "POST") {
 }
 
 export function FloorView({ t, locale, initial }: { t: Dict; locale: Locale; initial: FloorSnapshot }) {
-  const { data, gone, clockOffset, refresh } = useLive("/api/host/floor", initial);
+  const { data, gone, clockOffset, refresh, patch } = useLive("/api/host/floor", initial);
   const now = useNow(clockOffset);
   const router = useRouter();
   const d = t as unknown as Record<string, string>;
@@ -69,6 +69,12 @@ export function FloorView({ t, locale, initial }: { t: Dict; locale: Locale; ini
   };
   const errText = (code?: string) =>
     code === "table_busy" ? t.errTableBusy : code === "duplicate_table" ? t.errDuplicateTable : code === "empty_bill" ? t.billErr_empty_bill : t.errorGeneric;
+  // Resolving a call removes it from the screen at once (QA report BUG-01); the refresh confirms it.
+  function resolveAlert(id: string) {
+    patch((d) => ({ ...d, tables: d.tables.map((tb) => ({ ...tb, alerts: tb.alerts.filter((x) => x.id !== id) })) }));
+    void run(`/api/host/floor/alerts/${id}`, { action: "resolve" });
+  }
+
   // The same tap while the first one is still on its way is ignored (no double orders or closes).
   const inFlight = useRef(new Set<string>());
   async function run(url: string, body?: unknown, method?: string) {
@@ -96,7 +102,7 @@ export function FloorView({ t, locale, initial }: { t: Dict; locale: Locale; ini
   }
 
   return (
-    <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-5">
+    <main id="main" className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-5">
       {/* Shift header */}
       <div className={`grid grid-cols-2 gap-3 ${data.kpis.revenueToday === null ? "lg:grid-cols-4" : "lg:grid-cols-5"}`}>
         <Kpi label={t.kpiActiveTables} value={`${data.kpis.activeTables}/${data.kpis.totalTables}`} />
@@ -135,7 +141,7 @@ export function FloorView({ t, locale, initial }: { t: Dict; locale: Locale; ini
                   <span className="text-xs font-mono ltr" suppressHydrationWarning>
                     {mmss((now - a.createdAt) / 1000)}
                   </span>
-                  <button type="button" onClick={() => run(`/api/host/floor/alerts/${a.id}`, { action: "resolve" })} className="px-2.5 py-1 rounded-full bg-white text-red-700 text-xs font-extrabold">
+                  <button type="button" onClick={() => resolveAlert(a.id)} className="px-2.5 py-1 rounded-full bg-white text-red-700 text-xs font-extrabold">
                     {t.resolve}
                   </button>
                 </div>
@@ -225,7 +231,7 @@ export function FloorView({ t, locale, initial }: { t: Dict; locale: Locale; ini
                   onSeat={() => setSeating(tb)}
                   onOpen={() => run(`/api/host/floor/tables/${tb.id}`, { action: "open" })}
                   onClose={() => run(`/api/host/floor/tables/${tb.id}`, { action: "close" })}
-                  onResolve={(a) => run(`/api/host/floor/alerts/${a.id}`, { action: "resolve" })}
+                  onResolve={(a) => resolveAlert(a.id)}
                   onServed={(id) => run(`/api/host/orders/${id}`, { action: "served" })}
                   onPay={() => setPaying(tb)}
                   may={may}
@@ -353,7 +359,10 @@ function TableCard({
             {tb.staffName && <span className={mine ? "font-extrabold text-ember" : ""}>· {mine ? `${tb.staffName} (${t.mineLbl})` : tb.staffName}</span>}
           </p>
         </div>
-        <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.badge}`}>{d[`tst_${tb.status}`]}</span>
+        {/* An open table with nothing ordered yet says "Open", not "Ordering" (QA report BUG-15). */}
+        <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.badge}`}>
+          {tb.status === "ordering" && !tb.orders.some((o) => o.status !== "cancelled") ? t.tst_open : d[`tst_${tb.status}`]}
+        </span>
       </div>
 
       {tb.session && (

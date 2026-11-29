@@ -75,8 +75,12 @@ export function TableGuest({ t, locale, initial }: { t: Dict; locale: Locale; in
     <GuestFrame t={t} locale={locale} restaurant={data.restaurant}>
       <div className="flex-1 flex flex-col gap-4 py-4 pb-24">
         <div className="text-center space-y-1">
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-stone-500">{t.tableOrderTitle}</p>
+          {/* No menu and nothing ordered: a welcome, not an "order" screen (QA report BUG-02). */}
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-stone-500">
+            {data.hasMenu || shown.length > 0 ? t.tableOrderTitle : t.seatedWelcomeTitle}
+          </p>
           <h1 className="display text-3xl font-bold">{fmt(t.tableWelcome, { n: data.table.number })}</h1>
+          {!data.hasMenu && shown.length === 0 && <p className="text-sm text-stone-600">{t.seatedWelcomeBody}</p>}
         </div>
 
         {notice && (

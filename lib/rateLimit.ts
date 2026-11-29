@@ -11,6 +11,7 @@ import { adminClient } from "./supabase/admin";
  */
 
 const hash = (s: string) => createHash("sha256").update(s).digest("base64url").slice(0, 32);
+const keyOf = (l: Limit) => `${l.key.split(":")[0]}:${hash(l.key)}`;
 
 /** The visitor's IP as Vercel reports it (Vercel sets x-forwarded-for itself). */
 export async function clientIp(): Promise<string> {
@@ -20,12 +21,30 @@ export async function clientIp(): Promise<string> {
 
 export type Limit = { key: string; windowSec: number; max: number };
 
+/**
+ * Checks limits WITHOUT counting a hit (true = already over a limit). Used with overLimit() after
+ * a failure, so for example only wrong passwords count, not successful logins.
+ */
+export async function alreadyLimited(...limits: Limit[]): Promise<boolean> {
+  const results = await Promise.all(
+    limits.map(async (l) => {
+      const { data, error } = await adminClient().rpc("tp_rate_peek", { p_key: keyOf(l), p_window_seconds: l.windowSec, p_max: l.max });
+      if (error) {
+        console.error("[tablepulse] rate limit check failed:", error.message);
+        return true; // allowed
+      }
+      return data === true;
+    }),
+  );
+  return results.some((ok) => !ok);
+}
+
 /** Counts one hit on every limit. Returns true if any limit is now exceeded. */
 export async function overLimit(...limits: Limit[]): Promise<boolean> {
   const results = await Promise.all(
     limits.map(async (l) => {
       const { data, error } = await adminClient().rpc("tp_rate_limit", {
-        p_key: `${l.key.split(":")[0]}:${hash(l.key)}`,
+        p_key: keyOf(l),
         p_window_seconds: l.windowSec,
         p_max: l.max,
       });

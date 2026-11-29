@@ -31,6 +31,7 @@ export default async function StaffPage() {
         isPro={ctx.restaurant.plan === "pro"}
         currency={currencyOf(ctx.restaurant)}
         waiterScope={ctx.restaurant.waiterScope}
+        country={ctx.restaurant.country}
         initial={team}
         activity={activity}
         devices={devices}

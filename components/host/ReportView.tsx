@@ -29,7 +29,7 @@ export function ReportView({ t, locale, rep, alerts, today }: { t: Dict; locale:
   const cur = rep.currency;
   const exportQs = `from=${range.from}&to=${range.to}`;
   return (
-    <main className="flex-1 max-w-6xl w-full min-w-0 mx-auto px-3 sm:px-6 py-6 space-y-5">
+    <main id="main" className="flex-1 max-w-6xl w-full min-w-0 mx-auto px-3 sm:px-6 py-6 space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="display text-2xl font-bold">{t.reportsTitle}</h1>

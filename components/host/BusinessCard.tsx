@@ -9,7 +9,18 @@ const input = "w-full px-3 py-2.5 rounded-xl bg-white border border-line text-sm
 type State = "idle" | "saving" | "saved" | string;
 
 /** Guest-facing contact for owner and manager; the legal block is only rendered (and only sent) for the owner. */
-export function BusinessCard({ t, contact, legal }: { t: Dict; contact: { phone: string; address: string; city: string }; legal: { legalName: string; crNumber: string; vatNumber: string } | null }) {
+export function BusinessCard({
+  t,
+  contact,
+  legal,
+  country,
+}: {
+  t: Dict;
+  contact: { phone: string; address: string; city: string };
+  legal: { legalName: string; crNumber: string; vatNumber: string } | null;
+  /** Pakistan uses NTN and STRN, Saudi Arabia CR and VAT (QA report BUG-14). Same stored fields. */
+  country: "SA" | "PK";
+}) {
   return (
     <div className="space-y-5">
       <Form t={t} method="PUT" title={t.bizContactTitle} help={t.bizContactHelp}>
@@ -24,8 +35,8 @@ export function BusinessCard({ t, contact, legal }: { t: Dict; contact: { phone:
           <div className="sm:col-span-2">
             <Field label={t.bizLegalName} name="legalName" defaultValue={legal.legalName} maxLength={120} />
           </div>
-          <Field label={t.bizCr} name="crNumber" defaultValue={legal.crNumber} maxLength={30} pattern="[A-Za-z0-9-]*" ltr />
-          <Field label={t.bizVat} name="vatNumber" defaultValue={legal.vatNumber} maxLength={30} pattern="[A-Za-z0-9-]*" ltr />
+          <Field label={country === "PK" ? t.bizNtn : t.bizCr} name="crNumber" defaultValue={legal.crNumber} maxLength={30} pattern="[A-Za-z0-9-]*" ltr />
+          <Field label={country === "PK" ? t.bizStrn : t.bizVat} name="vatNumber" defaultValue={legal.vatNumber} maxLength={30} pattern="[A-Za-z0-9-]*" ltr />
         </Form>
       )}
     </div>

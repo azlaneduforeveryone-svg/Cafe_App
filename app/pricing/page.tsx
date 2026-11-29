@@ -11,6 +11,7 @@ import { fmt } from "@/lib/format";
 import { dict } from "@/lib/i18n";
 import { HOST_COOKIE, hostLocale } from "@/lib/locale";
 import { PRICING, money } from "@/lib/pricing";
+import { paymentsLive } from "@/lib/billing";
 import { FREE_LIMIT } from "@/lib/queue";
 import type { Country } from "@/lib/types";
 import { LegalLinks } from "@/components/LegalLinks";
@@ -24,9 +25,11 @@ export const metadata: Metadata = {
 
 
 export default async function PricingPage({ searchParams }: { searchParams: Promise<{ region?: string }> }) {
-  const { region: q } = await searchParams;
+  const { region: raw } = await searchParams;
+  const q = typeof raw === "string" ? raw.toUpperCase() : undefined; // ?region=sa works too (QA report BUG-16)
   const locale = await hostLocale();
   const t = dict(locale);
+  const live = paymentsLive();
   const ctx = await getStaff();
   const region: Country = q === "SA" || q === "PK" ? q : ctx?.restaurant.country ?? (locale === "ar" ? "SA" : "PK");
   const p = PRICING[region];
@@ -51,7 +54,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
         </header>
       )}
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <main id="main" className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10 space-y-8">
         <div className="text-center space-y-3">
           <h1 className="display text-3xl sm:text-4xl font-bold">{t.plansTitle}</h1>
           <p className="text-stone-600">{t.plansSub}</p>
@@ -168,7 +171,9 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
             </div>
             <div className="mt-5 pt-3 border-t border-stone-100">
               <p className="text-[11px] font-bold text-stone-500 mb-1">{t.payMethods}</p>
-              {p.methods.length > 0 ? (
+              {!live ? (
+                <p className="text-[11px] text-stone-500">{t.payMethodsSoon}</p>
+              ) : p.methods.length > 0 ? (
                 <p className="text-[11px] text-stone-500 ltr">{p.methods.join(" • ")}</p>
               ) : (
                 <p className="text-[11px] text-stone-500">{t.payMethodsInvoice}</p>

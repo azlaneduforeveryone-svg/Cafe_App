@@ -5,7 +5,6 @@ import { DEMO_SLUG } from "./demo";
 import { PHONE_DOMAIN } from "./staff";
 import { PRICING, money } from "./pricing";
 import { canPayOnline } from "./billing";
-import { safepayConfig } from "./safepay";
 import type { Country } from "./types";
 
 /**
@@ -108,13 +107,13 @@ function compose(step: Step, r: Row, now: number) {
   const p = PRICING[r.country];
   const price = money(p.pro, p.currency);
   // Point owners to card checkout only when it takes real payments (not Safepay's test mode).
-  const online = canPayOnline(r.country) && safepayConfig().env === "production";
+  const online = canPayOnline(r.country);
   const ends = new Date(r.trial_ends_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: r.country === "SA" ? "Asia/Riyadh" : "Asia/Karachi" });
   const days = Math.max(1, Math.ceil((Date.parse(r.trial_ends_at) - now) / DAY));
   const billing = `${SITE}/dashboard/billing`;
   const howToPay = online
     ? `Subscribe from your Plans page for ${price} a month. You can cancel any time.`
-    : `To continue on Pro (${price} a month), reply to this email or write to billing@tableandbell.com and we will send you an invoice for bank transfer.`;
+    : `Paid plans (Pro is ${price} a month) open soon. We will email you as soon as you can subscribe. Questions? Just reply to this email.`;
 
   const subject =
     step === "3d"

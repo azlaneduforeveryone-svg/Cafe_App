@@ -15,7 +15,7 @@ export function AuthShell({ t, locale, title, sub, children }: { t: Dict; locale
           <LangSwitch current={locale} cookie={HOST_COOKIE} />
         </div>
       </header>
-      <main className="flex-1 flex items-center justify-center px-4 py-10">
+      <main id="main" className="flex-1 flex items-center justify-center px-4 py-10">
         <div className="w-full max-w-md bg-white rounded-3xl border border-line shadow-xl p-6 sm:p-8">
           <h1 className="display text-2xl font-bold">{title}</h1>
           <p className="text-sm text-stone-500 mt-1 mb-6">{sub}</p>

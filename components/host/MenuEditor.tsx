@@ -301,7 +301,7 @@ function Categories({
           {LANGS.map(({ key, dir, lang }) => (
             <input
               key={key}
-              required
+              required={key === "En"}
               maxLength={40}
               dir={dir}
               lang={lang}
@@ -452,6 +452,7 @@ function ItemModal({
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((p) => ({ ...p, [k]: v }));
 
   async function onFile(file: File | undefined) {
@@ -483,7 +484,11 @@ function ItemModal({
     const r = await send(item ? `/api/host/menu/items/${item.id}` : "/api/host/menu/items", item ? "PUT" : "POST", body);
     setBusy(false);
     if (r.ok) onSaved();
-    else setError(errorText(t, r.error));
+    else {
+      setError(errorText(t, r.error));
+      // Show the error where the owner is looking, at the top of the form (QA report BUG-05).
+      requestAnimationFrame(() => errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    }
   }
 
   const label = (key: "En" | "Ar" | "Ur") => (key === "En" ? t.nameEn : key === "Ar" ? t.nameAr : t.nameUr);
@@ -491,6 +496,11 @@ function ItemModal({
   return (
     <Modal title={item ? t.editItem : t.newItem} onClose={onClose} closeLabel={t.close} wide>
       <form onSubmit={save} className="space-y-4">
+        {error && (
+          <p ref={errorRef} role="alert" className="text-sm font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+            {error}
+          </p>
+        )}
         <div className="flex items-center gap-4">
           <div className="w-24 h-24 rounded-2xl border border-line bg-cream overflow-hidden flex items-center justify-center shrink-0">
             {d.imageUrl ? (
@@ -528,8 +538,11 @@ function ItemModal({
           <div className="grid sm:grid-cols-3 gap-2">
             {LANGS.map(({ key, dir, lang }) => (
               <label key={key} className="block">
-                <span className="block text-[11px] text-stone-500 mb-0.5">{label(key)}</span>
-                <input required maxLength={80} dir={dir} lang={lang} value={d[`name${key}`]} onChange={(e) => set(`name${key}`, e.target.value)} className={input} />
+                <span className="block text-[11px] text-stone-500 mb-0.5">
+                  {label(key)}
+                  {key !== "En" && ` (${t.optional})`}
+                </span>
+                <input required={key === "En"} maxLength={80} dir={dir} lang={lang} value={d[`name${key}`]} onChange={(e) => set(`name${key}`, e.target.value)} className={input} />
               </label>
             ))}
           </div>
@@ -542,7 +555,7 @@ function ItemModal({
               <label key={key} className="block">
                 <span className="block text-[11px] text-stone-500 mb-0.5">{label(key)}</span>
                 <textarea
-                  required
+                  required={key === "En"}
                   maxLength={300}
                   rows={3}
                   dir={dir}
@@ -730,11 +743,6 @@ function ItemModal({
           />
         </fieldset>
 
-        {error && (
-          <p role="alert" className="text-sm font-semibold text-red-700">
-            {error}
-          </p>
-        )}
         <div className="flex justify-end gap-2 pt-1">
           <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-xl text-xs font-bold text-stone-600 hover:bg-stone-100">
             {t.cancel}

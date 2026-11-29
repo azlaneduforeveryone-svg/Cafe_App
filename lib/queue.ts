@@ -47,6 +47,7 @@ export interface RestaurantRow {
   sections: Section[];
   grace_period_min: number;
   minutes_per_party: number;
+  guest_open_default?: boolean | null;
   plan: Plan;
   pro_until?: string | null;
   trial_ends_at?: string | null;
@@ -54,6 +55,7 @@ export interface RestaurantRow {
   alerts_period: string;
   next_ticket: number;
   now_serving: number;
+  now_serving_at?: string | null;
   created_at: string;
   logo_path: string | null;
   meal_periods?: MealPeriod[] | null;
@@ -111,6 +113,7 @@ export function toRestaurant(row: RestaurantRow): Restaurant {
     country: row.country,
     sections: Array.isArray(row.sections) ? row.sections : [],
     gracePeriodMin: row.grace_period_min,
+    guestOpenDefault: row.guest_open_default === true,
     minutesPerParty: row.minutes_per_party,
     plan: isPro ? "pro" : "free",
     basePlan: row.plan,
@@ -119,7 +122,8 @@ export function toRestaurant(row: RestaurantRow): Restaurant {
     alertsUsed: row.alerts_used,
     alertsPeriod: row.alerts_period,
     nextTicket: row.next_ticket,
-    nowServing: row.now_serving,
+    // A number from before today's 4 am (restaurant time) is yesterday's: show nothing yet.
+    nowServing: row.now_serving_at && Date.parse(row.now_serving_at) >= businessDayStart(row.country) ? row.now_serving : 0,
     createdAt: Date.parse(row.created_at),
     logoPath: row.logo_path ?? null,
     mealPeriods: Array.isArray(row.meal_periods) ? row.meal_periods : [],
@@ -239,6 +243,13 @@ export function toPublic(r: Restaurant): PublicRestaurant {
     loyaltyMode: r.loyalty.mode,
     poweredBy: r.plan === "free" && !isDemoRestaurant(r),
   };
+}
+
+/** Start of the restaurant's business day: 4 am local time, matching Reports (QA report NEW-03). */
+export function businessDayStart(country: Country, now = Date.now()) {
+  const offset = (country === "SA" ? 3 : 5) * 3_600_000;
+  const fourAm = 4 * 3_600_000;
+  return Math.floor((now + offset - fourAm) / 86_400_000) * 86_400_000 - offset + fourAm;
 }
 
 /** Midnight in the restaurant's own time zone (neither country uses daylight saving). */
@@ -502,6 +513,9 @@ export async function hostAction(r: Restaurant, entryId: string, action: HostAct
       .select("ticket_number")
       .maybeSingle();
     if (walk) {
+      // "Now serving" moves for walk-ins too (QA report NEW-03).
+      const n = (walk as { ticket_number: number }).ticket_number;
+      await adminClient().from("restaurants").update({ now_serving: n }).eq("id", r.id).lt("now_serving", n);
       await broadcastChange(r.id);
       return { ok: true, value: { ticketNumber: (walk as { ticket_number: number }).ticket_number } };
     }
@@ -567,6 +581,7 @@ export interface SettingsInput {
   nameAr?: unknown;
   nameUr?: unknown;
   sections?: unknown;
+  guestOpenDefault?: unknown;
   gracePeriodMin?: unknown;
   minutesPerParty?: unknown;
 }
@@ -589,11 +604,12 @@ export async function updateSettings(r: Restaurant, input: SettingsInput): Promi
       const en = str(s.en, 40);
       if (!en) continue;
       const id = typeof s.id === "string" && /^[a-z0-9-]{1,40}$/.test(s.id) ? s.id : `s-${crypto.randomUUID().slice(0, 8)}`;
-      sections.push({ id, en, ar: str(s.ar, 40) || en, ur: str(s.ur, 40) || en });
+      sections.push({ id, en, ar: str(s.ar, 40) || en, ur: str(s.ur, 40) || en, guestOpen: s.guestOpen === true });
     }
     if (!sections.length) return fail("section_required", 400);
     patch.sections = sections;
   }
+  if (typeof input.guestOpenDefault === "boolean") patch.guest_open_default = input.guestOpenDefault;
   const grace = clampInt(input.gracePeriodMin, 1, 30);
   const turn = clampInt(input.minutesPerParty, 1, 60);
   if (grace !== null) patch.grace_period_min = grace;

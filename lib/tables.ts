@@ -236,10 +236,14 @@ export async function setWifi(r: Restaurant, b: Record<string, unknown>): Promis
 // Guest side
 // ---------------------------------------------------------------------------
 
-/** QR scan: checks the table secret and returns the session token to put in the cookie. */
-export async function scanTable(tableId: string, secret: string): Promise<{ token: string; restaurantId: string } | null> {
+/**
+ * QR scan: checks the table secret and returns the session token to put in the cookie.
+ * "staff_open": the table is closed and its section is staff-opened (SEC-08), so the guest waits.
+ */
+export async function scanTable(tableId: string, secret: string): Promise<{ token: string; restaurantId: string } | "staff_open" | null> {
   if (!UUID.test(tableId) || !/^[0-9a-f]{32}$/.test(secret)) return null;
   const { data, error } = await adminClient().rpc("tp_scan_table", { p_table_id: tableId, p_secret: secret, p_hours: SESSION_HOURS }).single();
+  if (error?.message?.includes("staff_open")) return "staff_open";
   if (error || !data) return null;
   const s = data as SessionRow;
   await broadcastChange(s.restaurant_id);

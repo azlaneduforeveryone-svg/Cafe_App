@@ -49,7 +49,12 @@ export function billingConfig() {
 export const priceOf = (c: Country) => ({ amount: PRICING[c].pro, currency: PRICING[c].currency });
 
 /** Card subscriptions are available only where a gateway is connected (Safepay: Pakistan, PKR). */
-export const canPayOnline = (c: Country) => c === "PK" && safepayConfig().ready;
+/**
+ * Card checkout only when Safepay takes real payments. In Safepay's test mode no restaurant is
+ * sent to a checkout that can't charge them; the Plans page says online payment is coming soon.
+ */
+export const paymentsLive = () => safepayConfig().ready && safepayConfig().env === "production";
+export const canPayOnline = (c: Country) => c === "PK" && paymentsLive();
 
 export const isAdminEmail = (email: string) => billingConfig().adminEmails.includes(email.trim().toLowerCase());
 

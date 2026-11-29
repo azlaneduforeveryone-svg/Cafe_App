@@ -25,7 +25,7 @@ export default async function TableQrSheet() {
   );
   return (
     <LocaleRoot locale={locale}>
-      <main className="max-w-5xl w-full mx-auto p-6 space-y-4">
+      <main id="main" className="max-w-5xl w-full mx-auto p-6 space-y-4">
         <div className="no-print flex items-center justify-between gap-2">
           <Link href="/dashboard/floor" className="text-sm font-bold text-ember hover:underline">
             {t.floorTitle}

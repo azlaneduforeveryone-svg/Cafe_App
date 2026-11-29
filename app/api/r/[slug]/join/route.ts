@@ -22,9 +22,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     }
   }
 
-  // Stop queue flooding. Generous enough for a family sharing restaurant Wi-Fi.
+  // Stop queue flooding (QA report NEW-01). The one-ticket-per-phone rule above is the main guard;
+  // this ceiling is high because a whole restaurant's guests can share one Wi-Fi or mobile-carrier IP.
   const ip = await clientIp();
-  if (await overLimit({ key: `join-ip:${r.id}:${ip}`, windowSec: 600, max: 8 }, { key: `join-all:${r.id}`, windowSec: 60, max: 40 })) {
+  if (await overLimit({ key: `join-ip:${r.id}:${ip}`, windowSec: 600, max: 60 }, { key: `join-all:${r.id}`, windowSec: 60, max: 40 })) {
     return tooMany(600);
   }
 

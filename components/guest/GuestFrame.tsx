@@ -54,7 +54,9 @@ export function GuestFrame({
           </div>
           <LangSwitch current={locale} cookie="tp_glang" tone="light" />
         </header>
-        <div className="flex-1 p-5 flex flex-col">{children}</div>
+        <main id="main" className="flex-1 p-5 flex flex-col">
+          {children}
+        </main>
         <div className={`text-center text-[10px] pb-3 space-y-0.5 ${ready ? "text-emerald-200" : "text-stone-400"}`}>
           {/* Our name shows on the demo only; customers' guests see just the restaurant. */}
           {showOurBrand(restaurant) ? (

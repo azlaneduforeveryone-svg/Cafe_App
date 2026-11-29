@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fail, json, readBody } from "@/lib/api";
 import { loginEmailFor } from "@/lib/staff";
 import { DEVICE_COOKIE } from "@/lib/kitchenDevice";
-import { clientIp, overLimit, tooMany } from "@/lib/rateLimit";
+import { alreadyLimited, clientIp, overLimit, tooMany } from "@/lib/rateLimit";
 import { cookies } from "next/headers";
 
 /** A plain HTML form post (page JavaScript not loaded yet) gets a redirect instead of JSON. */
@@ -15,24 +15,28 @@ export async function POST(req: Request) {
   const raw = typeof b.email === "string" ? b.email.trim().toLowerCase().slice(0, 120) : "";
   const password = typeof b.password === "string" ? b.password : "";
 
-  // Slow down password guessing: per IP and per account. Counted before checking the password.
+  // Slow down password guessing (QA report NEW-01): only WRONG passwords count.
+  //   - per account: 5 wrong in 15 minutes locks that account only
+  //   - per connection: 50 wrong in 10 minutes, generous because a restaurant's staff share Wi-Fi
+  // One person's typos never lock out a colleague's account.
   const ip = await clientIp();
-  if (
-    await overLimit(
-      { key: `login-ip:${ip}`, windowSec: 600, max: 10 },
-      ...(raw ? [{ key: `login-acct:${raw}`, windowSec: 900, max: 5 }] : []),
-    )
-  ) {
-    return form ? back("rate_limited") : tooMany(600);
-  }
+  const limits = [
+    { key: `login-fail-ip:${ip}`, windowSec: 600, max: 50 },
+    ...(raw ? [{ key: `login-fail-acct:${raw}`, windowSec: 900, max: 5 }] : []),
+  ];
+  if (await alreadyLimited(...limits)) return form ? back("rate_limited") : tooMany(600);
 
   // "Email or mobile": staff invited by mobile log in with their number.
   const email = raw ? await loginEmailFor(raw) : null;
-  if (!email || !password) return form ? back("invalid") : fail("invalid", 401);
+  if (!email || !password) {
+    await overLimit(...limits);
+    return form ? back("invalid") : fail("invalid", 401);
+  }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
+    if (error.status !== 429) await overLimit(...limits); // count this wrong password
     const code =
       error.code === "email_not_confirmed" || /not confirmed/i.test(error.message)
         ? "not_confirmed"

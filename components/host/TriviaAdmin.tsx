@@ -41,7 +41,7 @@ export function TriviaAdmin({
   }
 
   return (
-    <main className="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
+    <main id="main" className="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="display text-3xl font-bold flex items-center gap-2">

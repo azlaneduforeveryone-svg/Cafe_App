@@ -75,7 +75,7 @@ export function KitchenView({ t, locale, initial, canAct = true, mode = "staff" 
   }
 
   return (
-    <main className="flex-1 w-full bg-[#0F1115] text-stone-100 px-3 sm:px-5 py-5">
+    <main id="main" className="flex-1 w-full bg-[#0F1115] text-stone-100 px-3 sm:px-5 py-5">
       {device && (
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <p className="text-sm text-stone-400 font-bold">

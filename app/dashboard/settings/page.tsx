@@ -27,7 +27,7 @@ export default async function SettingsPage() {
   return (
     <LocaleRoot locale={locale}>
       <HostTopBar t={t} locale={locale} restaurant={r} active="settings" />
-      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-6 grid gap-6 lg:grid-cols-12 items-start">
+      <main id="main" className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-6 grid gap-6 lg:grid-cols-12 items-start">
         <div className="lg:col-span-7 no-print">
           <h1 className="display text-2xl font-bold mb-4">{t.settingsTitle}</h1>
           <div className="mb-5">
@@ -40,13 +40,14 @@ export default async function SettingsPage() {
               nameAr: r.nameAr,
               nameUr: r.nameUr,
               sections: r.sections,
+              guestOpenDefault: r.guestOpenDefault,
               gracePeriodMin: r.gracePeriodMin,
               minutesPerParty: r.minutesPerParty,
             }}
           />
           <div className="mt-5">
             {/* Legal details are only passed to the page for the owner, so a manager's browser never receives them. */}
-            <BusinessCard t={t} contact={r.contact} legal={can(staff.role, "business.legal") ? r.business : null} />
+            <BusinessCard t={t} contact={r.contact} legal={can(staff.role, "business.legal") ? r.business : null} country={r.country} />
           </div>
           <div className="mt-5">
             <AccountCard t={t} demo={isDemoEmail(staff.email)} />

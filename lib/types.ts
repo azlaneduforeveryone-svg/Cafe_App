@@ -10,6 +10,8 @@ export interface Section {
   en: string;
   ar: string;
   ur: string;
+  /** Guests may open a table in this section by scanning its QR (e.g. the hall). Off: staff open it. */
+  guestOpen?: boolean;
 }
 
 export interface Restaurant {
@@ -22,6 +24,8 @@ export interface Restaurant {
   sections: Section[];
   gracePeriodMin: number;
   minutesPerParty: number;
+  /** Tables with no section: guests may open them by scanning. */
+  guestOpenDefault: boolean;
   /** Effective plan: "pro" while paid, on trial, or set to pro by hand. */
   plan: Plan;
   /** The plan column as stored (only "pro" when set by hand / test mode). */

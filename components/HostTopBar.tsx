@@ -41,7 +41,7 @@ export async function HostTopBar({
   const nav = all.filter((n) => may(n.perm));
   const atLimit = restaurant.plan === "free" && alertsUsed >= FREE_LIMIT;
   // On a free trial (not paid, not set to Pro by hand): show the days left, not "unlimited".
-  const trialDays = trialDaysLeft(restaurant);
+  const trialEnds = trialEnd(restaurant, locale);
   const logoUrl = toPublic(restaurant).logoUrl;
 
   return (
@@ -102,8 +102,9 @@ export async function HostTopBar({
           >
             <Zap className="w-3.5 h-3.5" aria-hidden />
             {restaurant.plan === "pro" ? (
-              trialDays !== null ? (
-                fmt(trialDays === 1 ? t.proTrialOneDay : t.proTrialDays, { n: trialDays })
+              trialEnds ? (
+                // The end date, not a day count, so it can never be off by one (QA report NEW-04).
+                trialEnds.lastDay ? t.proTrialOneDay : fmt(t.proTrialEnds, { d: trialEnds.label })
               ) : (
                 t.proUnlimited
               )
@@ -125,9 +126,15 @@ export async function HostTopBar({
   );
 }
 
-/** Whole days left of a free Pro trial, or null if this restaurant isn't on one. */
-function trialDaysLeft(r: Restaurant): number | null {
+/** When a free Pro trial ends ("11 Dec" in the restaurant's time zone), or null if not on one. */
+function trialEnd(r: Restaurant, locale: Locale): { label: string; lastDay: boolean } | null {
   const now = Date.now();
   if (r.basePlan === "pro" || (r.proUntil && r.proUntil > now) || !r.trialEndsAt || r.trialEndsAt <= now) return null;
-  return Math.max(1, Math.ceil((r.trialEndsAt - now) / 86_400_000));
+  const timeZone = r.country === "SA" ? "Asia/Riyadh" : "Asia/Karachi";
+  const day = (ms: number) => new Date(ms).toLocaleDateString("en-CA", { timeZone });
+  const tag = locale === "ar" ? "ar-SA-u-nu-latn" : locale === "ur" ? "ur-PK" : "en-GB";
+  return {
+    label: new Date(r.trialEndsAt).toLocaleDateString(tag, { day: "numeric", month: "short", timeZone }),
+    lastDay: day(r.trialEndsAt) === day(now),
+  };
 }

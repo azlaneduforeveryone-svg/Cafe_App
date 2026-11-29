@@ -36,7 +36,16 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={fontVariables}>
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        {/* Keyboard users can jump past the header straight to the page (QA report A11Y-01). */}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-ink focus:text-white focus:text-sm focus:font-bold"
+        >
+          Skip to content
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

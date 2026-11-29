@@ -19,6 +19,8 @@ export interface BillingProps {
   price: { amount: number; currency: string };
   taxNote: string | null;
   canPayOnline: boolean;
+  /** False while Safepay is in test mode: show "online payment coming soon". */
+  paymentsLive: boolean;
   isOwner: boolean;
   contact: string;
   freeLimit: number;
@@ -116,7 +118,7 @@ export function BillingView(p: BillingProps) {
   }[a.kind];
 
   return (
-    <main className="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-6 py-6 space-y-5">
+    <main id="main" className="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-6 py-6 space-y-5">
       <div>
         <h1 className="display text-2xl font-bold">{t.billTitle}</h1>
         <p className="text-sm text-stone-500 mt-1">{t.billSub}</p>
@@ -232,9 +234,9 @@ export function BillingView(p: BillingProps) {
             <div className="rounded-xl bg-ink-2 border border-stone-700 p-3.5 space-y-1">
               <p className="font-bold text-sm text-white flex items-center gap-2">
                 <Landmark className="w-4 h-4 text-gold" aria-hidden />
-                {t.billManualTitle}
+                {p.paymentsLive ? t.billManualTitle : t.billSoonTitle}
               </p>
-              <p className="text-xs text-stone-300">{t.billManualBody}</p>
+              <p className="text-xs text-stone-300">{p.paymentsLive ? t.billManualBody : t.billSoonBody}</p>
               <p className="text-xs text-gold font-bold">
                 {p.contact ? (
                   <>

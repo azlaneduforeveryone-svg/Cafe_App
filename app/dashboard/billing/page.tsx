@@ -3,7 +3,7 @@ import { LocaleRoot } from "@/components/LocaleRoot";
 import { BillingView } from "@/components/host/BillingView";
 import { ContactEmails } from "@/components/ContactEmails";
 import { requireStaff } from "@/lib/auth";
-import { accessOf, billingConfig, canPayOnline, latestSubscription, listInvoices, priceOf } from "@/lib/billing";
+import { accessOf, billingConfig, canPayOnline, latestSubscription, listInvoices, paymentsLive, priceOf } from "@/lib/billing";
 import { fmt } from "@/lib/format";
 import { dict } from "@/lib/i18n";
 import { hostLocale } from "@/lib/locale";
@@ -33,6 +33,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         price={priceOf(r.country)}
         taxNote={cfg.taxRate ? fmt(t.billIncludesTax, { label: `${cfg.taxLabel} ${cfg.taxRate}%` }) : null}
         canPayOnline={canPayOnline(r.country)}
+        paymentsLive={paymentsLive()}
         isOwner={staff.role === "owner"}
         contact={cfg.salesContact}
         freeLimit={FREE_LIMIT}

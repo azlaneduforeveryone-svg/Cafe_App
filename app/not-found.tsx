@@ -9,7 +9,7 @@ export default async function NotFound() {
   const t = dict(locale);
   return (
     <LocaleRoot locale={locale}>
-      <main className="flex-1 flex flex-col items-center justify-center text-center gap-3 p-8">
+      <main id="main" className="flex-1 flex flex-col items-center justify-center text-center gap-3 p-8">
         <SearchX className="w-10 h-10 text-ember" aria-hidden />
         <h1 className="display text-2xl font-bold">{t.notFoundTitle}</h1>
         <p className="text-sm text-stone-600">{t.notFoundSiteBody}</p>

@@ -31,6 +31,7 @@ export function StaffAdmin({
   initial,
   activity,
   devices: initialDevices,
+  country,
 }: {
   t: Dict;
   locale: Locale;
@@ -41,6 +42,8 @@ export function StaffAdmin({
   initial: Team;
   activity: ActivityRow[];
   devices: KitchenDevice[];
+  /** For the mobile number example in the invite form (QA report BUG-14). */
+  country: "SA" | "PK";
 }) {
   const [devices, setDevices] = useState(initialDevices);
   const d = t as unknown as Record<string, string>;
@@ -77,7 +80,7 @@ export function StaffAdmin({
   }
 
   return (
-    <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
+    <main id="main" className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="display text-3xl font-bold flex items-center gap-2">
@@ -145,7 +148,7 @@ export function StaffAdmin({
             </label>
             <label className="text-sm font-bold space-y-1">
               <span>{t.staffContact}</span>
-              <input required value={contact} maxLength={120} dir="ltr" onChange={(e) => setContact(e.target.value)} placeholder="05XXXXXXXX / name@email.com" className={`${field} text-start`} />
+              <input required value={contact} maxLength={120} dir="ltr" onChange={(e) => setContact(e.target.value)} placeholder={`${country === "PK" ? "03XX XXXXXXX" : "05XXXXXXXX"} / name@email.com`} className={`${field} text-start`} />
             </label>
             <label className="text-sm font-bold space-y-1">
               <span>{t.staffRole}</span>

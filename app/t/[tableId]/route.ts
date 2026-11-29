@@ -16,6 +16,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ tableId:
   const tr = await tableWithRestaurant(tableId);
   const scan = tr ? await scanTable(tableId, secret) : null;
   if (!tr || !scan) return NextResponse.redirect(`${origin}/table-not-found`, { status: 303 });
+  // Staff-opened section and nobody seated here yet: ask the guest to wait for staff.
+  if (scan === "staff_open") return NextResponse.redirect(`${origin}/r/${tr.restaurant.slug}/seat`, { status: 303 });
 
   const res = NextResponse.redirect(`${origin}/r/${tr.restaurant.slug}/table/${tableId}`, { status: 303 });
   res.cookies.set(cookieName(tableId), scan.token, {

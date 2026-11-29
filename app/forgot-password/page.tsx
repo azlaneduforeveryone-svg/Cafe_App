@@ -9,6 +9,8 @@ export default async function ForgotPasswordPage() {
   return (
     <AuthShell t={t} locale={locale} title={t.forgotTitle} sub={t.forgotSub}>
       <ForgotForm t={t} />
+      {/* Reset emails need an email login (QA report BUG-07). */}
+      <p className="mt-4 text-xs text-stone-500">{t.forgotMobileNote}</p>
     </AuthShell>
   );
 }

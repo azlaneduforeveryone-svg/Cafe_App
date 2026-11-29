@@ -63,6 +63,12 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
         action === "notify"
           ? d.entries.map((x) => (x.id === e.id ? { ...x, status: "notified" as const, notifiedAt: Date.now() + clockOffset } : x))
           : d.entries.filter((x) => x.id !== e.id),
+      // The "Seated today" and "No-shows today" tiles move at once too.
+      stats: {
+        ...d.stats,
+        seatedToday: d.stats.seatedToday + (action === "seat" ? 1 : 0),
+        noShowToday: d.stats.noShowToday + (action === "no_show" ? 1 : 0),
+      },
     }));
     try {
       const res = await fetch(`/api/host/entries/${e.id}`, {
@@ -130,7 +136,7 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
   const graceSec = r.gracePeriodMin * 60;
 
   return (
-    <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+    <main id="main" className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
       {data.inbox.length > 0 && (
         <div className="mb-4">
           <KitchenAlerts t={t} items={data.inbox} onDone={() => void refresh()} />

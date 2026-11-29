@@ -9,6 +9,8 @@
   --color-gold: #d4a359;
   --color-line: #e7e0d5;
   --color-go: #15803d;
+  /* Slightly darker than Tailwind's stone-500 so small grey text passes 4.5:1 on cream (QA report A11Y-01). */
+  --color-stone-500: #6b645f;
 
   --font-en: var(--ff-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-serif-en: var(--ff-playfair), Georgia, serif;

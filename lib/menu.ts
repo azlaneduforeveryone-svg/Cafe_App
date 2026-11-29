@@ -264,7 +264,9 @@ export function nextBusinessDayStart(r: Pick<Restaurant, "country">, now = Date.
 
 function categoryInput(r: Restaurant, b: Record<string, unknown>) {
   const v = { name_en: str(b.nameEn, 40), name_ar: str(b.nameAr, 40), name_ur: str(b.nameUr, 40), days: daysOf(b.days), periods: periodsOf(r, b.periods) };
-  return v.name_en && v.name_ar && v.name_ur ? v : null;
+  if (!v.name_en) return null;
+  // Arabic and Urdu are optional: guests see the English name when they're empty (QA report BUG-15).
+  return { ...v, name_ar: v.name_ar || v.name_en, name_ur: v.name_ur || v.name_en };
 }
 
 export async function createCategory(r: Restaurant, b: Record<string, unknown>): Promise<Result> {
@@ -322,7 +324,12 @@ async function itemInput(r: Restaurant, b: Record<string, unknown>) {
     category_id: typeof b.categoryId === "string" && UUID.test(b.categoryId) ? b.categoryId : null,
     image_path: typeof b.imagePath === "string" && b.imagePath ? b.imagePath : null,
   };
-  if (!v.name_en || !v.name_ar || !v.name_ur || !v.desc_en || !v.desc_ar || !v.desc_ur) return fail("all_languages", 400);
+  // English name and description are required; Arabic and Urdu fall back to English (QA report BUG-15).
+  if (!v.name_en || !v.desc_en) return fail("all_languages", 400);
+  v.name_ar ||= v.name_en;
+  v.name_ur ||= v.name_en;
+  v.desc_ar ||= v.desc_en;
+  v.desc_ur ||= v.desc_en;
   if (v.price === null) return fail("bad_price", 400);
   if (v.compare_at_price !== null && v.compare_at_price <= v.price) return fail("bad_compare_price", 400);
   if (v.image_path && !ownsPath(r.id, v.image_path)) return fail("bad_image", 400);
