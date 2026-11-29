@@ -4,6 +4,7 @@ import { loginEmailFor } from "@/lib/staff";
 import { DEVICE_COOKIE } from "@/lib/kitchenDevice";
 import { alreadyLimited, clientIp, overLimit, tooMany } from "@/lib/rateLimit";
 import { cookies } from "next/headers";
+import { needsCode } from "@/lib/mfa";
 
 /** A plain HTML form post (page JavaScript not loaded yet) gets a redirect instead of JSON. */
 const isFormPost = (req: Request) => !(req.headers.get("content-type") ?? "").includes("application/json");
@@ -48,5 +49,7 @@ export async function POST(req: Request) {
   }
   // A staff login on a kitchen display ends kitchen mode on this browser.
   (await cookies()).delete(DEVICE_COOKIE);
+  // Two-factor on: the password was right, now the 6-digit code (QA report SEC-07).
+  if (await needsCode(supabase)) return form ? Response.redirect(new URL("/login?step=code", req.url), 303) : json({ ok: true, mfa: true });
   return form ? Response.redirect(new URL("/dashboard", req.url), 303) : json({ ok: true });
 }

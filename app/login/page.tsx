@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 };
 
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
-  const { error, next } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string; step?: string }> }) {
+  const { error, next, step } = await searchParams;
   const dest = safeNext(next);
   if (await getStaff()) redirect(dest);
   const locale = await hostLocale();
@@ -38,6 +38,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                   : undefined
         }
         next={dest}
+        initialStep={step === "code" ? "code" : undefined}
       />
     </AuthShell>
   );

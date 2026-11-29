@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 import { fail, json, readBody } from "@/lib/api";
 import { isDemoEmail } from "@/lib/demo";
+import { needsCode } from "@/lib/mfa";
 import { passwordProblem } from "@/lib/password";
 import { overLimit, tooMany } from "@/lib/rateLimit";
 
@@ -16,6 +17,7 @@ export async function POST(req: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user?.email) return fail("unauthorized", 401);
+  if (await needsCode(supabase)) return fail("code_required", 401);
   if (isDemoEmail(user.email)) return fail("demo_locked", 403);
   if (await overLimit({ key: `pwchange:${user.id}`, windowSec: 900, max: 5 })) return tooMany(900);
 

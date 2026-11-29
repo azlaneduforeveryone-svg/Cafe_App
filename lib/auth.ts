@@ -6,6 +6,7 @@ import { adminClient } from "./supabase/admin";
 import { toRestaurant, type RestaurantRow } from "./queue";
 import { can, homeFor, type Permission } from "./permissions";
 import type { Restaurant, Staff } from "./types";
+import { needsCode } from "./mfa";
 
 export interface StaffContext {
   staff: Staff;
@@ -23,6 +24,8 @@ export const getStaff = cache(async (): Promise<StaffContext | null> => {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return null;
+  // Two-factor is on but the 6-digit code wasn't entered yet: not logged in (QA report SEC-07).
+  if (await needsCode(supabase)) return null;
 
   // Staff row and restaurant in one round trip (saves a second database call on every staff page).
   const { data: row } = await adminClient().from("staff").select("name, role, phone, restaurant:restaurants(*)").eq("user_id", user.id).maybeSingle();
@@ -44,7 +47,14 @@ export const getStaff = cache(async (): Promise<StaffContext | null> => {
 
 export async function requireStaff(permission?: Permission): Promise<StaffContext> {
   const ctx = await getStaff();
-  if (!ctx) redirect("/login");
+  if (!ctx) {
+    // Password done, code missing: go straight to the code step.
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    redirect(user && (await needsCode(supabase)) ? "/login?step=code" : "/login");
+  }
   // A page this role can't use sends them to their own first screen.
   if (permission && !can(ctx.staff.role, permission)) redirect(homeFor(ctx.staff.role));
   return ctx;

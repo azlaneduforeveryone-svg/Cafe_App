@@ -4,6 +4,8 @@ import { LocaleRoot } from "@/components/LocaleRoot";
 import { BusinessCard } from "@/components/host/BusinessCard";
 import { AccountCard } from "@/components/host/AccountCard";
 import { isDemoEmail } from "@/lib/demo";
+import { verifiedFactor } from "@/lib/mfa";
+import { createClient } from "@/lib/supabase/server";
 import { ContactEmails } from "@/components/ContactEmails";
 import { LogoCard } from "@/components/host/LogoCard";
 import { can } from "@/lib/permissions";
@@ -50,7 +52,7 @@ export default async function SettingsPage() {
             <BusinessCard t={t} contact={r.contact} legal={can(staff.role, "business.legal") ? r.business : null} country={r.country} />
           </div>
           <div className="mt-5">
-            <AccountCard t={t} demo={isDemoEmail(staff.email)} />
+            <AccountCard t={t} demo={isDemoEmail(staff.email)} mfaOn={!!(await verifiedFactor(await createClient()))} />
           </div>
         </div>
 

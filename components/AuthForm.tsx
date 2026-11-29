@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { Dict } from "@/lib/i18n";
 import type { Country } from "@/lib/types";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/password";
+import { CodeStep } from "./CodeStep";
 
 const noop = () => () => {};
 
@@ -18,6 +19,7 @@ export function AuthForm({
   defaultCountry,
   demo,
   initialError,
+  initialStep,
   next = "/dashboard",
 }: {
   mode: "login" | "signup";
@@ -25,6 +27,8 @@ export function AuthForm({
   defaultCountry: Country;
   demo?: { email: string; password: string };
   initialError?: string;
+  /** "code": open on the two-factor code step (password already entered). */
+  initialStep?: "code";
   /** Already checked on the server (dashboard pages only). */
   next?: string;
 }) {
@@ -32,6 +36,8 @@ export function AuthForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(initialError ?? null);
   const [confirmEmail, setConfirmEmail] = useState<string | null>(null);
+  // Two-factor: after a correct password, ask for the 6-digit code.
+  const [codeStep, setCodeStep] = useState(initialStep === "code");
   // Until the page's JavaScript runs, the button stays off so nothing is sent the slow way.
   const ready = useSyncExternalStore(noop, () => true, () => false);
 
@@ -47,7 +53,12 @@ export function AuthForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      const out = (await res.json().catch(() => ({}))) as { error?: string; needsConfirm?: boolean };
+      const out = (await res.json().catch(() => ({}))) as { error?: string; needsConfirm?: boolean; mfa?: boolean };
+      if (res.ok && out.mfa) {
+        setCodeStep(true);
+        setBusy(false);
+        return;
+      }
       if (res.ok && out.needsConfirm) {
         setConfirmEmail(String(body.email ?? ""));
         setBusy(false);
@@ -93,6 +104,8 @@ export function AuthForm({
       </div>
     );
   }
+
+  if (codeStep) return <CodeStep t={t} next={next} onRestart={() => setCodeStep(false)} />;
 
   return (
     <form method="post" action={`/api/auth/${mode}`} onSubmit={onSubmit} className="space-y-4">
