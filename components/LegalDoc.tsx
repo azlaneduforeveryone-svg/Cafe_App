@@ -1,58 +1,87 @@
 import Link from "next/link";
 import { Brand } from "./Brand";
-import { HtmlLang } from "./HtmlLang";
+import { LocaleRoot } from "./LocaleRoot";
+import { LEGAL_UI, UPDATED, type LegalText } from "@/lib/legal";
+import { LOCALES, LOCALE_LABELS } from "@/lib/i18n";
+import type { Locale } from "@/lib/types";
 
-export type LegalSection = { h: string; p?: string[]; list?: string[] };
-
-/** Plain, readable layout for the Privacy Policy and Terms (English, left to right). */
-export function LegalDoc({ title, updated, intro, sections }: { title: string; updated: string; intro: string; sections: LegalSection[] }) {
+/**
+ * Privacy Policy and Terms in English, Arabic or Urdu. The language links are plain
+ * addresses (?lang=ar), so each version can be shared and found by search engines.
+ */
+export function LegalDoc({ doc, locale, path }: { doc: LegalText; locale: Locale; path: "/privacy" | "/terms" }) {
+  const ui = LEGAL_UI[locale];
+  const href = (l: Locale) => (l === "en" ? path : `${path}?lang=${l}`);
+  const q = locale === "en" ? "" : `?lang=${locale}`;
   return (
-    <div lang="en" dir="ltr" className="flex-1 flex flex-col bg-cream">
-      <HtmlLang locale="en" dir="ltr" />
+    <LocaleRoot locale={locale} className="bg-cream">
       <header className="bg-ink">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
-          <Link href="/" aria-label="Table & Bell home">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <Link href="/" aria-label="Table & Bell">
             <Brand name="Table & Bell" />
           </Link>
+          <nav dir="ltr" aria-label={ui.language} className="flex items-center p-0.5 rounded-lg border bg-ink-2 border-stone-700 text-xs font-bold">
+            {LOCALES.map((l) => (
+              <Link
+                key={l}
+                href={href(l)}
+                hrefLang={l}
+                aria-current={l === locale ? "page" : undefined}
+                className={`px-2.5 py-1 rounded-md ${l === locale ? "bg-cream text-ink shadow-sm" : "text-stone-400 hover:text-white"}`}
+              >
+                {LOCALE_LABELS[l]}
+              </Link>
+            ))}
+          </nav>
         </div>
       </header>
       <main id="main" className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-10">
-        <h1 className="display text-3xl font-bold">{title}</h1>
-        <p className="text-sm text-stone-500 mt-1">Last updated: {updated}</p>
-        <p className="mt-6 text-[15px] leading-7 text-stone-800">{intro}</p>
-        {sections.map((s, i) => (
+        <h1 className="display text-3xl font-bold">{doc.title}</h1>
+        <p className="text-sm text-stone-500 mt-1">
+          {ui.lastUpdated}: {UPDATED[locale]}
+        </p>
+        {ui.translated && (
+          <p className="mt-4 p-3 rounded-xl bg-white border border-line text-sm text-stone-700">
+            {ui.translated}{" "}
+            <Link href={path} hrefLang="en" className="font-bold underline">
+              {ui.readEnglish}
+            </Link>
+          </p>
+        )}
+        <p className="mt-6 text-[15px] leading-8 text-stone-800">{doc.intro}</p>
+        {doc.sections.map((s, i) => (
           <section key={s.h} className="mt-8">
             <h2 className="text-lg font-extrabold">
               {i + 1}. {s.h}
             </h2>
-            {s.p?.map((t) => (
-              <p key={t} className="mt-3 text-[15px] leading-7 text-stone-800">
-                {t}
-              </p>
-            ))}
             {s.list && (
-              <ul className="mt-3 list-disc ps-6 space-y-1.5 text-[15px] leading-7 text-stone-800">
+              <ul className="mt-3 list-disc ps-6 space-y-1.5 text-[15px] leading-8 text-stone-800">
                 {s.list.map((t) => (
                   <li key={t}>{t}</li>
                 ))}
               </ul>
             )}
+            {s.p?.map((t) => (
+              <p key={t} className="mt-3 text-[15px] leading-8 text-stone-800">
+                {t}
+              </p>
+            ))}
           </section>
         ))}
       </main>
-      <footer className="border-t border-line py-6 text-center text-xs text-stone-500 space-x-3">
-        <Link href="/privacy" className="hover:underline">
-          Privacy Policy
+      <footer className="border-t border-line py-6 text-center text-xs text-stone-500 flex items-center justify-center gap-3">
+        <Link href={`/privacy${q}`} className="hover:underline">
+          {ui.privacy}
         </Link>
         <span aria-hidden>·</span>
-        <Link href="/terms" className="hover:underline">
-          Terms of Service
+        <Link href={`/terms${q}`} className="hover:underline">
+          {ui.terms}
         </Link>
         <span aria-hidden>·</span>
         <Link href="/" className="hover:underline">
-          Home
+          {ui.home}
         </Link>
       </footer>
-    </div>
+    </LocaleRoot>
   );
 }
