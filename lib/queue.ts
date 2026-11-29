@@ -39,6 +39,7 @@ const fail = (error: string, status: number) => ({ ok: false as const, error, st
 
 export interface RestaurantRow {
   id: string;
+  suspended_at?: string | null;
   slug: string;
   name: string;
   name_ar: string;
@@ -107,6 +108,7 @@ export function toRestaurant(row: RestaurantRow): Restaurant {
   return {
     id: row.id,
     slug: row.slug,
+    suspended: !!row.suspended_at,
     name: row.name,
     nameAr: row.name_ar,
     nameUr: row.name_ur,
@@ -192,12 +194,13 @@ export const alertsUsedNow = (r: Restaurant) => (r.alertsPeriod === currentPerio
 
 export async function getRestaurantBySlug(slug: string): Promise<Restaurant | null> {
   if (!/^[a-z0-9-]{1,60}$/.test(slug)) return null;
-  const { data } = await adminClient().from("restaurants").select("*").eq("slug", slug).maybeSingle();
+  // A suspended restaurant is "not found" for guests and kitchen displays (Phase 10b).
+  const { data } = await adminClient().from("restaurants").select("*").eq("slug", slug).is("suspended_at", null).maybeSingle();
   return data ? toRestaurant(data as RestaurantRow) : null;
 }
 
 export async function getRestaurantById(id: string): Promise<Restaurant | null> {
-  const { data } = await adminClient().from("restaurants").select("*").eq("id", id).maybeSingle();
+  const { data } = await adminClient().from("restaurants").select("*").eq("id", id).is("suspended_at", null).maybeSingle();
   return data ? toRestaurant(data as RestaurantRow) : null;
 }
 

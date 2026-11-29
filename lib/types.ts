@@ -16,6 +16,8 @@ export interface Section {
 
 export interface Restaurant {
   id: string;
+  /** Suspended by Table & Bell HQ: staff see a notice, guests see "not found". */
+  suspended: boolean;
   slug: string;
   name: string;
   nameAr: string;

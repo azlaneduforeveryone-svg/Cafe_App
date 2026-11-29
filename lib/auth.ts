@@ -59,6 +59,8 @@ export async function requireStaff(permission?: Permission): Promise<StaffContex
     if (user && (await isHqLogin(user.id, user.email))) redirect("/hq");
     redirect("/login");
   }
+  // Suspended by Table & Bell HQ: a notice instead of the app.
+  if (ctx.restaurant.suspended) redirect("/suspended");
   // A page this role can't use sends them to their own first screen.
   if (permission && !can(ctx.staff.role, permission)) redirect(homeFor(ctx.staff.role));
   return ctx;

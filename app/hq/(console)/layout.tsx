@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 function navFor(hq: HqContext) {
   const items: { href: string; label: string }[] = [{ href: "/hq", label: "Overview" }];
   if (!hq.mfa) return items;
-  if (hqCan(hq, "clients")) items.push({ href: "/hq/clients", label: "Clients" });
+  if (hqCan(hq, "clients") || hqCan(hq, "subscriptions") || hqCan(hq, "account_help")) items.push({ href: "/hq/clients", label: "Clients" });
   if (hqCan(hq, "subscriptions")) items.push({ href: "/hq/billing", label: "Billing" });
   if (hq.owner) items.push({ href: "/hq/team", label: "Team" }, { href: "/hq/audit", label: "Audit log" });
   items.push({ href: "/hq/security", label: "Security" });

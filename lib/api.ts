@@ -26,6 +26,7 @@ export async function readBody(req: Request): Promise<Record<string, unknown>> {
 export async function withStaff(permission: Permission | Permission[], handler: (ctx: StaffContext) => Response | Promise<Response>) {
   const ctx = await getStaff();
   if (!ctx) return fail("unauthorized", 401);
+  if (ctx.restaurant.suspended) return fail("suspended", 403);
   const needed = Array.isArray(permission) ? permission : [permission];
   if (!needed.some((p) => can(ctx.staff.role, p))) return fail("forbidden", 403);
   return handler(ctx);
