@@ -90,6 +90,8 @@ export interface PublicRestaurant {
   logoUrl: string | null;
   /** "off" unless the owner turned loyalty on and the restaurant is Pro. */
   loyaltyMode: LoyaltyMode;
+  /** Free plan: guest pages show a small "Powered by Table & Bell" line. Pro (and trial) removes it. */
+  poweredBy: boolean;
 }
 
 export interface HostEntry {

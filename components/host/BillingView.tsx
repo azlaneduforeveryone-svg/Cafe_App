@@ -198,7 +198,7 @@ export function BillingView(p: BillingProps) {
                 {t.billPlanName}
               </h2>
               <ul className="mt-2 space-y-1 text-sm text-stone-300">
-                {[t.proF1, t.proF2, t.proF3].map((f) => (
+                {[t.proF1, t.proF2, t.proF3, t.proF4].map((f) => (
                   <li key={f} className="flex gap-2">
                     <CheckCircle2 className="w-4 h-4 text-gold shrink-0 mt-0.5" aria-hidden />
                     {f}

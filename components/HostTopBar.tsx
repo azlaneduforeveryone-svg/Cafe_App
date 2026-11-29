@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { BarChart3, BookOpen, Brain, ChefHat, Crown, Gift, UserCog, LayoutGrid, LayoutList, Settings, Zap } from "lucide-react";
+import { BarChart3, BookOpen, Brain, ChefHat, Crown, Gift, UserCog, LayoutGrid, LayoutList, Settings, Utensils, Zap } from "lucide-react";
 import { Brand } from "./Brand";
 import { LangSwitch } from "./LangSwitch";
 import { LogoutButton } from "./LogoutButton";
 import { HOST_COOKIE } from "@/lib/locale";
-import { FREE_LIMIT, alertsUsedNow } from "@/lib/queue";
+import { FREE_LIMIT, alertsUsedNow, toPublic } from "@/lib/queue";
 import { fmt, restaurantName } from "@/lib/format";
+import { showOurBrand } from "@/lib/whiteLabel";
 import { getStaff } from "@/lib/auth";
 import { can, type Permission } from "@/lib/permissions";
 import type { Dict } from "@/lib/i18n";
@@ -41,13 +42,31 @@ export async function HostTopBar({
   const atLimit = restaurant.plan === "free" && alertsUsed >= FREE_LIMIT;
   // On a free trial (not paid, not set to Pro by hand): show the days left, not "unlimited".
   const trialDays = trialDaysLeft(restaurant);
+  const logoUrl = toPublic(restaurant).logoUrl;
 
   return (
     <header className="no-print sticky top-0 z-40 bg-ink text-cream border-b border-ink-2 shadow-lg">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
-          <Brand name={t.brand} href="/dashboard" />
-          <span className="hidden md:inline text-xs text-stone-400 truncate max-w-48">{restaurantName(restaurant, locale)}</span>
+          {showOurBrand(restaurant) ? (
+            <>
+              <Brand name={t.brand} href="/dashboard" />
+              <span className="hidden md:inline text-xs text-stone-400 truncate max-w-48">{restaurantName(restaurant, locale)}</span>
+            </>
+          ) : (
+            // Customers see their own restaurant here, not Table & Bell.
+            <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
+              {logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={logoUrl} alt="" className="w-9 h-9 rounded-xl object-contain bg-white shrink-0" />
+              ) : (
+                <span className="w-9 h-9 rounded-full bg-ember text-white flex items-center justify-center shrink-0">
+                  <Utensils className="w-4 h-4" aria-hidden />
+                </span>
+              )}
+              <span className="font-extrabold text-sm sm:text-base truncate max-w-40 sm:max-w-56">{restaurantName(restaurant, locale)}</span>
+            </Link>
+          )}
         </div>
 
         <nav className="flex items-center bg-ink-2 p-1 rounded-xl border border-stone-700/70 max-w-full overflow-x-auto">

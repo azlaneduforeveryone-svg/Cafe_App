@@ -111,7 +111,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
                 <span className="text-3xl font-extrabold text-gold ltr">{money(p.pro, p.currency)}</span> <span className="text-xs text-stone-400">{t.perMonth}</span>
               </p>
               <ul className="mt-5 space-y-3 text-sm text-stone-200">
-                {[t.proF1, t.proF2, t.proF3].map((f) => (
+                {[t.proF1, t.proF2, t.proF3, t.proF4].map((f) => (
                   <li key={f} className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-gold shrink-0 mt-0.5" aria-hidden />
                     {f}

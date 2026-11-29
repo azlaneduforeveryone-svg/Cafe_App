@@ -1,11 +1,20 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { LocaleRoot } from "@/components/LocaleRoot";
 import { KitchenView } from "@/components/host/KitchenView";
 import { dict } from "@/lib/i18n";
 import { deviceSnapshot, getDevice } from "@/lib/kitchenDevice";
 import { hostLocale } from "@/lib/locale";
+import { toPublic } from "@/lib/queue";
+import { restaurantMetadata } from "@/lib/whiteLabel";
 
 export const dynamic = "force-dynamic";
+
+/** The kitchen tablet's tab shows the restaurant, not Table & Bell (except on the demo). */
+export async function generateMetadata(): Promise<Metadata> {
+  const d = await getDevice();
+  return d ? restaurantMetadata(toPublic(d.restaurant), "Kitchen display") : { robots: { index: false, follow: false } };
+}
 
 /** Locked kitchen display: tickets, Ready, Out of stock. Nothing else is reachable from here. */
 export default async function KitchenDisplayPage() {

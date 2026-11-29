@@ -10,14 +10,21 @@ export const metadata: Metadata = {
   title: { default: "Table & Bell | Restaurant waitlist and digital buzzer", template: "%s | Table & Bell" },
   description: DESCRIPTION,
   applicationName: "Table & Bell",
+  // Set here (not as app/icon.png etc.) so a restaurant's own pages can replace them:
+  // customers' guest pages and dashboards show the restaurant's logo, not ours.
+  icons: {
+    icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/brand/icon.png", type: "image/png" }],
+    apple: "/brand/apple-icon.png",
+  },
   openGraph: {
     type: "website",
     siteName: "Table & Bell",
     url: "https://tableandbell.com",
     title: "Table & Bell | Restaurant waitlist and digital buzzer",
     description: DESCRIPTION,
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Table & Bell: QR waitlist and digital buzzer for restaurants" }],
   },
-  twitter: { card: "summary_large_image", title: "Table & Bell", description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: "Table & Bell", description: DESCRIPTION, images: ["/og-image.png"] },
 };
 
 export const viewport: Viewport = {

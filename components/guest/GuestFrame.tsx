@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { Utensils } from "lucide-react";
 import { LangSwitch } from "@/components/LangSwitch";
 import { restaurantName } from "@/lib/format";
 import type { Dict } from "@/lib/i18n";
 import type { Locale, PublicRestaurant } from "@/lib/types";
 import { LegalLinks } from "@/components/LegalLinks";
+import { showOurBrand } from "@/lib/whiteLabel";
 
 /**
  * Phone-sized card. Full screen on a phone, centred on larger screens.
@@ -54,7 +56,18 @@ export function GuestFrame({
         </header>
         <div className="flex-1 p-5 flex flex-col">{children}</div>
         <div className={`text-center text-[10px] pb-3 space-y-0.5 ${ready ? "text-emerald-200" : "text-stone-400"}`}>
-          <p>{t.brand}</p>
+          {/* Our name shows on the demo only; customers' guests see just the restaurant. */}
+          {showOurBrand(restaurant) ? (
+            <p>{t.brand}</p>
+          ) : (
+            restaurant.poweredBy && (
+              <p>
+                <Link href="/?ref=guest" className="hover:underline">
+                  {t.poweredBy}
+                </Link>
+              </p>
+            )
+          )}
           <LegalLinks t={t} />
         </div>
       </div>

@@ -1,5 +1,6 @@
 import "server-only";
 import { cleanName } from "./text";
+import { isDemoRestaurant } from "./demo";
 import { billForEntry, billSummaries } from "./bills";
 import { loyaltyPromo } from "./loyalty";
 import { inbox } from "./notify";
@@ -236,6 +237,7 @@ export function toPublic(r: Restaurant): PublicRestaurant {
     gracePeriodMin: r.gracePeriodMin,
     logoUrl: publicUrl(r.logoPath),
     loyaltyMode: r.loyalty.mode,
+    poweredBy: r.plan === "free" && !isDemoRestaurant(r),
   };
 }
 
