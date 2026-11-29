@@ -21,6 +21,8 @@ export interface BillingProps {
   canPayOnline: boolean;
   /** False while Safepay is in test mode: show "online payment coming soon". */
   paymentsLive: boolean;
+  /** Restaurant time zone for dates (Asia/Riyadh or Asia/Karachi). */
+  timeZone: string;
   isOwner: boolean;
   contact: string;
   freeLimit: number;
@@ -34,7 +36,8 @@ export function BillingView(p: BillingProps) {
   const router = useRouter();
   const d = t as unknown as Record<string, string>;
   const date = (ms: number | null) =>
-    ms ? new Intl.DateTimeFormat(INTL[locale], { day: "numeric", month: "short", year: "numeric", calendar: "gregory", numberingSystem: "latn" }).format(new Date(ms)) : "";
+    // In the restaurant's own time zone, so it matches the trial badge in the top bar.
+    ms ? new Intl.DateTimeFormat(INTL[locale], { day: "numeric", month: "short", year: "numeric", calendar: "gregory", numberingSystem: "latn", timeZone: p.timeZone }).format(new Date(ms)) : "";
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

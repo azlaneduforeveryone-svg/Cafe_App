@@ -78,9 +78,11 @@ const { error: updErr } = await db
     name_ar: "مشويات زعفران وإمبر",
     name_ur: "زعفران اینڈ ایمبر گرل",
     sections: [
-      { id: "main", en: "Main Hall", ar: "الصالة الرئيسية", ur: "مین ہال" },
-      { id: "family", en: "Family Section", ar: "قسم العائلات", ur: "فیملی سیکشن" },
-      { id: "patio", en: "Rooftop Patio", ar: "التراس الخارجي", ur: "روف ٹاپ پیٹیو" },
+      // Shows both table modes in demos: guests seat themselves in the hall and on the patio,
+      // staff open tables in the family section (migration 0020).
+      { id: "main", en: "Main Hall", ar: "الصالة الرئيسية", ur: "مین ہال", guestOpen: true },
+      { id: "family", en: "Family Section", ar: "قسم العائلات", ur: "فیملی سیکشن", guestOpen: false },
+      { id: "patio", en: "Rooftop Patio", ar: "التراس الخارجي", ur: "روف ٹاپ پیٹیو", guestOpen: true },
     ],
     plan: "pro",
     alerts_used: 0,
@@ -341,10 +343,15 @@ const { data: tables, error: tErr } = await db
   .select("id, table_number, qr_secret");
 if (tErr) die("Could not add tables (is migration 0006 run?):", tErr);
 const T = (n) => tables.find((t) => t.table_number === n);
+// Opens a table session directly (as staff would), so it works in every section whatever
+// its "guests open by scan" setting.
 const open = async (n, minsAgo) => {
-  const { data, error } = await db.rpc("tp_scan_table", { p_table_id: T(n).id, p_secret: T(n).qr_secret }).single();
+  const { data, error } = await db
+    .from("table_sessions")
+    .insert({ restaurant_id: restaurantId, table_id: T(n).id, opened_by: "staff", opened_at: new Date(Date.now() - minsAgo * 60_000).toISOString() })
+    .select("id")
+    .single();
   if (error) die(`Could not open ${n}:`, error);
-  await db.from("table_sessions").update({ opened_at: new Date(Date.now() - minsAgo * 60_000).toISOString() }).eq("id", data.id);
   return data.id;
 };
 const order = async (session, items, note = "") => {

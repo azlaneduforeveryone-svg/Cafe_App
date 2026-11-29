@@ -34,6 +34,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         taxNote={cfg.taxRate ? fmt(t.billIncludesTax, { label: `${cfg.taxLabel} ${cfg.taxRate}%` }) : null}
         canPayOnline={canPayOnline(r.country)}
         paymentsLive={paymentsLive()}
+        timeZone={r.country === "SA" ? "Asia/Riyadh" : "Asia/Karachi"}
         isOwner={staff.role === "owner"}
         contact={cfg.salesContact}
         freeLimit={FREE_LIMIT}

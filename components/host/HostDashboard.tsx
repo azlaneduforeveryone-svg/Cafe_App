@@ -439,7 +439,7 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
           onPick={async (tableId) => {
             const e = seating;
             setSeating(null);
-            patch((d) => ({ ...d, entries: d.entries.filter((x) => x.id !== e.id) }));
+            patch((d) => ({ ...d, entries: d.entries.filter((x) => x.id !== e.id), stats: { ...d.stats, seatedToday: d.stats.seatedToday + 1 } }));
             const res = await fetch(`/api/host/floor/tables/${tableId}`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
