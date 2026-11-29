@@ -39,6 +39,15 @@ export default async function Landing() {
 
   return (
     <LocaleRoot locale={locale}>
+      {/* Company employees only; restaurants use "Log in" below. */}
+      <div className="bg-black text-stone-400 text-[11px]">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-1 flex justify-end gap-1.5">
+          <span>{t.hqBarText}</span>
+          <Link href="/hq/login" className="font-bold text-stone-200 hover:text-white underline-offset-2 hover:underline">
+            {t.hqBarLink}
+          </Link>
+        </div>
+      </div>
       <header className="bg-ink text-cream">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-3">
           <Brand name={t.brand} />

@@ -18,7 +18,6 @@ import type { Country, Restaurant } from "./types";
  *   BILLING_TAX_LABEL   e.g. "Sales tax on services (PRA)"
  *   SELLER_NAME, SELLER_ADDRESS, SELLER_TAX_ID, SELLER_EMAIL   printed on invoices
  *   SALES_CONTACT       WhatsApp number or email shown to restaurants that can't pay online
- *   ADMIN_EMAILS        comma-separated logins that may open /admin/billing
  */
 
 type Result<T = undefined> = { ok: true; value: T } | { ok: false; error: string; status: number };
@@ -39,10 +38,6 @@ export function billingConfig() {
       email: process.env.SELLER_EMAIL?.trim() || "billing@tableandbell.com",
     },
     salesContact: process.env.SALES_CONTACT?.trim() || "sales@tableandbell.com",
-    adminEmails: (process.env.ADMIN_EMAILS ?? "")
-      .split(",")
-      .map((s) => s.trim().toLowerCase())
-      .filter(Boolean),
   };
 }
 
@@ -56,7 +51,7 @@ export const priceOf = (c: Country) => ({ amount: PRICING[c].pro, currency: PRIC
 export const paymentsLive = () => safepayConfig().ready && safepayConfig().env === "production";
 export const canPayOnline = (c: Country) => c === "PK" && paymentsLive();
 
-export const isAdminEmail = (email: string) => billingConfig().adminEmails.includes(email.trim().toLowerCase());
+
 
 // ---------------------------------------------------------------------------
 // Rows

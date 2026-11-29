@@ -128,6 +128,7 @@ export function AccountCard({ t, demo, mfaOn }: { t: Dict; demo: boolean; mfaOn:
  * Turning it off needs a current code too.
  */
 function TwoFactor({ t, demo, initialOn }: { t: Dict; demo: boolean; initialOn: boolean }) {
+  const router = useRouter();
   const [on, setOn] = useState(initialOn);
   const [setup, setSetup] = useState<{ factorId: string; qr: string; secret: string } | null>(null);
   const [turningOff, setTurningOff] = useState(false);
@@ -162,6 +163,7 @@ function TwoFactor({ t, demo, initialOn }: { t: Dict; demo: boolean; initialOn: 
       setOn(true);
       setSetup(null);
       setMsg({ ok: true, text: t.mfaOnDone });
+      router.refresh(); // pages that need two-factor (HQ) open now
     } else setMsg({ ok: false, text: errText(r.out.error) });
   }
 

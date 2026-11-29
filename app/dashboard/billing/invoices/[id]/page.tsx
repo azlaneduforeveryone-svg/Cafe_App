@@ -4,7 +4,7 @@ import { InvoiceDocument } from "@/components/InvoiceDocument";
 import { LocaleRoot } from "@/components/LocaleRoot";
 import { PrintButton } from "@/components/PrintButton";
 import { requireStaff } from "@/lib/auth";
-import { getInvoice, isAdminEmail } from "@/lib/billing";
+import { getInvoice } from "@/lib/billing";
 import { dict } from "@/lib/i18n";
 import { hostLocale } from "@/lib/locale";
 
@@ -12,9 +12,9 @@ export const dynamic = "force-dynamic";
 
 export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { staff, restaurant } = await requireStaff();
-  // Owners see their own invoices; an admin can open any invoice.
-  const inv = await getInvoice(id, isAdminEmail(staff.email) ? null : restaurant.id);
+  const { restaurant } = await requireStaff();
+  // Owners see their own invoices only (HQ opens any invoice at /hq/invoices/[id]).
+  const inv = await getInvoice(id, restaurant.id);
   if (!inv) notFound();
   const locale = await hostLocale();
   const t = dict(locale);

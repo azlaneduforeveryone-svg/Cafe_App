@@ -57,12 +57,16 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    // The old back office addresses (Phase 10a moved them to /hq).
+    return [{ source: "/admin/:path*", destination: "/hq/:path*", permanent: true }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
       // App pages are private: keep them out of search engines.
       {
-        source: "/:area(dashboard|r|t|invite|admin|kitchen-display|reset-password|table-not-found)/:path*",
+        source: "/:area(dashboard|r|t|invite|admin|hq|kitchen-display|reset-password|table-not-found)/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
     ];

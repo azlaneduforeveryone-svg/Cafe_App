@@ -7,6 +7,7 @@ import { toRestaurant, type RestaurantRow } from "./queue";
 import { can, homeFor, type Permission } from "./permissions";
 import type { Restaurant, Staff } from "./types";
 import { needsCode } from "./mfa";
+import { isHqLogin } from "./hq";
 
 export interface StaffContext {
   staff: Staff;
@@ -53,7 +54,10 @@ export async function requireStaff(permission?: Permission): Promise<StaffContex
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    redirect(user && (await needsCode(supabase)) ? "/login?step=code" : "/login");
+    if (user && (await needsCode(supabase))) redirect("/login?step=code");
+    // A Table & Bell HQ login with no restaurant goes to the back office.
+    if (user && (await isHqLogin(user.id, user.email))) redirect("/hq");
+    redirect("/login");
   }
   // A page this role can't use sends them to their own first screen.
   if (permission && !can(ctx.staff.role, permission)) redirect(homeFor(ctx.staff.role));

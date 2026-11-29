@@ -1,11 +1,13 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import type { StaffContext } from "./auth";
 import { siteOrigin } from "./locale";
 import { deleteImage, uploadImage } from "./media";
 import { authUserExists, hash, normaliseAnyPhone, phoneLoginEmail } from "./staff";
 import { adminClient } from "./supabase/admin";
 
+
+/** Whoever sets the client up: a Table & Bell HQ user (only their login id is recorded). */
+export type AdminActor = { staff: { userId: string } };
 /**
  * Platform admin: set up a restaurant for a client and send the owner a one-time link.
  * The restaurant has no staff until the owner opens the link and sets a password;
@@ -51,7 +53,7 @@ async function parseContact(raw: string): Promise<{ type: "email" | "phone"; val
   return digits ? { type: "phone", value: digits } : null;
 }
 
-async function issueOwnerInvite(admin: StaffContext, r: { id: string; slug: string; name: string }, ownerName: string, c: { type: "email" | "phone"; value: string }): Promise<Result<OwnerLink>> {
+async function issueOwnerInvite(admin: AdminActor, r: { id: string; slug: string; name: string }, ownerName: string, c: { type: "email" | "phone"; value: string }): Promise<Result<OwnerLink>> {
   const token = randomBytes(24).toString("base64url");
   const db = adminClient();
   // Only the newest owner link works.
@@ -73,7 +75,7 @@ async function issueOwnerInvite(admin: StaffContext, r: { id: string; slug: stri
   return { ok: true, value: { slug: r.slug, name: r.name, link, share, contact: c.type === "phone" ? `+${c.value}` : c.value } };
 }
 
-export async function createClientRestaurant(admin: StaffContext, b: NewClientInput, logo: File | null): Promise<Result<OwnerLink>> {
+export async function createClientRestaurant(admin: AdminActor, b: NewClientInput, logo: File | null): Promise<Result<OwnerLink>> {
   const name = clean(b.name, 80);
   const ownerName = clean(b.ownerName, 60);
   if (!name || !ownerName) return fail("missing");
@@ -148,7 +150,7 @@ export async function createClientRestaurant(admin: StaffContext, b: NewClientIn
 }
 
 /** A fresh owner link (the old one stops working). Only while the restaurant has no owner. */
-export async function newOwnerLink(admin: StaffContext, restaurantId: string): Promise<Result<OwnerLink>> {
+export async function newOwnerLink(admin: AdminActor, restaurantId: string): Promise<Result<OwnerLink>> {
   if (!UUID.test(restaurantId)) return fail("not_found");
   const db = adminClient();
   const [{ data: r }, { data: owner }, { data: last }] = await Promise.all([

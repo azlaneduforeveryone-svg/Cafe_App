@@ -1,25 +1,22 @@
 "use server";
 
-import { notFound } from "next/navigation";
-import { getStaff } from "@/lib/auth";
-import { isAdminEmail } from "@/lib/billing";
 import { createClientRestaurant, newOwnerLink, type OwnerLink } from "@/lib/clients";
+import { hqActor, logHq } from "@/lib/hq";
 
 export type ClientActionResult = { ok: true; value: OwnerLink } | { ok: false; error: string };
 
 async function requireAdmin() {
-  const ctx = await getStaff();
-  if (!ctx || !isAdminEmail(ctx.staff.email)) notFound();
-  return ctx;
+  const hq = await hqActor({ perm: "clients" });
+  return { hq, actor: { staff: { userId: hq.userId } } };
 }
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "");
 
 export async function createClientAction(f: FormData): Promise<ClientActionResult> {
-  const admin = await requireAdmin();
+  const { hq, actor } = await requireAdmin();
   const logo = f.get("logo");
-  return createClientRestaurant(
-    admin,
+  const res = await createClientRestaurant(
+    actor,
     {
       name: str(f, "name"),
       nameAr: str(f, "nameAr"),
@@ -36,9 +33,13 @@ export async function createClientAction(f: FormData): Promise<ClientActionResul
     },
     logo instanceof File ? logo : null,
   );
+  await logHq(hq, res.ok ? "client_created" : "client_create_failed", res.ok ? { type: "restaurant", id: res.value.slug, label: res.value.name } : undefined, res.ok ? { owner: res.value.contact } : { error: res.error, name: str(f, "name") });
+  return res;
 }
 
 export async function newOwnerLinkAction(restaurantId: string): Promise<ClientActionResult> {
-  const admin = await requireAdmin();
-  return newOwnerLink(admin, restaurantId);
+  const { hq, actor } = await requireAdmin();
+  const res = await newOwnerLink(actor, restaurantId);
+  await logHq(hq, "owner_link_reissued", { type: "restaurant", id: restaurantId, label: res.ok ? res.value.name : undefined }, { ok: res.ok });
+  return res;
 }

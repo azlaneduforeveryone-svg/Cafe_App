@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Copy, ExternalLink, ImagePlus, Mail, MessageCircle } from "lucide-react";
-import { createClientAction, newOwnerLinkAction, type ClientActionResult } from "@/app/admin/clients/actions";
+import { createClientAction, newOwnerLinkAction, type ClientActionResult } from "@/app/hq/(console)/clients/actions";
 import type { ClientRow, OwnerLink } from "@/lib/clients";
 import { shrinkImage } from "@/lib/image";
 

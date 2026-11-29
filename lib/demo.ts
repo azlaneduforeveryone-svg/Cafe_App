@@ -26,4 +26,4 @@ export const isDemoRestaurant = (r: { slug: string }) => r.slug === DEMO_SLUG;
 
 /** Where to go after logging in: only our own dashboard pages (never another site). */
 export const safeNext = (next: unknown) =>
-  typeof next === "string" && /^\/dashboard(\/[a-z-]{1,20})?$/.test(next) ? next : "/dashboard";
+  typeof next === "string" && /^\/(dashboard|hq)(\/[a-z-]{1,20})?$/.test(next) ? next : "/dashboard";
