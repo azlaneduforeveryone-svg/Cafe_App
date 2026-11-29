@@ -11,8 +11,9 @@ import type { Locale } from "@/lib/types";
  */
 export function LegalDoc({ doc, locale, path }: { doc: LegalText; locale: Locale; path: "/privacy" | "/terms" }) {
   const ui = LEGAL_UI[locale];
-  const href = (l: Locale) => (l === "en" ? path : `${path}?lang=${l}`);
-  const q = locale === "en" ? "" : `?lang=${locale}`;
+  // Always name the language, so a guest's saved language cookie can't override the choice (Phase 9c retest).
+  const href = (l: Locale) => `${path}?lang=${l}`;
+  const q = `?lang=${locale}`;
   return (
     <LocaleRoot locale={locale} className="bg-cream">
       <header className="bg-ink">
@@ -43,7 +44,7 @@ export function LegalDoc({ doc, locale, path }: { doc: LegalText; locale: Locale
         {ui.translated && (
           <p className="mt-4 p-3 rounded-xl bg-white border border-line text-sm text-stone-700">
             {ui.translated}{" "}
-            <Link href={path} hrefLang="en" className="font-bold underline">
+            <Link href={href("en")} hrefLang="en" className="font-bold underline">
               {ui.readEnglish}
             </Link>
           </p>

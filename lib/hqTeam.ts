@@ -59,7 +59,12 @@ export async function addMember(ctx: HqContext, input: { email: string; name: st
     if (h) return fail("already_member");
   }
   const { error } = await db.from("hq_staff").insert({ user_id: userId, email, name, perms, created_by: ctx.userId });
-  if (error) return fail("server_error");
+  if (error) {
+    console.error("[tablepulse] hq_staff insert failed:", error.message);
+    // Don't leave a login behind that nobody can use.
+    if (created.data?.user) await db.auth.admin.deleteUser(userId).catch(() => {});
+    return fail("server_error");
+  }
   await logHq(ctx, "team_member_added", { type: "hq_staff", id: userId, label: email }, { name, perms });
   return { ok: true, value: sl.value.link };
 }

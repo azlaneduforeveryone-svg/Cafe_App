@@ -52,7 +52,7 @@ export default async function Landing() {
         <div className="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-3">
           <Brand name={t.brand} />
           <div className="flex items-center gap-2">
-            <Link href="/pricing" className="whitespace-nowrap text-xs font-semibold text-stone-300 hover:text-white px-1 sm:px-2">
+            <Link href="/pricing" className="max-[400px]:hidden whitespace-nowrap text-xs font-semibold text-stone-300 hover:text-white px-1 sm:px-2">
               {t.plans}
             </Link>
             <LangSwitch current={locale} cookie={HOST_COOKIE} />
