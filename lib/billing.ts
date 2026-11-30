@@ -5,6 +5,7 @@ import { PRICING } from "./pricing";
 import { broadcastChange } from "./realtime";
 import { checkoutUrl, fromMinor, getAuthToken, safepayConfig, stampToDate, subIdOf, verifySignature, type SafepayEvent } from "./safepay";
 import { adminClient } from "./supabase/admin";
+import { invoiceTaxFor } from "./hqTax";
 import type { Country, Restaurant } from "./types";
 
 /**
@@ -25,6 +26,15 @@ const fail = (error: string, status: number) => ({ ok: false as const, error, st
 
 export const GRACE_DAYS = 3;
 export const PLAN_DESCRIPTION = "Table & Bell Pro, monthly";
+
+/**
+ * The tax on a new invoice: HQ's default sales tax code for the restaurant's country (Phase 11b);
+ * if none is set, the older BILLING_TAX_RATE / BILLING_TAX_LABEL server settings.
+ */
+async function taxForInvoice(country: string | undefined, b: { taxRate: number; taxLabel: string }) {
+  const t = await invoiceTaxFor(country);
+  return t.codeId ? t : { rate: b.taxRate, label: b.taxLabel, codeId: null as string | null };
+}
 
 export function billingConfig() {
   const rate = Number(process.env.BILLING_TAX_RATE ?? 0);
@@ -395,6 +405,8 @@ async function handleSafepay(e: SafepayEvent): Promise<Outcome> {
     if (!end || end <= start) end = addMonths(start, 1);
     const txn = e.data?.transaction_id || `safepay_${e.token}`;
     const b = billingConfig();
+    const { data: rest } = await db.from("restaurants").select("country").eq("id", sub.restaurant_id).maybeSingle();
+    const tax = await taxForInvoice(rest?.country as string | undefined, b);
     const { error } = await db.rpc("tp_record_payment", {
       p_subscription_id: sub.id,
       p_txn_id: txn,
@@ -404,13 +416,14 @@ async function handleSafepay(e: SafepayEvent): Promise<Outcome> {
       p_period_end: end.toISOString(),
       p_method: "card",
       p_description: PLAN_DESCRIPTION,
-      p_tax_rate: b.taxRate,
-      p_tax_label: b.taxRate ? b.taxLabel : "",
+      p_tax_rate: tax.rate,
+      p_tax_label: tax.rate ? tax.label : "",
       p_seller: b.seller,
       p_grace_days: GRACE_DAYS,
       p_note: "",
     });
     if (error) return { result: "error", detail: error.message, subscriptionId: sub.id, restaurantId: sub.restaurant_id };
+    if (tax.codeId) await db.from("invoices").update({ tax_code_id: tax.codeId }).eq("provider_txn_id", txn);
     if (e.data?.customer_email && !sub.customer_email) {
       await db.from("subscriptions").update({ customer_email: e.data.customer_email.toLowerCase() }).eq("id", sub.id);
     }
@@ -515,7 +528,7 @@ export async function recordManualPayment(o: { slug: string; months: number; amo
   const db = adminClient();
   const months = Math.round(o.months);
   if (!(months >= 1 && months <= 24) || !(o.amount >= 0) || !/^[A-Z]{3}$/.test(o.currency)) return fail("invalid", 400);
-  const { data: r } = await db.from("restaurants").select("id, pro_until").eq("slug", o.slug.trim().toLowerCase()).maybeSingle();
+  const { data: r } = await db.from("restaurants").select("id, pro_until, country").eq("slug", o.slug.trim().toLowerCase()).maybeSingle();
   if (!r) return fail("restaurant_not_found", 404);
 
   const now = new Date();
@@ -531,6 +544,7 @@ export async function recordManualPayment(o: { slug: string; months: number; amo
     .single();
   if (error || !sub) return fail("server_error", 500);
   const b = billingConfig();
+  const tax = await taxForInvoice(r.country as string, b);
   const { data: inv, error: invErr } = await db
     .rpc("tp_record_payment", {
       p_subscription_id: sub.id,
@@ -541,8 +555,8 @@ export async function recordManualPayment(o: { slug: string; months: number; amo
       p_period_end: end.toISOString(),
       p_method: o.method || "bank_transfer",
       p_description: months === 1 ? PLAN_DESCRIPTION : `Table & Bell Pro, ${months} months`,
-      p_tax_rate: b.taxRate,
-      p_tax_label: b.taxRate ? b.taxLabel : "",
+      p_tax_rate: tax.rate,
+      p_tax_label: tax.rate ? tax.label : "",
       p_seller: b.seller,
       p_grace_days: GRACE_DAYS,
       p_note: o.note.slice(0, 300),
@@ -554,6 +568,7 @@ export async function recordManualPayment(o: { slug: string; months: number; amo
     await db.from("subscriptions").update({ status: "abandoned", updated_at: new Date().toISOString() }).eq("id", sub.id);
     return fail("server_error", 500);
   }
+  if (tax.codeId) await db.from("invoices").update({ tax_code_id: tax.codeId }).eq("id", (inv as InvoiceRow).id);
   // A manual payment doesn't renew by itself.
   await db.from("subscriptions").update({ status: "ended" }).eq("id", sub.id);
   await broadcastChange(r.id as string);

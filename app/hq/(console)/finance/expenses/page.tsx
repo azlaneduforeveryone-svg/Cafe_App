@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ExpenseForm } from "@/components/hq/FinanceForms";
 import { fyOf, fyRange, listAccounts, listExpenses, pkDate } from "@/lib/accounting";
+import { listTaxCodes } from "@/lib/hqTax";
 import { money } from "@/lib/pricing";
 import { dmy, pkr } from "../fmt";
 
@@ -13,12 +14,12 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const from = sp.from || fyFrom;
   const to = sp.to || fyTo;
-  const [accounts, rows] = await Promise.all([listAccounts(), listExpenses(from, to)]);
+  const [accounts, rows, codes] = await Promise.all([listAccounts(), listExpenses(from, to), listTaxCodes()]);
   const total = rows.reduce((s, r) => s + r.pkr, 0);
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-extrabold">Expenses</h1>
-      <ExpenseForm expenseAccounts={accounts.filter((a) => a.type === "expense" || a.type === "asset")} payAccounts={accounts.filter((a) => ["asset", "liability", "equity"].includes(a.type))} today={today} />
+      <ExpenseForm expenseAccounts={accounts.filter((a) => a.type === "expense" || a.type === "asset")} payAccounts={accounts.filter((a) => ["asset", "liability", "equity"].includes(a.type))} today={today} salesCodes={codes.filter((c) => c.kind === "sales")} whtCodes={codes.filter((c) => c.kind === "withholding")} />
       <form className="flex flex-wrap gap-2 items-center">
         <input name="from" type="date" defaultValue={from} aria-label="From" className="px-3 py-2 rounded-xl bg-white border border-line" />
         <input name="to" type="date" defaultValue={to} aria-label="To" className="px-3 py-2 rounded-xl bg-white border border-line" />

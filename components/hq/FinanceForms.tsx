@@ -11,6 +11,8 @@ import {
   postAllPkrAction,
   postDocumentAction,
   reverseAction,
+  addTaxCodeAction,
+  updateTaxCodeAction,
   type FinResult,
 } from "@/app/hq/(console)/finance/actions";
 
@@ -33,7 +35,12 @@ const ERR: Record<string, string> = {
   receipt_too_big: "Receipts can be up to 3 MB.",
   upload_failed: "The receipt couldn't be uploaded. Try again.",
   not_found: "Not found. Refresh the page.",
+  bad_wht: "The tax deducted must be less than the total.",
+  wht_code: "Choose the withholding tax code for the amount deducted.",
+  tax_code: "Choose an active sales tax code.",
+  default_needs_country: "Only a sales tax with a country can be the default.",
 };
+type Code = { id: string; name: string; kind: string; rate: number };
 const errText = (e: string) => ERR[e] ?? "Something went wrong. Try again.";
 const input = "px-3 py-2 rounded-xl bg-white border border-line text-sm focus:outline-none focus:ring-2 focus:ring-ember";
 const btn = "px-3 py-2 rounded-xl text-xs font-bold disabled:opacity-50";
@@ -76,8 +83,9 @@ function AccSelect({ name, accounts, defaultValue, label }: { name: string; acco
 }
 
 /** One invoice or credit note waiting to be posted. */
-export function PostRow({ kind, id, date, currency, moneyAccounts, defaultAccount }: { kind: string; id: string; date: string; currency: string; moneyAccounts: Acc[]; defaultAccount: string }) {
+export function PostRow({ kind, id, date, currency, moneyAccounts, defaultAccount, whtCodes = [] }: { kind: string; id: string; date: string; currency: string; moneyAccounts: Acc[]; defaultAccount: string; whtCodes?: Code[] }) {
   const { pending, run, note } = useRun();
+  const [wht, setWht] = useState(false);
   return (
     <form action={(f) => run(postDocumentAction(f))} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="kind" value={kind} />
@@ -85,6 +93,26 @@ export function PostRow({ kind, id, date, currency, moneyAccounts, defaultAccoun
       <input name="date" type="date" defaultValue={date} required aria-label="Posting date" className={input} />
       {currency !== "PKR" && <input name="fx" type="number" step="0.000001" min="0.000001" required placeholder={`PKR per 1 ${currency}`} aria-label={`PKR per 1 ${currency}`} className={`${input} w-36`} />}
       <AccSelect name="account" accounts={moneyAccounts} defaultValue={defaultAccount} label={kind === "invoice" ? "Received into" : "Refunded from"} />
+      {kind === "invoice" && whtCodes.length > 0 && !wht && (
+        <button type="button" onClick={() => setWht(true)} className="text-xs font-bold text-ember hover:underline">
+          Client deducted tax?
+        </button>
+      )}
+      {wht && (
+        <>
+          <input name="wht" type="number" step="0.01" min="0.01" required placeholder={`Deducted (${currency})`} aria-label="Tax deducted by client" className={`${input} w-36`} />
+          <select name="whtCode" required defaultValue="" aria-label="Withholding tax code" className={input}>
+            <option value="" disabled>
+              Withholding code
+            </option>
+            {whtCodes.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name} ({c.rate}%)
+              </option>
+            ))}
+          </select>
+        </>
+      )}
       <button disabled={pending} className={`${btn} bg-ink text-white`}>
         Post
       </button>
@@ -106,7 +134,7 @@ export function PostAllPkr({ count }: { count: number }) {
   );
 }
 
-export function ExpenseForm({ expenseAccounts, payAccounts, today }: { expenseAccounts: Acc[]; payAccounts: Acc[]; today: string }) {
+export function ExpenseForm({ expenseAccounts, payAccounts, today, salesCodes = [], whtCodes = [] }: { expenseAccounts: Acc[]; payAccounts: Acc[]; today: string; salesCodes?: Code[]; whtCodes?: Code[] }) {
   const { pending, run, note } = useRun();
   const [currency, setCurrency] = useState("PKR");
   const [key, setKey] = useState(0);
@@ -128,6 +156,29 @@ export function ExpenseForm({ expenseAccounts, payAccounts, today }: { expenseAc
           </select>
         </div>
         {currency !== "PKR" && <input name="fx" type="number" step="0.000001" min="0.000001" required placeholder={`PKR per 1 ${currency}`} aria-label="Exchange rate" className={input} />}
+        {salesCodes.length > 0 && (
+          <select name="taxCode" defaultValue="" aria-label="Recoverable sales tax in the amount" className={input}>
+            <option value="">No recoverable sales tax</option>
+            {salesCodes.map((c) => (
+              <option key={c.id} value={c.id}>
+                Includes {c.name} ({c.rate}%)
+              </option>
+            ))}
+          </select>
+        )}
+        {whtCodes.length > 0 && (
+          <div className="flex gap-2">
+            <select name="whtCode" defaultValue="" aria-label="Tax withheld from supplier" className={`${input} w-full`}>
+              <option value="">No tax withheld</option>
+              {whtCodes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  Withheld {c.name} ({c.rate}%)
+                </option>
+              ))}
+            </select>
+            <input name="wht" type="number" step="0.01" min="0" placeholder="Withheld" aria-label="Amount withheld" className={`${input} w-28`} />
+          </div>
+        )}
         <label className="sm:col-span-2 text-xs">
           <span className="font-bold">Receipt (PDF or photo, up to 3 MB, optional)</span>
           <input name="receipt" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="block mt-1 text-xs" />
@@ -289,5 +340,83 @@ export function LockForm({ current }: { current: string | null }) {
       </button>
       {note}
     </form>
+  );
+}
+
+/** HQ tax codes: add one. */
+export function TaxCodeForm({ accounts }: { accounts: Acc[] }) {
+  const { pending, run, note } = useRun();
+  const [kind, setKind] = useState("sales");
+  const fits = accounts.filter((a) => (kind === "sales" ? ["liability", "asset"] : ["asset", "liability"]).includes(a.type));
+  return (
+    <form action={(f) => run(addTaxCodeAction(f))} className="p-4 rounded-2xl bg-white border border-line space-y-3">
+      <p className="font-extrabold">Add a tax</p>
+      <div className="grid sm:grid-cols-3 gap-2">
+        <input name="name" required minLength={2} maxLength={60} placeholder="Name, e.g. Punjab sales tax on services" aria-label="Name" className={`${input} sm:col-span-2`} />
+        <select name="kind" value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Kind" className={input}>
+          <option value="sales">Sales tax / VAT</option>
+          <option value="withholding">Withholding (income) tax</option>
+        </select>
+        <input name="rate" type="number" step="0.001" min="0" max="99.999" required placeholder="Rate %" aria-label="Rate %" className={input} />
+        <select name="country" defaultValue="" aria-label="Country" className={input}>
+          <option value="">Any country</option>
+          <option value="PK">Pakistan</option>
+          <option value="SA">Saudi Arabia</option>
+        </select>
+        <AccSelect name="account" accounts={fits} label="Posts to account" />
+      </div>
+      {kind === "sales" && (
+        <label className="flex items-center gap-2 text-xs">
+          <input type="checkbox" name="isDefault" className="accent-ember" /> Charge it on new Table &amp; Bell invoices for this country (price includes it)
+        </label>
+      )}
+      <button disabled={pending} className={`${btn} bg-ink text-white`}>
+        Add tax
+      </button>
+      {note}
+    </form>
+  );
+}
+
+export function TaxCodeRow({ code }: { code: { id: string; name: string; kind: string; rate: number; country: string | null; account: string; isDefault: boolean; active: boolean } }) {
+  const { pending, run, note } = useRun();
+  const [rate, setRate] = useState(String(code.rate));
+  return (
+    <tr className={`border-t border-line align-top ${code.active ? "" : "text-stone-400"}`}>
+      <td className="py-2 pe-3">
+        <b>{code.name}</b>
+        {code.isDefault && <span className="ms-2 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">on new invoices</span>}
+        <span className="block text-xs text-stone-500">
+          {code.kind === "sales" ? "Sales tax / VAT" : "Withholding"} · {code.country === "PK" ? "Pakistan" : code.country === "SA" ? "Saudi Arabia" : "Any country"} · {code.account}
+        </span>
+        {note}
+      </td>
+      <td className="py-2 pe-3">
+        <div className="flex items-center gap-1">
+          <input value={rate} onChange={(e) => setRate(e.target.value)} type="number" step="0.001" min="0" max="99.999" aria-label="Rate %" className={`${input} w-24`} />
+          <span className="text-xs">%</span>
+          {Number(rate) !== code.rate && (
+            <button type="button" disabled={pending} onClick={() => run(updateTaxCodeAction(code.id, { rate: Number(rate) }))} className="text-xs font-bold text-ember hover:underline">
+              Save
+            </button>
+          )}
+        </div>
+      </td>
+      <td className="py-2 text-end space-x-3 whitespace-nowrap">
+        {code.kind === "sales" && code.country && code.active && !code.isDefault && (
+          <button type="button" disabled={pending} onClick={() => run(updateTaxCodeAction(code.id, { isDefault: true }))} className="text-xs font-bold text-ember hover:underline">
+            Use on invoices
+          </button>
+        )}
+        {code.isDefault && (
+          <button type="button" disabled={pending} onClick={() => run(updateTaxCodeAction(code.id, { isDefault: false }))} className="text-xs font-bold text-ember hover:underline">
+            Stop on invoices
+          </button>
+        )}
+        <button type="button" disabled={pending} onClick={() => run(updateTaxCodeAction(code.id, { active: !code.active }))} className="text-xs font-bold text-ember hover:underline">
+          {code.active ? "Switch off" : "Switch on"}
+        </button>
+      </td>
+    </tr>
   );
 }

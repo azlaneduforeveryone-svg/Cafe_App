@@ -1,5 +1,5 @@
 import "server-only";
-import { balanceSheet, generalLedger, listAccounts, profitAndLoss, trialBalance } from "./accounting";
+import { balanceSheet, generalLedger, listAccounts, profitAndLoss, taxSummary, trialBalance } from "./accounting";
 
 /** The finance reports as CSV rows (PKR), for an accountant or Zoho Books. */
 const csv = (rows: (string | number)[][]) =>
@@ -25,6 +25,13 @@ export async function reportCsv(r: string, p: { from: string; to: string; asOf: 
     return {
       name: `trial-balance_${p.asOf}.csv`,
       body: csv([["Code", "Account", "Type", "Debit PKR", "Credit PKR"], ...x.rows.map((a) => [a.code, a.name, a.type, Math.max(a.balance, 0), Math.max(-a.balance, 0)]), ["", "Total", "", x.debit, x.credit]]),
+    };
+  }
+  if (r === "tx") {
+    const x = await taxSummary(p.from, p.to);
+    return {
+      name: `tax-summary_${p.from}_${p.to}.csv`,
+      body: csv([["Code", "Account", "Type", "Tax codes", "Debit PKR", "Credit PKR", "Net PKR"], ...x.map((a) => [a.code, a.name, a.type, a.codes.join("; "), a.debit, a.credit, a.type === "liability" ? -a.balance : a.balance])]),
     };
   }
   if (r === "gl" && p.account) {

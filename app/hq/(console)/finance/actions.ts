@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { hqActor } from "@/lib/hq";
 import { addAccount, createExpense, postAllPkr, postDocument, postManual, reverseJournal, setAccountActive, setLockDate } from "@/lib/accounting";
+import { addTaxCode, updateTaxCode } from "@/lib/hqTax";
 
 export type FinResult = { ok: true; text: string; href?: string } | { ok: false; error: string };
 
@@ -14,7 +15,7 @@ const refresh = () => revalidatePath("/hq/finance", "layout");
 export async function postDocumentAction(f: FormData): Promise<FinResult> {
   const hq = await fin();
   const kind = str(f, "kind") === "credit_note" ? "credit_note" : "invoice";
-  const res = await postDocument(hq, kind, str(f, "id"), { date: str(f, "date"), fx: num(f, "fx") || 1, moneyAccountId: str(f, "account") });
+  const res = await postDocument(hq, kind, str(f, "id"), { date: str(f, "date"), fx: num(f, "fx") || 1, moneyAccountId: str(f, "account"), whtAmount: num(f, "wht") || 0, whtCodeId: str(f, "whtCode") });
   if (!res.ok) return res;
   refresh();
   return { ok: true, text: "Posted.", href: `/hq/finance/journals/${res.value}` };
@@ -41,6 +42,9 @@ export async function expenseAction(f: FormData): Promise<FinResult> {
     currency: str(f, "currency").toUpperCase(),
     fx: num(f, "fx") || 1,
     receipt: file instanceof File ? file : null,
+    taxCodeId: str(f, "taxCode") || undefined,
+    whtCodeId: str(f, "whtCode") || undefined,
+    whtAmount: num(f, "wht") || 0,
   });
   if (!res.ok) return res;
   refresh();
@@ -97,4 +101,20 @@ export async function lockAction(f: FormData): Promise<FinResult> {
   if (!res.ok) return res;
   refresh();
   return { ok: true, text: d ? `Books locked up to ${d}.` : "Lock removed." };
+}
+
+export async function addTaxCodeAction(f: FormData): Promise<FinResult> {
+  const hq = await fin();
+  const res = await addTaxCode(hq, { name: str(f, "name"), kind: str(f, "kind"), rate: num(f, "rate"), country: str(f, "country"), accountId: str(f, "account"), isDefault: str(f, "isDefault") === "on" });
+  if (!res.ok) return res;
+  refresh();
+  return { ok: true, text: "Tax added." };
+}
+
+export async function updateTaxCodeAction(id: string, patch: { rate?: number; isDefault?: boolean; active?: boolean }): Promise<FinResult> {
+  const hq = await fin();
+  const res = await updateTaxCode(hq, id, patch);
+  if (!res.ok) return res;
+  refresh();
+  return { ok: true, text: "Saved." };
 }

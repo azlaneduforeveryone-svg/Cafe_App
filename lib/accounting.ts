@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { adminClient } from "./supabase/admin";
 import { logHq, type HqContext } from "./hq";
+import { taxAccountFor } from "./hqTax";
 
 /**
  * Table & Bell's own books (HQ, Phase 10d). Double entry in PKR; financial year 1 July to
@@ -162,6 +163,7 @@ export type ToPost = {
   tax: number;
   method: string;
   defaultRole: string;
+  taxCodeId: string | null;
 };
 
 async function postedIds(source: string): Promise<Set<string>> {
@@ -172,34 +174,44 @@ async function postedIds(source: string): Promise<Set<string>> {
 export async function toPost(): Promise<ToPost[]> {
   const db = adminClient();
   const [inv, cns, pi, pc] = await Promise.all([
-    db.from("invoices").select("id, number, issued_at, buyer, currency, total, net_amount, tax_amount, method").eq("status", "paid").order("issued_at").limit(1000),
-    db.from("credit_notes").select("id, number, issued_at, buyer, currency, total, net_amount, tax_amount, invoice:invoices(method)").order("issued_at").limit(1000),
+    db.from("invoices").select("id, number, issued_at, buyer, currency, total, net_amount, tax_amount, method, tax_code_id").eq("status", "paid").order("issued_at").limit(1000),
+    db.from("credit_notes").select("id, number, issued_at, buyer, currency, total, net_amount, tax_amount, invoice:invoices(method, tax_code_id)").order("issued_at").limit(1000),
     postedIds("invoice"),
     postedIds("credit_note"),
   ]);
-  type Doc = { id: string; number: string; issued_at: string; buyer: { name?: string }; currency: string; total: number; net_amount: number; tax_amount: number; method?: string; invoice?: { method: string } | null };
+  type Doc = { id: string; number: string; issued_at: string; buyer: { name?: string }; currency: string; total: number; net_amount: number; tax_amount: number; method?: string; tax_code_id?: string | null; invoice?: { method: string; tax_code_id: string | null } | null };
   const out: ToPost[] = [];
   for (const d of (inv.data ?? []) as Doc[]) {
     if (pi.has(d.id)) continue;
-    out.push({ kind: "invoice", id: d.id, number: d.number, date: pkDate(Date.parse(d.issued_at)), party: d.buyer?.name ?? "", currency: d.currency, total: Number(d.total), net: Number(d.net_amount), tax: Number(d.tax_amount), method: d.method ?? "", defaultRole: METHOD_ROLE[d.method ?? ""] ?? "bank" });
+    out.push({ kind: "invoice", id: d.id, number: d.number, date: pkDate(Date.parse(d.issued_at)), party: d.buyer?.name ?? "", currency: d.currency, total: Number(d.total), net: Number(d.net_amount), tax: Number(d.tax_amount), method: d.method ?? "", defaultRole: METHOD_ROLE[d.method ?? ""] ?? "bank", taxCodeId: d.tax_code_id ?? null });
   }
   for (const d of (cns.data ?? []) as unknown as Doc[]) {
     if (pc.has(d.id)) continue;
     const m = d.invoice?.method ?? "bank_transfer";
-    out.push({ kind: "credit_note", id: d.id, number: d.number, date: pkDate(Date.parse(d.issued_at)), party: d.buyer?.name ?? "", currency: d.currency, total: Number(d.total), net: Number(d.net_amount), tax: Number(d.tax_amount), method: m, defaultRole: METHOD_ROLE[m] ?? "bank" });
+    out.push({ kind: "credit_note", id: d.id, number: d.number, date: pkDate(Date.parse(d.issued_at)), party: d.buyer?.name ?? "", currency: d.currency, total: Number(d.total), net: Number(d.net_amount), tax: Number(d.tax_amount), method: m, defaultRole: METHOD_ROLE[m] ?? "bank", taxCodeId: d.invoice?.tax_code_id ?? null });
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /**
- * Invoice:     Dr money account (total) / Cr revenue (net) / Cr sales tax (tax)
+ * Invoice:     Dr money account (total - WHT) / Dr WHT deducted (WHT) / Cr revenue (net) / Cr the invoice's sales tax account (tax)
  * Credit note: Dr revenue (net) / Dr sales tax (tax) / Cr money account it was refunded from (total)
+ * WHT: income tax the client deducted from what it paid us (only on invoices).
  */
-export async function postDocument(ctx: HqContext, kind: "invoice" | "credit_note", id: string, o: { date: string; fx: number; moneyAccountId: string }): Promise<Result<string>> {
+export async function postDocument(
+  ctx: HqContext,
+  kind: "invoice" | "credit_note",
+  id: string,
+  o: { date: string; fx: number; moneyAccountId: string; whtAmount?: number; whtCodeId?: string },
+): Promise<Result<string>> {
   const doc = (await toPost()).find((d) => d.kind === kind && d.id === id);
   if (!doc) return fail("already_posted");
-  const [revenue, tax] = await Promise.all([roleAccount("revenue"), roleAccount("tax_payable")]);
-  if (!revenue || !tax) return fail("bad_account");
+  const [revenue, tax] = await Promise.all([roleAccount("revenue"), doc.taxCodeId ? taxAccountFor(doc.taxCodeId) : roleAccount("tax_payable")]);
+  if (!revenue || (doc.tax > 0 && !tax)) return fail("bad_account");
+  const wht = kind === "invoice" ? r2(o.whtAmount ?? 0) : 0;
+  if (wht < 0 || wht >= doc.total) return fail("bad_wht");
+  const whtAcc = wht > 0 ? await taxAccountFor(o.whtCodeId) : null;
+  if (wht > 0 && !whtAcc) return fail("wht_code");
   const s = kind === "invoice" ? 1 : -1;
   const res = await post(ctx, {
     date: o.date,
@@ -209,12 +221,13 @@ export async function postDocument(ctx: HqContext, kind: "invoice" | "credit_not
     currency: doc.currency,
     fx: doc.currency === BASE ? 1 : o.fx,
     lines: [
-      { accountId: o.moneyAccountId, fc: s * doc.total, description: doc.number },
+      { accountId: o.moneyAccountId, fc: s * r2(doc.total - wht), description: doc.number },
+      ...(whtAcc ? [{ accountId: whtAcc, fc: wht, description: `${doc.number} tax deducted by client` }] : []),
       { accountId: revenue, fc: -s * doc.net, description: doc.number },
-      { accountId: tax, fc: -s * doc.tax, description: doc.number },
+      ...(doc.tax > 0 && tax ? [{ accountId: tax, fc: -s * doc.tax, description: doc.number }] : []),
     ],
   });
-  if (res.ok) await logHq(ctx, "document_posted", { type: kind, id, label: doc.number }, { journal: res.value, date: o.date, fx: o.fx });
+  if (res.ok) await logHq(ctx, "document_posted", { type: kind, id, label: doc.number }, { journal: res.value, date: o.date, fx: o.fx, wht });
   return res;
 }
 
@@ -320,7 +333,22 @@ const RECEIPTS = "hq-receipts";
 
 export async function createExpense(
   ctx: HqContext,
-  e: { date: string; vendor: string; description: string; accountId: string; paidFromId: string; amount: number; currency: string; fx: number; receipt: File | null },
+  e: {
+    date: string;
+    vendor: string;
+    description: string;
+    accountId: string;
+    paidFromId: string;
+    amount: number;
+    currency: string;
+    fx: number;
+    receipt: File | null;
+    /** Recoverable sales tax inside the amount (a sales tax code). */
+    taxCodeId?: string;
+    /** Tax we deducted from the supplier and must pay over (a withholding code). */
+    whtCodeId?: string;
+    whtAmount?: number;
+  },
 ): Promise<Result<string>> {
   const vendor = e.vendor.trim().slice(0, 120);
   const amount = r2(e.amount);
@@ -330,6 +358,24 @@ export async function createExpense(
   const { data: accs } = await db.from("acc_accounts").select("id, type").in("id", [e.accountId, e.paidFromId]);
   const types = new Map(((accs ?? []) as { id: string; type: string }[]).map((a) => [a.id, a.type]));
   if (!["expense", "asset"].includes(types.get(e.accountId) ?? "") || !["asset", "liability", "equity"].includes(types.get(e.paidFromId) ?? "")) return fail("bad_account");
+
+  // Input tax: the part of the amount that is recoverable sales tax (amount includes it).
+  let taxAmount = 0;
+  let taxAcc: string | null = null;
+  if (e.taxCodeId) {
+    const { data: tc } = await db.from("hq_tax_codes").select("rate, kind, account_id, active").eq("id", e.taxCodeId).maybeSingle();
+    if (!tc || tc.kind !== "sales" || !tc.active) return fail("tax_code");
+    taxAmount = r2((amount * Number(tc.rate)) / (100 + Number(tc.rate)));
+    taxAcc = tc.account_id as string;
+  }
+  const whtAmount = r2(e.whtAmount ?? 0);
+  let whtAcc: string | null = null;
+  if (whtAmount > 0) {
+    if (whtAmount >= amount) return fail("bad_wht");
+    const { data: wc } = await db.from("hq_tax_codes").select("kind, account_id, active").eq("id", e.whtCodeId ?? "").maybeSingle();
+    if (!wc || wc.kind !== "withholding" || !wc.active) return fail("wht_code");
+    whtAcc = wc.account_id as string;
+  }
 
   let receiptPath: string | null = null;
   if (e.receipt && e.receipt.size > 0) {
@@ -344,7 +390,23 @@ export async function createExpense(
     }
   }
   const id = randomUUID();
-  const { error: insErr } = await db.from("acc_expenses").insert({ id, date: e.date, vendor, description: e.description.trim().slice(0, 300), account_id: e.accountId, paid_from_id: e.paidFromId, amount, currency: e.currency, fx_rate: fx, receipt_path: receiptPath, created_by: ctx.userId });
+  const { error: insErr } = await db.from("acc_expenses").insert({
+    id,
+    date: e.date,
+    vendor,
+    description: e.description.trim().slice(0, 300),
+    account_id: e.accountId,
+    paid_from_id: e.paidFromId,
+    amount,
+    currency: e.currency,
+    fx_rate: fx,
+    receipt_path: receiptPath,
+    created_by: ctx.userId,
+    tax_code_id: taxAcc ? e.taxCodeId : null,
+    tax_amount: taxAmount,
+    wht_code_id: whtAcc ? e.whtCodeId : null,
+    wht_amount: whtAmount,
+  });
   if (insErr) return fail("server_error");
   const res = await post(ctx, {
     date: e.date,
@@ -354,8 +416,10 @@ export async function createExpense(
     currency: e.currency,
     fx,
     lines: [
-      { accountId: e.accountId, fc: amount, description: vendor },
-      { accountId: e.paidFromId, fc: -amount, description: vendor },
+      { accountId: e.accountId, fc: r2(amount - taxAmount), description: vendor },
+      ...(taxAcc ? [{ accountId: taxAcc, fc: taxAmount, description: `${vendor} input tax` }] : []),
+      { accountId: e.paidFromId, fc: -r2(amount - whtAmount), description: vendor },
+      ...(whtAcc ? [{ accountId: whtAcc, fc: -whtAmount, description: `${vendor} tax withheld` }] : []),
     ],
   });
   if (!res.ok) {
@@ -503,4 +567,14 @@ function prevDay(iso: string) {
 export async function moneyBalances() {
   const rows = await balances({});
   return rows.filter((r) => r.role && ["cash", "bank", "card_clearing"].includes(r.role));
+}
+
+/** Movement on every account a tax code posts to, for a period (for tax returns). */
+export async function taxSummary(from: string, to: string) {
+  const db = adminClient();
+  const { data: codes } = await db.from("hq_tax_codes").select("account_id, name, kind");
+  const byAcc = new Map<string, string[]>();
+  for (const c of (codes ?? []) as { account_id: string; name: string; kind: string }[]) byAcc.set(c.account_id, [...(byAcc.get(c.account_id) ?? []), c.name]);
+  const rows = (await balances({ from, to })).filter((r) => byAcc.has(r.id) || ["tax_payable", "input_tax", "wht_suffered", "wht_payable"].includes(r.role ?? ""));
+  return rows.map((r) => ({ ...r, codes: byAcc.get(r.id) ?? [] }));
 }

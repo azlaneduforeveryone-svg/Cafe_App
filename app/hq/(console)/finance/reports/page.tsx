@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { balanceSheet, fyLabel, fyOf, fyRange, generalLedger, listAccounts, pkDate, profitAndLoss, trialBalance, type Account } from "@/lib/accounting";
+import { balanceSheet, fyLabel, fyOf, fyRange, generalLedger, listAccounts, pkDate, profitAndLoss, taxSummary, trialBalance, type Account } from "@/lib/accounting";
 import { amt, dmy, pkr } from "../fmt";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +9,7 @@ const TABS = [
   ["bs", "Balance sheet"],
   ["tb", "Trial balance"],
   ["gl", "General ledger"],
+  ["tx", "Tax summary"],
 ] as const;
 
 function Rows({ title, rows, total, totalLabel }: { title: string; rows: { id: string; code: string; name: string; amount: number }[]; total: number; totalLabel: string }) {
@@ -79,7 +80,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             </option>
           ))}
         </select>
-        {(r === "pl" || r === "gl") && (
+        {(r === "pl" || r === "gl" || r === "tx") && (
           <>
             <input name="from" type="date" defaultValue={from} aria-label="From" className="px-3 py-2 rounded-xl bg-white border border-line" />
             <input name="to" type="date" defaultValue={to} aria-label="To" className="px-3 py-2 rounded-xl bg-white border border-line" />
@@ -104,6 +105,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         {r === "pl" && <PL from={from} to={to} />}
         {r === "bs" && <BS asOf={asOf} />}
         {r === "tb" && <TB asOf={asOf} />}
+        {r === "tx" && <TX from={from} to={to} />}
         {r === "gl" && (account ? <GL account={accounts.find((a) => a.id === account)} from={from} to={to} /> : <p className="text-stone-500">Choose an account.</p>)}
       </div>
     </div>
@@ -239,6 +241,44 @@ async function GL({ account, from, to }: { account?: Account; from: string; to: 
           </tr>
         </tbody>
       </table>
+    </>
+  );
+}
+
+async function TX({ from, to }: { from: string; to: string }) {
+  const rows = await taxSummary(from, to);
+  return (
+    <>
+      <h2 className="font-extrabold">Tax summary</h2>
+      <p className="text-xs text-stone-500">
+        {dmy(from)} to {dmy(to)} · PKR · movement on each tax account in the period
+      </p>
+      <table className="w-full text-sm mt-2">
+        <thead className="text-xs text-stone-500">
+          <tr>
+            <th className="text-start py-1">Account (tax codes)</th>
+            <th className="text-end py-1">Debit</th>
+            <th className="text-end py-1">Credit</th>
+            <th className="text-end py-1">Net</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((a) => (
+            <tr key={a.id} className="border-t border-line">
+              <td className="py-1.5">
+                <Link href={`/hq/finance/reports?r=gl&account=${a.id}&from=${from}&to=${to}`} className="hover:underline">
+                  {a.code} {a.name}
+                </Link>
+                {a.codes.length > 0 && <span className="block text-[11px] text-stone-500">{a.codes.join(", ")}</span>}
+              </td>
+              <td className="py-1.5 text-end">{a.debit ? pkr(a.debit) : ""}</td>
+              <td className="py-1.5 text-end">{a.credit ? pkr(a.credit) : ""}</td>
+              <td className="py-1.5 text-end font-bold">{amt(a.type === "liability" ? -a.balance : a.balance)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="text-[11px] text-stone-500 mt-2">Liabilities show what you owe the tax office; assets (input tax, tax deducted at source) show what you can claim or adjust.</p>
     </>
   );
 }
