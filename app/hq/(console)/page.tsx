@@ -4,7 +4,7 @@ import { HQ_PERMS, HQ_PERM_INFO, hqCan, requireHq } from "@/lib/hq";
 
 export const dynamic = "force-dynamic";
 
-const HREF: Partial<Record<(typeof HQ_PERMS)[number], string>> = { clients: "/hq/clients", subscriptions: "/hq/clients", account_help: "/hq/clients" };
+const HREF: Partial<Record<(typeof HQ_PERMS)[number], string>> = { clients: "/hq/clients", subscriptions: "/hq/clients", account_help: "/hq/clients", invoices: "/hq/invoices" };
 
 async function counts() {
   const db = adminClient();

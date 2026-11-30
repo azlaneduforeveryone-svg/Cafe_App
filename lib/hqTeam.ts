@@ -75,6 +75,8 @@ export async function updateMember(ctx: HqContext, userId: string, input: { name
   if (!before) return fail("not_found");
   const name = input.name.trim().slice(0, 80) || (before.name as string);
   const perms = cleanPerms(input.perms);
+  const same = name === before.name && [...perms].sort().join() === [...((before.perms as string[]) ?? [])].sort().join();
+  if (same) return { ok: true, value: undefined }; // nothing changed: nothing to save or log
   const { error } = await db.from("hq_staff").update({ name, perms, updated_at: new Date().toISOString() }).eq("user_id", userId);
   if (error) return fail("server_error");
   await logHq(ctx, "team_member_updated", { type: "hq_staff", id: userId, label: before.email as string }, { before: { name: before.name, perms: before.perms }, after: { name, perms } });
