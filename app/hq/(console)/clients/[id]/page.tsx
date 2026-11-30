@@ -27,7 +27,7 @@ export default async function HqClientPage({ params }: { params: Promise<{ id: s
   const canSubs = hqCan(hq, "subscriptions");
   const canHelp = hqCan(hq, "account_help");
   const canInv = hqCan(hq, "invoices") || canSubs;
-  if (!hqCan(hq, "clients") && !canSubs && !canHelp) notFound();
+  if (!hqCan(hq, "clients") && !canSubs && !canHelp && !canInv) notFound();
   const { id } = await params;
   const c = await clientDetail(id);
   if (!c) notFound();

@@ -548,7 +548,12 @@ export async function recordManualPayment(o: { slug: string; months: number; amo
       p_note: o.note.slice(0, 300),
     })
     .single();
-  if (invErr || !inv) return fail(invErr?.message ?? "server_error", 500);
+  if (invErr || !inv) {
+    console.error("[tablepulse] manual payment failed:", invErr?.message);
+    // Don't leave a half-made subscription behind.
+    await db.from("subscriptions").update({ status: "abandoned", updated_at: new Date().toISOString() }).eq("id", sub.id);
+    return fail("server_error", 500);
+  }
   // A manual payment doesn't renew by itself.
   await db.from("subscriptions").update({ status: "ended" }).eq("id", sub.id);
   await broadcastChange(r.id as string);
