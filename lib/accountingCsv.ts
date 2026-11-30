@@ -31,7 +31,7 @@ export async function reportCsv(r: string, p: { from: string; to: string; asOf: 
     const x = await taxSummary(p.from, p.to);
     return {
       name: `tax-summary_${p.from}_${p.to}.csv`,
-      body: csv([["Code", "Account", "Type", "Tax codes", "Debit PKR", "Credit PKR", "Net PKR"], ...x.map((a) => [a.code, a.name, a.type, a.codes.join("; "), a.debit, a.credit, a.type === "liability" ? -a.balance : a.balance])]),
+      body: csv([["Code", "Account", "Type", "Tax codes", "Debit PKR", "Credit PKR", "Net PKR"], ...x.map((a) => [a.code, a.name, a.type, a.codes.join("; "), a.debit, a.credit, a.net])]),
     };
   }
   if (r === "gl" && p.account) {

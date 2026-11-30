@@ -273,7 +273,7 @@ async function TX({ from, to }: { from: string; to: string }) {
               </td>
               <td className="py-1.5 text-end">{a.debit ? pkr(a.debit) : ""}</td>
               <td className="py-1.5 text-end">{a.credit ? pkr(a.credit) : ""}</td>
-              <td className="py-1.5 text-end font-bold">{amt(a.type === "liability" ? -a.balance : a.balance)}</td>
+              <td className="py-1.5 text-end font-bold">{amt(a.net)}</td>
             </tr>
           ))}
         </tbody>

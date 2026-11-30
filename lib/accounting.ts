@@ -366,7 +366,9 @@ export async function createExpense(
     const { data: tc } = await db.from("hq_tax_codes").select("rate, kind, account_id, active").eq("id", e.taxCodeId).maybeSingle();
     if (!tc || tc.kind !== "sales" || !tc.active) return fail("tax_code");
     taxAmount = r2((amount * Number(tc.rate)) / (100 + Number(tc.rate)));
-    taxAcc = tc.account_id as string;
+    // Tax paid on purchases is recoverable input tax (1300), not the output tax account the code sells into.
+    taxAcc = await roleAccount("input_tax");
+    if (!taxAcc) return fail("tax_code");
   }
   const whtAmount = r2(e.whtAmount ?? 0);
   let whtAcc: string | null = null;
@@ -572,9 +574,17 @@ export async function moneyBalances() {
 /** Movement on every account a tax code posts to, for a period (for tax returns). */
 export async function taxSummary(from: string, to: string) {
   const db = adminClient();
-  const { data: codes } = await db.from("hq_tax_codes").select("account_id, name, kind");
+  const [{ data: codes }, inputAcc] = await Promise.all([db.from("hq_tax_codes").select("account_id, name, kind"), roleAccount("input_tax")]);
   const byAcc = new Map<string, string[]>();
-  for (const c of (codes ?? []) as { account_id: string; name: string; kind: string }[]) byAcc.set(c.account_id, [...(byAcc.get(c.account_id) ?? []), c.name]);
+  const add = (acc: string, name: string) => {
+    const list = byAcc.get(acc) ?? [];
+    if (!list.includes(name)) byAcc.set(acc, [...list, name]);
+  };
+  for (const c of (codes ?? []) as { account_id: string; name: string; kind: string }[]) {
+    add(c.account_id, c.name);
+    // Sales tax codes also apply to purchases, where the tax lands in input tax.
+    if (c.kind === "sales" && inputAcc) add(inputAcc, c.name);
+  }
   const rows = (await balances({ from, to })).filter((r) => byAcc.has(r.id) || ["tax_payable", "input_tax", "wht_suffered", "wht_payable"].includes(r.role ?? ""));
-  return rows.map((r) => ({ ...r, codes: byAcc.get(r.id) ?? [] }));
+  return rows.map((r) => ({ ...r, net: (r.type === "liability" ? -r.balance : r.balance) || 0, codes: byAcc.get(r.id) ?? [] }));
 }
