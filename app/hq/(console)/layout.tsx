@@ -13,6 +13,7 @@ function navFor(hq: HqContext) {
   if (hqCan(hq, "clients") || hqCan(hq, "subscriptions") || hqCan(hq, "account_help")) items.push({ href: "/hq/clients", label: "Clients" });
   if (hqCan(hq, "subscriptions")) items.push({ href: "/hq/billing", label: "Billing" });
   if (hqCan(hq, "invoices")) items.push({ href: "/hq/invoices", label: "Invoices" });
+  if (hqCan(hq, "finance")) items.push({ href: "/hq/finance", label: "Finance" });
   if (hq.owner) items.push({ href: "/hq/team", label: "Team" }, { href: "/hq/audit", label: "Audit log" });
   items.push({ href: "/hq/security", label: "Security" });
   return items;

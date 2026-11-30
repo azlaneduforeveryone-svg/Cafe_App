@@ -45,6 +45,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // HQ expense receipts (up to 3 MB) are sent through a server action; Vercel's own cap is 4.5 MB.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   // Don't advertise the framework in every response.
   poweredByHeader: false,
   // Lets a phone on the same Wi-Fi open the dev server (needed to test the QR code).
