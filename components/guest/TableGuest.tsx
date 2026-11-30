@@ -205,7 +205,7 @@ export function TableGuest({ t, locale, initial }: { t: Dict; locale: Locale; in
       {trivia && <TriviaSheet t={t} locale={locale} endpoint={`/api/table/${tableId}/trivia`} onClose={() => setTrivia(false)} />}
 
       {billSheet && bill && (
-        <BillSheet t={t} locale={locale} bill={bill} currency={data.currency} country={data.restaurant.country} endpoint={billEndpoint} loyalty={data.loyalty} onClose={() => setBillSheet(false)} onSent={() => void refresh()} />
+        <BillSheet t={t} locale={locale} bill={bill} currency={data.currency} country={data.restaurant.country} billTax={data.restaurant.billTax} endpoint={billEndpoint} loyalty={data.loyalty} onClose={() => setBillSheet(false)} onSent={() => void refresh()} />
       )}
 
       {showMenu && (

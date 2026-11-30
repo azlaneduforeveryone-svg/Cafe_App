@@ -2,6 +2,8 @@ import QRCode from "qrcode";
 import { HostTopBar } from "@/components/HostTopBar";
 import { LocaleRoot } from "@/components/LocaleRoot";
 import { BusinessCard } from "@/components/host/BusinessCard";
+import { BillTaxCard } from "@/components/host/BillTaxCard";
+import { PRICING } from "@/lib/pricing";
 import { AccountCard } from "@/components/host/AccountCard";
 import { isDemoEmail } from "@/lib/demo";
 import { verifiedFactor } from "@/lib/mfa";
@@ -47,6 +49,9 @@ export default async function SettingsPage() {
               minutesPerParty: r.minutesPerParty,
             }}
           />
+          <div className="mt-5">
+            <BillTaxCard t={t} initial={r.billTax} currency={PRICING[r.country].currency} />
+          </div>
           <div className="mt-5">
             {/* Legal details are only passed to the page for the owner, so a manager's browser never receives them. */}
             <BusinessCard t={t} contact={r.contact} legal={can(staff.role, "business.legal") ? r.business : null} country={r.country} />

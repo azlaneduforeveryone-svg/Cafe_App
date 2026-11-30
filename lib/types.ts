@@ -1,3 +1,4 @@
+import type { BillTaxConfig, TaxLine } from "./billMath";
 export type Locale = "en" | "ar" | "ur";
 export type Country = "SA" | "PK";
 export type Plan = "free" | "pro";
@@ -18,6 +19,8 @@ export interface Restaurant {
   id: string;
   /** Suspended by Table & Bell HQ: staff see a notice, guests see "not found". */
   suspended: boolean;
+  /** Service charge and taxes on guest bills (Phase 11a). */
+  billTax: BillTaxConfig;
   slug: string;
   name: string;
   nameAr: string;
@@ -86,6 +89,8 @@ export interface Entry {
 
 /** Restaurant fields that are safe to send to guests. */
 export interface PublicRestaurant {
+  /** For the live bill preview on the guest's phone. */
+  billTax: BillTaxConfig;
   slug: string;
   name: string;
   nameAr: string;
@@ -347,6 +352,12 @@ export interface Bill {
   id: string | null;
   status: "open" | "requested" | "paid";
   subtotal: number;
+  servicePct: number;
+  serviceAmount: number;
+  taxLines: TaxLine[];
+  taxTotal: number;
+  /** Menu prices already include the taxes shown. */
+  taxInclusive: boolean;
   tipPct: number;
   tipAmount: number;
   total: number;

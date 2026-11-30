@@ -130,6 +130,7 @@ export function MarkPaidModal({
           <p className="text-3xl font-extrabold ltr">{money(total, currency)}</p>
           {bill && bill.splitWays > 1 && <p className="text-xs text-stone-600">{fmt(t.billEach, { n: bill.splitWays, amount: money(bill.perPerson, currency) })}</p>}
           {!bill && <p className="text-[11px] text-stone-500 mt-1">{t.markPaidNoRequest}</p>}
+          {(!bill || method !== bill.method) && <p className="text-[11px] text-stone-500 mt-1">{t.markPaidRecalc}</p>}
         </div>
         <fieldset>
           <legend className="text-xs font-extrabold text-stone-500 mb-2">{t.billMethod}</legend>

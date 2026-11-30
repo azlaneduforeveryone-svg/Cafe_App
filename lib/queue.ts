@@ -3,6 +3,7 @@ import { cleanName } from "./text";
 import { isDemoRestaurant } from "./demo";
 import { billForEntry, billSummaries } from "./bills";
 import { loyaltyPromo } from "./loyalty";
+import { readBillTax } from "./billTax";
 import { inbox } from "./notify";
 import { adminClient } from "./supabase/admin";
 import { broadcastChange, guestChannel, staffChannel } from "./realtime";
@@ -62,6 +63,9 @@ export interface RestaurantRow {
   meal_periods?: MealPeriod[] | null;
   stations?: Station[] | null;
   loyalty_mode?: LoyaltyMode | null;
+  tax_inclusive?: boolean | null;
+  service_charge_pct?: number | string | null;
+  bill_taxes?: unknown;
   stamps_needed?: number | null;
   stamp_min_spend?: string | number | null;
   spend_per_point?: string | number | null;
@@ -109,6 +113,7 @@ export function toRestaurant(row: RestaurantRow): Restaurant {
     id: row.id,
     slug: row.slug,
     suspended: !!row.suspended_at,
+    billTax: readBillTax(row),
     name: row.name,
     nameAr: row.name_ar,
     nameUr: row.name_ur,
@@ -236,6 +241,7 @@ export async function joinInfo(r: Restaurant) {
 export function toPublic(r: Restaurant): PublicRestaurant {
   return {
     slug: r.slug,
+    billTax: r.billTax,
     name: r.name,
     nameAr: r.nameAr,
     nameUr: r.nameUr,

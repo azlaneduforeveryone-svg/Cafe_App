@@ -1,5 +1,6 @@
 import "server-only";
 import { adminClient } from "./supabase/admin";
+import { toTaxLines } from "./billMath";
 import { broadcastChange } from "./realtime";
 import { tableIsOpen } from "./menu";
 import { earnForBill, maskPhone, memberIdByPhone, normalisePhone, receiptLoyalty, redeemReward } from "./loyalty";
@@ -36,6 +37,11 @@ interface BillRow {
   entry_id: string | null;
   status: "requested" | "paid";
   subtotal: string | number;
+  service_pct?: string | number;
+  service_amount?: string | number;
+  tax_lines?: unknown;
+  tax_total?: string | number;
+  tax_inclusive?: boolean;
   tip_pct: number;
   tip_amount: string | number;
   total: string | number;
@@ -70,6 +76,11 @@ function toBill(b: BillRow, rating: { stars: number; comment: string } | null, l
     id: b.id,
     status: b.status,
     subtotal: Number(b.subtotal),
+    servicePct: Number(b.service_pct ?? 0),
+    serviceAmount: Number(b.service_amount ?? 0),
+    taxLines: toTaxLines(b.tax_lines),
+    taxTotal: Number(b.tax_total ?? 0),
+    taxInclusive: b.tax_inclusive === true,
     tipPct: b.tip_pct,
     tipAmount: Number(b.tip_amount),
     total,
@@ -117,21 +128,29 @@ export async function billFor(src: BillSource): Promise<Bill | null> {
     }
     // Requested: the guest may have had another round approved since; keep the figures current.
     const live = await linesFor(src);
+    const c = await chargesFor(src.restaurantId, live.subtotal, row.method);
     const tipAmount = money((live.subtotal * row.tip_pct) / 100);
-    return toBill({ ...row, lines: live.lines, subtotal: live.subtotal, tip_amount: tipAmount, total: money(live.subtotal + tipAmount) }, null);
+    return toBill({ ...row, lines: live.lines, subtotal: live.subtotal, ...c, tip_amount: tipAmount, total: money(live.subtotal + c.added + tipAmount) }, null);
   }
   if (!src.canRequest) return null;
   const live = await linesFor(src);
   if (live.subtotal <= 0) return null;
+  const c = await chargesFor(src.restaurantId, live.subtotal, "cash");
+  const total = money(live.subtotal + c.added);
   return {
     id: null,
     status: "open",
     subtotal: live.subtotal,
+    servicePct: Number(c.service_pct),
+    serviceAmount: Number(c.service_amount),
+    taxLines: toTaxLines(c.tax_lines),
+    taxTotal: Number(c.tax_total),
+    taxInclusive: c.tax_inclusive,
     tipPct: 0,
     tipAmount: 0,
-    total: live.subtotal,
+    total,
     splitWays: 1,
-    perPerson: live.subtotal,
+    perPerson: total,
     method: "cash",
     receiptNo: null,
     lines: live.lines,
@@ -140,6 +159,20 @@ export async function billFor(src: BillSource): Promise<Bill | null> {
     rating: null,
     loyaltyPhone: null,
     loyalty: null,
+  };
+}
+
+/** Service charge and taxes from the database (the same rules that will be saved on the bill). */
+async function chargesFor(restaurantId: string, subtotal: number, method: string) {
+  const { data } = await adminClient().rpc("tp_bill_charges", { p_restaurant_id: restaurantId, p_subtotal: subtotal, p_method: method }).single();
+  const d = (data ?? {}) as { service_pct?: number; service_amount?: number; tax_lines?: unknown; tax_total?: number; inclusive?: boolean; added?: number };
+  return {
+    service_pct: Number(d.service_pct ?? 0),
+    service_amount: Number(d.service_amount ?? 0),
+    tax_lines: d.tax_lines ?? [],
+    tax_total: Number(d.tax_total ?? 0),
+    tax_inclusive: d.inclusive === true,
+    added: Number(d.added ?? 0),
   };
 }
 

@@ -5,6 +5,7 @@ import { Check, Gift, Minus, Plus, Receipt, Star, Users, X } from "lucide-react"
 import { fmt, restaurantName, tr } from "@/lib/format";
 import type { Dict } from "@/lib/i18n";
 import { money } from "@/lib/pricing";
+import { billCharges, type BillTaxConfig, type TaxLine } from "@/lib/billMath";
 import { PAY_METHODS, TIP_CHOICES, type Bill, type BillLine, type Country, type Locale, type LoyaltyPromo, type LoyaltyReceipt, type PayMethod, type PublicRestaurant } from "@/lib/types";
 
 const BRAND: Partial<Record<PayMethod, string>> = {
@@ -85,7 +86,7 @@ export function BillCard({
         )}
       </div>
       {requested && <p className="text-[11px] text-stone-600 mt-2">{t.billWaiterComing}</p>}
-      {sheet && <BillSheet t={t} locale={locale} bill={bill} currency={currency} country={restaurant.country} endpoint={endpoint} loyalty={loyalty} onClose={() => setSheet(false)} onSent={onChange} />}
+      {sheet && <BillSheet t={t} locale={locale} bill={bill} currency={currency} country={restaurant.country} billTax={restaurant.billTax} endpoint={endpoint} loyalty={loyalty} onClose={() => setSheet(false)} onSent={onChange} />}
     </section>
   );
 }
@@ -96,6 +97,7 @@ export function BillSheet({
   bill,
   currency,
   country,
+  billTax,
   endpoint,
   loyalty = null,
   onClose,
@@ -106,6 +108,7 @@ export function BillSheet({
   bill: Bill;
   currency: string;
   country: Country;
+  billTax: BillTaxConfig;
   endpoint: string;
   loyalty?: LoyaltyPromo | null;
   onClose: () => void;
@@ -120,8 +123,10 @@ export function BillSheet({
   const [error, setError] = useState<string | null>(null);
   const d = t as unknown as Record<string, string>;
 
+  // Live preview with the restaurant's rules; the server works out the saved amounts.
+  const c = billCharges(billTax, bill.subtotal, method);
   const tipAmount = round2((bill.subtotal * tip) / 100);
-  const total = round2(bill.subtotal + tipAmount);
+  const total = round2(bill.subtotal + c.added + tipAmount);
 
   async function send() {
     setBusy(true);
@@ -236,7 +241,7 @@ export function BillSheet({
             </fieldset>
           )}
 
-          <Totals t={t} subtotal={bill.subtotal} tipPct={tip} tipAmount={tipAmount} total={total} currency={currency} />
+          <Totals t={t} subtotal={bill.subtotal} servicePct={c.servicePct} serviceAmount={c.serviceAmount} taxLines={c.taxLines} inclusive={c.inclusive} tipPct={tip} tipAmount={tipAmount} total={total} currency={currency} />
 
           {error && (
             <p role="alert" className="text-sm font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
@@ -272,13 +277,52 @@ function Lines({ t, locale, lines, currency }: { t: Dict; locale: Locale; lines:
   );
 }
 
-function Totals({ t, subtotal, tipPct, tipAmount, total, currency }: { t: Dict; subtotal: number; tipPct: number; tipAmount: number; total: number; currency: string }) {
+function Totals({
+  t,
+  subtotal,
+  servicePct,
+  serviceAmount,
+  taxLines,
+  inclusive,
+  tipPct,
+  tipAmount,
+  total,
+  currency,
+}: {
+  t: Dict;
+  subtotal: number;
+  servicePct: number;
+  serviceAmount: number;
+  taxLines: TaxLine[];
+  inclusive: boolean;
+  tipPct: number;
+  tipAmount: number;
+  total: number;
+  currency: string;
+}) {
   return (
     <dl className="space-y-1.5 text-sm">
       <div className="flex justify-between">
         <dt className="text-stone-600">{t.billSubtotal}</dt>
         <dd className="font-bold ltr">{money(subtotal, currency)}</dd>
       </div>
+      {serviceAmount > 0 && (
+        <div className="flex justify-between">
+          <dt className="text-stone-600">
+            {t.billService} <bdi dir="ltr">({servicePct}%)</bdi>
+          </dt>
+          <dd className="font-bold ltr">{money(serviceAmount, currency)}</dd>
+        </div>
+      )}
+      {taxLines.map((x, i) => (
+        <div key={i} className="flex justify-between">
+          <dt className="text-stone-600">
+            <bdi>{x.name}</bdi> <bdi dir="ltr">({x.rate}%)</bdi>
+            {x.included && <span className="text-stone-400"> · {t.billTaxIncl}</span>}
+          </dt>
+          <dd className="font-bold ltr">{money(x.amount, currency)}</dd>
+        </div>
+      ))}
       {tipAmount > 0 && (
         <div className="flex justify-between">
           <dt className="text-stone-600">
@@ -291,6 +335,7 @@ function Totals({ t, subtotal, tipPct, tipAmount, total, currency }: { t: Dict; 
         <dt className="font-extrabold">{t.billTotal}</dt>
         <dd className="font-extrabold ltr">{money(total, currency)}</dd>
       </div>
+      {inclusive && taxLines.length > 0 && <p className="text-[11px] text-stone-500">{t.billTaxIncluded}</p>}
     </dl>
   );
 }
@@ -335,7 +380,7 @@ export function ReceiptCard({
             </p>
           </div>
           <Lines t={t} locale={locale} lines={bill.lines} currency={currency} />
-          <Totals t={t} subtotal={bill.subtotal} tipPct={bill.tipPct} tipAmount={bill.tipAmount} total={bill.total} currency={currency} />
+          <Totals t={t} subtotal={bill.subtotal} servicePct={bill.servicePct} serviceAmount={bill.serviceAmount} taxLines={bill.taxLines} inclusive={bill.taxInclusive} tipPct={bill.tipPct} tipAmount={bill.tipAmount} total={bill.total} currency={currency} />
           <div className="text-xs text-stone-600 flex flex-wrap justify-between gap-2">
             <span>
               {t.billMethod}: <b>{methodLabel(t, bill.method)}</b>
