@@ -409,6 +409,11 @@ function TableCard({
           </button>
         ))}
       {tb.bill && <BillStrip t={t} bill={tb.bill} currency={currency} />}
+      {tb.bill?.status === "paid" && tb.bill.id && may("bills.pay") && (
+        <a href={`/dashboard/receipts/${tb.bill.id}`} target="_blank" rel="noopener" className="text-[11px] font-bold text-ember hover:underline">
+          {t.counterReceipt}
+        </a>
+      )}
       {tb.orders.some((o) => o.status === "submitted") && (
         <p className="text-[11px] font-extrabold text-amber-800 flex items-center gap-1">
           <ChefHat className="w-3 h-3" aria-hidden />

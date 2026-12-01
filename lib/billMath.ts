@@ -24,6 +24,8 @@ export interface BillTaxConfig {
   inclusive: boolean;
   servicePct: number;
   taxes: BillTax[];
+  /** NTN / STRN / VAT number printed on receipts. */
+  taxRegNo?: string;
 }
 
 export interface TaxLine {

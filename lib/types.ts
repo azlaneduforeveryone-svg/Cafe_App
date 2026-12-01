@@ -377,6 +377,8 @@ export interface Bill {
 
 /** What staff see on a table card. */
 export interface BillSummary {
+  /** The bill row, for opening its receipt. */
+  id?: string | null;
   status: "requested" | "paid";
   subtotal: number;
   tipAmount: number;

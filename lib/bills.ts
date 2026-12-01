@@ -30,7 +30,7 @@ export interface BillSource {
   canRequest: boolean;
 }
 
-interface BillRow {
+export interface BillRow {
   id: string;
   restaurant_id: string;
   session_id: string | null;
@@ -70,7 +70,7 @@ const toLines = (raw: unknown): BillLine[] =>
     spice: (l.spice as BillLine["spice"]) ?? null,
   }));
 
-function toBill(b: BillRow, rating: { stars: number; comment: string } | null, loyalty: LoyaltyReceipt | null = null): Bill {
+export function toBill(b: BillRow, rating: { stars: number; comment: string } | null, loyalty: LoyaltyReceipt | null = null): Bill {
   const total = Number(b.total);
   return {
     id: b.id,
@@ -99,10 +99,10 @@ function toBill(b: BillRow, rating: { stars: number; comment: string } | null, l
 
 export const toSummary = (b: Bill | BillRow, stars: number | null = null): BillSummary => {
   if ("splitWays" in b) {
-    return { status: b.status === "paid" ? "paid" : "requested", subtotal: b.subtotal, tipAmount: b.tipAmount, total: b.total, splitWays: b.splitWays, perPerson: b.perPerson, method: b.method, receiptNo: b.receiptNo, stars: b.rating?.stars ?? stars, loyaltyPhone: b.loyaltyPhone };
+    return { id: b.id, status: b.status === "paid" ? "paid" : "requested", subtotal: b.subtotal, tipAmount: b.tipAmount, total: b.total, splitWays: b.splitWays, perPerson: b.perPerson, method: b.method, receiptNo: b.receiptNo, stars: b.rating?.stars ?? stars, loyaltyPhone: b.loyaltyPhone };
   }
   const total = Number(b.total);
-  return { status: b.status, subtotal: Number(b.subtotal), tipAmount: Number(b.tip_amount), total, splitWays: b.split_ways, perPerson: perPerson(total, b.split_ways), method: b.method, receiptNo: b.receipt_no, stars, loyaltyPhone: maskPhone(b.loyalty_phone) };
+  return { id: b.id, status: b.status, subtotal: Number(b.subtotal), tipAmount: Number(b.tip_amount), total, splitWays: b.split_ways, perPerson: perPerson(total, b.split_ways), method: b.method, receiptNo: b.receipt_no, stars, loyaltyPhone: maskPhone(b.loyalty_phone) };
 };
 
 async function findBill(src: BillSource): Promise<BillRow | null> {

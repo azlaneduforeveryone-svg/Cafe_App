@@ -20,6 +20,7 @@ export type ActivityAction =
   | "counter_order"
   | "takeaway_collected"
   | "takeaway_cancelled"
+  | "receipt_reprinted"
   | "member_deleted"
   | "staff_invited"
   | "staff_removed"

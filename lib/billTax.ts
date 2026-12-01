@@ -5,7 +5,7 @@ import type { BillTax, BillTaxConfig } from "./billMath";
 import type { Restaurant } from "./types";
 
 /** Reads the bill tax settings from a restaurant row, ignoring anything malformed. */
-export function readBillTax(row: { tax_inclusive?: boolean | null; service_charge_pct?: number | string | null; bill_taxes?: unknown }): BillTaxConfig {
+export function readBillTax(row: { tax_inclusive?: boolean | null; service_charge_pct?: number | string | null; bill_taxes?: unknown; tax_reg_no?: string | null }): BillTaxConfig {
   const pct = (v: unknown) => {
     const n = Number(v);
     return Number.isFinite(n) && n >= 0 && n <= 50 ? Math.round(n * 100) / 100 : 0;
@@ -15,7 +15,7 @@ export function readBillTax(row: { tax_inclusive?: boolean | null; service_charg
     .map((t: Record<string, unknown>) => ({ name: String(t.name ?? "").slice(0, 30), cash: pct(t.cash), card: pct(t.card), onService: t.onService === true }))
     .filter((t) => t.name);
   const sp = Number(row.service_charge_pct ?? 0);
-  return { inclusive: row.tax_inclusive === true, servicePct: Number.isFinite(sp) && sp >= 0 && sp <= 30 ? sp : 0, taxes };
+  return { inclusive: row.tax_inclusive === true, servicePct: Number.isFinite(sp) && sp >= 0 && sp <= 30 ? sp : 0, taxes, taxRegNo: String(row.tax_reg_no ?? "").slice(0, 40) };
 }
 
 type Result = { ok: true } | { ok: false; error: string; status: number };
@@ -40,7 +40,12 @@ export async function saveBillTax(r: Restaurant, b: Record<string, unknown>): Pr
   }
   const { error } = await adminClient()
     .from("restaurants")
-    .update({ tax_inclusive: b.inclusive === true, service_charge_pct: service, bill_taxes: taxes })
+    .update({
+      tax_inclusive: b.inclusive === true,
+      service_charge_pct: service,
+      bill_taxes: taxes,
+      tax_reg_no: typeof b.taxRegNo === "string" ? b.taxRegNo.replace(/[^\p{L}\p{N} ./-]/gu, "").trim().slice(0, 40) : "",
+    })
     .eq("id", r.id);
   if (error) return { ok: false, error: "server_error", status: 500 };
   await broadcastChange(r.id);

@@ -14,6 +14,7 @@ const input = "rounded-xl border border-line bg-white px-3 py-2 text-sm focus:ou
 export function BillTaxCard({ t, initial, currency }: { t: Dict; initial: BillTaxConfig; currency: string }) {
   const [inclusive, setInclusive] = useState(initial.inclusive);
   const [service, setService] = useState(String(initial.servicePct));
+  const [regNo, setRegNo] = useState(initial.taxRegNo ?? "");
   const [taxes, setTaxes] = useState<(BillTax & { k: number })[]>(initial.taxes.map((x, i) => ({ ...x, k: i })));
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -31,7 +32,7 @@ export function BillTaxCard({ t, initial, currency }: { t: Dict; initial: BillTa
     const res = await fetch("/api/host/bill-tax", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ inclusive, servicePct: Number(service) || 0, taxes: taxes.map(({ name, cash, card, onService }) => ({ name: name.trim(), cash: Number(cash), card: Number(card), onService })) }),
+      body: JSON.stringify({ taxRegNo: regNo.trim(), inclusive, servicePct: Number(service) || 0, taxes: taxes.map(({ name, cash, card, onService }) => ({ name: name.trim(), cash: Number(cash), card: Number(card), onService })) }),
     }).catch(() => null);
     setBusy(false);
     setMsg(res?.ok ? { ok: true, text: t.btSaved } : { ok: false, text: t.btErr });
@@ -46,6 +47,12 @@ export function BillTaxCard({ t, initial, currency }: { t: Dict; initial: BillTa
         </h2>
         <p className="text-xs text-stone-600 mt-1">{t.btSub}</p>
       </div>
+
+      <label className="block space-y-1">
+        <span className="text-xs font-extrabold text-stone-500">{t.btRegNo}</span>
+        <input value={regNo} maxLength={40} dir="ltr" onChange={(e) => setRegNo(e.target.value)} placeholder="NTN / STRN / VAT" className={`${input} w-full max-w-xs`} />
+        <span className="block text-[11px] text-stone-500">{t.btRegNoHelp}</span>
+      </label>
 
       <fieldset className="space-y-1.5">
         <legend className="text-xs font-extrabold text-stone-500 mb-1">{t.btPrices}</legend>

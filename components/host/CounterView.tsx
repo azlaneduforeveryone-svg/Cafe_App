@@ -373,6 +373,11 @@ export function CounterView({
                       {t.counterPayNow}
                     </button>
                   )}
+                  {paid && c.bill?.id && canPay && (
+                    <a href={`/dashboard/receipts/${c.bill.id}`} target="_blank" rel="noopener" className="px-3 py-1.5 rounded-lg border border-line text-xs font-bold">
+                      {t.counterReceipt}
+                    </a>
+                  )}
                   {paid && (
                     <button type="button" onClick={() => act(c, "collect")} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">
                       {t.counterCollect}
