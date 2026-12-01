@@ -289,7 +289,7 @@ export async function hostSnapshot(r: Restaurant, viewerId?: string): Promise<Ho
   const tables = ((seatedRows.data ?? []) as EntryRow[]).map(toEntry);
   const [allTables, openSessions] = await Promise.all([
     adminClient().from("restaurant_tables").select("id, table_number, capacity, section_id").eq("restaurant_id", r.id).order("sort").order("table_number"),
-    adminClient().from("table_sessions").select("table_id").eq("restaurant_id", r.id).is("closed_at", null),
+    adminClient().from("table_sessions").select("table_id").eq("restaurant_id", r.id).eq("kind", "table").is("closed_at", null),
   ]);
   const busy = new Set(((openSessions.data ?? []) as { table_id: string }[]).map((x) => x.table_id));
   const diningTables = (allTables.data ?? []) as { id: string; table_number: string; capacity: number; section_id: string }[];

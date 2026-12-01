@@ -612,20 +612,23 @@ export async function kitchenSnapshot(r: Restaurant): Promise<KitchenSnapshot> {
     .gte("updated_at", new Date(Date.now() - 12 * 3_600_000).toISOString())
     .order("accepted_at", { ascending: true })
     .limit(200);
-  const rows = (data ?? []) as (OrderRow & { table_id?: string | null })[];
+  const rows = (data ?? []) as (OrderRow & { table_id?: string | null; session_id?: string | null })[];
   const tableIds = [...new Set(rows.map((o) => o.table_id).filter((x): x is string => !!x))];
   const entryIds = [...new Set(rows.map((o) => o.entry_id).filter((x): x is string => !!x))];
-  const [tables, entries] = await Promise.all([
+  const takeawayIds = [...new Set(rows.filter((o) => !o.table_id && o.session_id).map((o) => o.session_id as string))];
+  const [tables, entries, takeaways] = await Promise.all([
     tableIds.length ? db.from("restaurant_tables").select("id, table_number").in("id", tableIds) : Promise.resolve({ data: [] }),
     entryIds.length ? db.from("entries").select("id, ticket_number, name, table_label").in("id", entryIds) : Promise.resolve({ data: [] }),
+    takeawayIds.length ? db.from("table_sessions").select("id, takeaway_no, customer_name").in("id", takeawayIds).eq("kind", "takeaway") : Promise.resolve({ data: [] }),
   ]);
+  const takeaway = new Map(((takeaways.data ?? []) as { id: string; takeaway_no: number | null; customer_name: string }[]).map((x) => [x.id, `TA #${x.takeaway_no ?? "?"}${x.customer_name ? ` ${x.customer_name}` : ""}`]));
   const tableNo = new Map(((tables.data ?? []) as { id: string; table_number: string }[]).map((t) => [t.id, t.table_number]));
   const entry = new Map(((entries.data ?? []) as { id: string; ticket_number: number; name: string; table_label: string }[]).map((e) => [e.id, e]));
   const tickets: KitchenTicket[] = [];
   for (const row of rows) {
     const o = toOrder(row);
     const e = row.entry_id ? entry.get(row.entry_id) : undefined;
-    const where = (row.table_id && tableNo.get(row.table_id)) || e?.table_label || (e ? `#${e.ticket_number} ${e.name}` : "?");
+    const where = (row.table_id && tableNo.get(row.table_id)) || (row.session_id && takeaway.get(row.session_id)) || e?.table_label || (e ? `#${e.ticket_number} ${e.name}` : "?");
     const byStation = new Map<string, OrderLine[]>();
     for (const l of o.items) {
       const st = l.station ?? "";

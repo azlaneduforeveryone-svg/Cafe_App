@@ -15,6 +15,7 @@ interface OrderRow {
   restaurant_id: string;
   table_id: string | null;
   entry_id: string | null;
+  session_id?: string | null;
   items: Line[];
   ready_at: string | null;
 }
@@ -44,6 +45,13 @@ async function entryLabel(entryId: string | null) {
   return e ? `#${e.ticket_number} ${e.name}`.slice(0, 40) : "";
 }
 
+async function takeawayLabelOf(sessionId: string | null | undefined) {
+  if (!sessionId) return "";
+  const { data } = await adminClient().from("table_sessions").select("takeaway_no, customer_name").eq("id", sessionId).eq("kind", "takeaway").maybeSingle();
+  const s = data as { takeaway_no: number | null; customer_name: string } | null;
+  return s ? `TA #${s.takeaway_no ?? "?"}${s.customer_name ? ` ${s.customer_name}` : ""}`.slice(0, 40) : "";
+}
+
 const lineText = (lines: Line[]) =>
   lines
     .map((l) => `${l.qty ?? 1}× ${l.nameEn ?? ""}`)
@@ -61,7 +69,7 @@ async function send(r: Restaurant, ids: string[], row: { kind: "ready" | "out_of
 export async function notifyReady(r: Restaurant, order: OrderRow, station: string) {
   try {
     const { ids, label } = await recipients(r, order.table_id);
-    const where = label || (await entryLabel(order.entry_id));
+    const where = label || (await entryLabel(order.entry_id)) || (await takeawayLabelOf(order.session_id));
     const part = (order.items ?? []).filter((l) => (l.station ?? "") === station);
     await send(r, ids, { kind: "ready", table_label: where, body: lineText(part.length ? part : order.items ?? []), order_id: order.id });
     await broadcastChange(r.id);

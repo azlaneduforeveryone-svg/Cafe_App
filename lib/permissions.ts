@@ -16,6 +16,7 @@ export type Permission =
   | "orders.pre" // accept or cancel waitlist pre-orders
   | "orders.table" // accept or cancel table orders
   | "orders.serve" // mark served
+  | "orders.counter" // take orders at the counter: takeaway, or for a walk-in at a table
   | "bills.pay" // mark paid, give loyalty rewards
   | "kitchen.view" // kitchen screen
   | "kitchen.act" // mark dishes ready
@@ -34,7 +35,7 @@ export type Permission =
   | "billing.manage"; // plan, payment, ownership
 
 const ALL: Permission[] = [
-  "queue.view", "queue.manage", "floor.view", "floor.tables", "floor.alerts", "orders.pre", "orders.table", "orders.serve",
+  "queue.view", "queue.manage", "floor.view", "floor.tables", "floor.alerts", "orders.pre", "orders.table", "orders.serve", "orders.counter",
   "bills.pay", "kitchen.view", "kitchen.act", "kitchen.device", "menu.stock", "menu.edit", "tables.manage", "settings.manage", "business.legal",
   "loyalty.manage", "loyalty.members", "trivia.manage", "reports.view", "activity.view", "staff.manage", "billing.manage",
 ];
@@ -42,8 +43,8 @@ const ALL: Permission[] = [
 const GRANTS: Record<Role, ReadonlySet<Permission>> = {
   owner: new Set(ALL),
   manager: new Set(ALL.filter((p) => p !== "billing.manage" && p !== "business.legal")),
-  reception: new Set<Permission>(["queue.view", "queue.manage", "floor.view", "floor.tables", "floor.alerts", "orders.pre", "bills.pay"]),
-  waiter: new Set<Permission>(["queue.view", "floor.view", "floor.tables", "floor.alerts", "orders.pre", "orders.table", "orders.serve", "kitchen.view"]),
+  reception: new Set<Permission>(["queue.view", "queue.manage", "floor.view", "floor.tables", "floor.alerts", "orders.pre", "orders.counter", "bills.pay"]),
+  waiter: new Set<Permission>(["queue.view", "floor.view", "floor.tables", "floor.alerts", "orders.pre", "orders.table", "orders.serve", "orders.counter", "kitchen.view"]),
 };
 
 export const can = (role: Role | string | null | undefined, p: Permission) => !!role && (GRANTS[role as Role]?.has(p) ?? false);

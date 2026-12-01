@@ -377,7 +377,7 @@ export async function floorSnapshot(r: Restaurant, viewer: Viewer): Promise<Floo
   const since = new Date(Date.now() - SESSION_HOURS * 3_600_000).toISOString();
   const [tables, sessions, alerts, today, waiting, rest] = await Promise.all([
     db.from("restaurant_tables").select("*").eq("restaurant_id", r.id).order("sort").order("table_number"),
-    db.from("table_sessions").select("*").eq("restaurant_id", r.id).is("closed_at", null).gte("opened_at", since),
+    db.from("table_sessions").select("*").eq("restaurant_id", r.id).eq("kind", "table").is("closed_at", null).gte("opened_at", since),
     db.from("service_alerts").select("*").eq("restaurant_id", r.id).neq("status", "resolved").order("created_at"),
     db
       .from("orders")

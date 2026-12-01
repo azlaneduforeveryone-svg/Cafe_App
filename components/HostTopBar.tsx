@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BarChart3, BookOpen, Brain, ChefHat, Crown, Gift, UserCog, LayoutGrid, LayoutList, Settings, Utensils, Zap } from "lucide-react";
+import { BarChart3, BookOpen, Brain, ChefHat, Crown, Gift, UserCog, LayoutGrid, LayoutList, Settings, ShoppingBag, Utensils, Zap } from "lucide-react";
 import { Brand } from "./Brand";
 import { LangSwitch } from "./LangSwitch";
 import { LogoutButton } from "./LogoutButton";
@@ -21,7 +21,7 @@ export async function HostTopBar({
   t: Dict;
   locale: Locale;
   restaurant: Restaurant;
-  active: "queue" | "floor" | "kitchen" | "menu" | "loyalty" | "trivia" | "reports" | "staff" | "settings" | "plans";
+  active: "queue" | "floor" | "counter" | "kitchen" | "menu" | "loyalty" | "trivia" | "reports" | "staff" | "settings" | "plans";
 }) {
   const alertsUsed = alertsUsedNow(restaurant);
   const role = (await getStaff())?.staff.role;
@@ -29,6 +29,7 @@ export async function HostTopBar({
   const all = [
     { key: "queue", href: "/dashboard", label: t.dashboard, Icon: LayoutList, perm: "queue.view" },
     { key: "floor", href: "/dashboard/floor", label: t.floorNav, Icon: LayoutGrid, perm: "floor.view" },
+    { key: "counter", href: "/dashboard/counter", label: t.counterNav, Icon: ShoppingBag, perm: "orders.counter" },
     { key: "kitchen", href: "/dashboard/kitchen", label: t.kitchenNav, Icon: ChefHat, perm: "kitchen.view" },
     { key: "menu", href: "/dashboard/menu", label: t.menuNav, Icon: BookOpen, perm: "menu.edit" },
     { key: "loyalty", href: "/dashboard/loyalty", label: t.loyaltyNav, Icon: Gift, perm: "loyalty.manage" },

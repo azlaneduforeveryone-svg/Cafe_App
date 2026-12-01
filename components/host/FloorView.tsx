@@ -434,6 +434,11 @@ function TableCard({
                 {t.markPaid}
               </button>
             )}
+            {may("orders.counter") && tb.bill?.status !== "paid" && (
+              <a href={`/dashboard/counter?table=${tb.id}`} className="px-2.5 py-1.5 rounded-lg border border-line bg-white text-[11px] font-bold">
+                {t.counterTakeOrder}
+              </a>
+            )}
             {may("floor.tables") && (
               <button type="button" onClick={() => setConfirm(true)} title={t.closeTableConfirm} className="px-2.5 py-1.5 rounded-lg border border-line bg-white text-[11px] font-bold">
                 {t.closeTable}
@@ -449,6 +454,11 @@ function TableCard({
             <button type="button" onClick={onOpen} className="px-2.5 py-1.5 rounded-lg border border-line bg-white text-[11px] font-bold">
               {t.openTableBtn}
             </button>
+            {may("orders.counter") && (
+              <a href={`/dashboard/counter?table=${tb.id}`} className="px-2.5 py-1.5 rounded-lg border border-line bg-white text-[11px] font-bold">
+                {t.counterTakeOrder}
+              </a>
+            )}
           </>
         )}
       </div>

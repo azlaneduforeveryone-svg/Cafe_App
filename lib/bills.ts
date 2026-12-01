@@ -128,14 +128,14 @@ export async function billFor(src: BillSource): Promise<Bill | null> {
     }
     // Requested: the guest may have had another round approved since; keep the figures current.
     const live = await linesFor(src);
-    const c = await chargesFor(src.restaurantId, live.subtotal, row.method);
+    const c = await chargesFor(src.restaurantId, live.subtotal, row.method, src.sessionId);
     const tipAmount = money((live.subtotal * row.tip_pct) / 100);
     return toBill({ ...row, lines: live.lines, subtotal: live.subtotal, ...c, tip_amount: tipAmount, total: money(live.subtotal + c.added + tipAmount) }, null);
   }
   if (!src.canRequest) return null;
   const live = await linesFor(src);
   if (live.subtotal <= 0) return null;
-  const c = await chargesFor(src.restaurantId, live.subtotal, "cash");
+  const c = await chargesFor(src.restaurantId, live.subtotal, "cash", src.sessionId);
   const total = money(live.subtotal + c.added);
   return {
     id: null,
@@ -163,8 +163,14 @@ export async function billFor(src: BillSource): Promise<Bill | null> {
 }
 
 /** Service charge and taxes from the database (the same rules that will be saved on the bill). */
-async function chargesFor(restaurantId: string, subtotal: number, method: string) {
-  const { data } = await adminClient().rpc("tp_bill_charges", { p_restaurant_id: restaurantId, p_subtotal: subtotal, p_method: method }).single();
+async function chargesFor(restaurantId: string, subtotal: number, method: string, sessionId: string | null = null) {
+  // Takeaway (a session without a table) never carries the service charge.
+  let takeaway = false;
+  if (sessionId) {
+    const { data: s } = await adminClient().from("table_sessions").select("kind").eq("id", sessionId).maybeSingle();
+    takeaway = (s as { kind?: string } | null)?.kind === "takeaway";
+  }
+  const { data } = await adminClient().rpc("tp_bill_charges", { p_restaurant_id: restaurantId, p_subtotal: subtotal, p_method: method, p_takeaway: takeaway }).single();
   const d = (data ?? {}) as { service_pct?: number; service_amount?: number; tax_lines?: unknown; tax_total?: number; inclusive?: boolean; added?: number };
   return {
     service_pct: Number(d.service_pct ?? 0),
@@ -293,8 +299,9 @@ export async function markPaid(r: Restaurant, b: Record<string, unknown>): Promi
   await broadcastChange(r.id);
   let table: string | null = null;
   if (bill.session_id) {
-    const { data: t } = await adminClient().from("table_sessions").select("restaurant_tables(table_number)").eq("id", bill.session_id).maybeSingle();
-    table = ((t as { restaurant_tables: { table_number: string } | null } | null)?.restaurant_tables?.table_number) ?? null;
+    const { data: t } = await adminClient().from("table_sessions").select("kind, takeaway_no, restaurant_tables(table_number)").eq("id", bill.session_id).maybeSingle();
+    const row = t as { kind?: string; takeaway_no?: number | null; restaurant_tables: { table_number: string } | null } | null;
+    table = row?.kind === "takeaway" ? `TA #${row.takeaway_no ?? ""}` : (row?.restaurant_tables?.table_number ?? null);
   }
   return { ok: true, value: { receiptNo: bill.receipt_no, total: Number(bill.total), table, rewardName, loyaltyError, redeemed } };
 }
