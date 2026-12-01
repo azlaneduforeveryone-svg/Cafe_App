@@ -33,6 +33,8 @@ export interface TaxLine {
   rate: number;
   amount: number;
   included: boolean;
+  /** Value the tax was charged on, before tax. Missing on bills paid before Phase 12b's fix. */
+  base?: number;
 }
 
 export interface BillCharges {
@@ -63,7 +65,7 @@ export function billCharges(cfg: BillTaxConfig, subtotal: number, method: string
     if (rate <= 0) continue;
     const food = r2((net * rate) / 100);
     const svc = t.onService ? r2((serviceAmount * rate) / 100) : 0;
-    taxLines.push({ name: t.name, rate, amount: r2(food + svc), included: cfg.inclusive });
+    taxLines.push({ name: t.name, rate, amount: r2(food + svc), included: cfg.inclusive, base: r2(r2(net) + (t.onService ? serviceAmount : 0)) });
     taxTotal = r2(taxTotal + food + svc);
     added = r2(added + (cfg.inclusive ? svc : food + svc));
   }
@@ -77,4 +79,5 @@ export const toTaxLines = (raw: unknown): TaxLine[] =>
     rate: Number(l.rate ?? 0),
     amount: Number(l.amount ?? 0),
     included: l.included === true,
+    ...(l.base !== undefined ? { base: Number(l.base) } : {}),
   }));
