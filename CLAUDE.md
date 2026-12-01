@@ -27,5 +27,11 @@ Read AGENTS.md too (Next.js 16 has breaking changes; check node_modules/next/dis
 ## Before every commit
 npx tsc --noEmit, npm run lint, npm run build must all pass. Then commit, push, and confirm the Vercel deployment is READY.
 
+### Pre-approved: OneDrive build lock
+The project sits in a OneDrive folder, which sometimes locks build output. If `npm run build` fails with
+`EPERM` (operation not permitted) on a path inside `.next`, you may delete the whole `.next` folder and run
+the build once more without asking. `.next` is generated output only. This applies only to `.next`:
+never delete anything else, and if the delete fails or the build fails again for any other reason, stop and report.
+
 ## Test records to remove before launch
 Restaurant QA Phase10c Cafe; invoices TP-2026-00001 to 00005; PR-2026-00001, 00002; CN-2026-00001, 00002; journals JV-2026-00001 to 00011 plus the Phase 11b reclass and correction journals; test expenses (Vercel, TEST supplier, TEST supplier 2); TEST tax codes (switched off).
