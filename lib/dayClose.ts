@@ -33,6 +33,10 @@ export interface DayCloseRow {
   note: string;
   closedBy: string;
   closedAt: number;
+  /** Set when this close was reopened (it then no longer counts; a later close does). */
+  reopenedAt: number | null;
+  reopenedBy: string;
+  reopenReason: string;
 }
 
 export interface DayCloseView {
@@ -40,8 +44,13 @@ export interface DayCloseView {
   today: string;
   /** The day is in the future or too far back to close now. */
   closable: boolean;
+  /** Earliest day that can still be closed or reopened. */
+  closableFrom: string;
   takings: Takings;
+  /** The official close of the day (not reopened), if any. */
   close: DayCloseRow | null;
+  /** Earlier closes of this day that were reopened, oldest first. */
+  reopened: DayCloseRow[];
   /** Cash bills paid for this day after it was closed (the till moved after counting). */
   cashSinceClose: number;
   /** Open tables and takeaways with food that isn't paid yet. */
@@ -68,6 +77,9 @@ interface Row {
   note: string;
   closed_by_name: string;
   closed_at: string;
+  reopened_at?: string | null;
+  reopened_by_name?: string;
+  reopen_reason?: string;
 }
 
 const toRow = (r: Row): DayCloseRow => ({
@@ -86,6 +98,9 @@ const toRow = (r: Row): DayCloseRow => ({
   note: r.note,
   closedBy: r.closed_by_name,
   closedAt: Date.parse(r.closed_at),
+  reopenedAt: r.reopened_at ? Date.parse(r.reopened_at) : null,
+  reopenedBy: r.reopened_by_name ?? "",
+  reopenReason: r.reopen_reason ?? "",
 });
 
 async function takingsFor(r: Restaurant, day: string): Promise<Takings> {
@@ -115,17 +130,20 @@ export async function dayCloseView(r: Restaurant, dayIn: unknown): Promise<DayCl
   const db = adminClient();
   const [takings, closeRes, history, open] = await Promise.all([
     takingsFor(r, day),
-    db.from("cash_closes").select("*").eq("restaurant_id", r.id).eq("business_day", day).maybeSingle(),
+    db.from("cash_closes").select("*").eq("restaurant_id", r.id).eq("business_day", day).order("closed_at"),
     db.from("cash_closes").select("*").eq("restaurant_id", r.id).order("business_day", { ascending: false }).limit(31),
     day === today ? unpaidOpen(r) : Promise.resolve(0),
   ]);
-  const close = closeRes.data ? toRow(closeRes.data as Row) : null;
+  const dayRows = ((closeRes.data ?? []) as Row[]).map(toRow);
+  const close = dayRows.find((x) => x.reopenedAt === null) ?? null;
   return {
     day,
     today,
     closable: !close && day >= addDays(today, -BACK_DAYS),
+    closableFrom: addDays(today, -BACK_DAYS),
     takings,
     close,
+    reopened: dayRows.filter((x) => x.reopenedAt !== null),
     cashSinceClose: close ? Math.round((takings.cashSales - close.cashSales) * 100) / 100 : 0,
     unpaidOpen: open,
     history: ((history.data ?? []) as Row[]).map(toRow),
@@ -166,6 +184,53 @@ export async function closeDay(r: Restaurant, staff: Staff, b: Record<string, un
     if (error?.message.includes("bad_amount")) return { ok: false, error: "bad_amount", status: 400 };
     console.error("[tablepulse] day close failed:", error?.message);
     return { ok: false, error: "server_error", status: 500 };
+  }
+  await broadcastChange(r.id);
+  return { ok: true, value: toRow(data as Row) };
+}
+
+// ---------------------------------------------------------------------------
+// Reopening (Phase 13c)
+// ---------------------------------------------------------------------------
+
+/** The employee's unused, unexpired one-time permission to reopen, if any. */
+export async function activeReopenGrant(restaurantId: string, userId: string): Promise<{ id: string; expiresAt: number } | null> {
+  const { data } = await adminClient()
+    .from("staff_grants")
+    .select("id, expires_at")
+    .eq("restaurant_id", restaurantId)
+    .eq("user_id", userId)
+    .eq("permission", "cash.reopen")
+    .is("used_at", null)
+    .is("revoked_at", null)
+    .gt("expires_at", new Date().toISOString())
+    .order("expires_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const g = data as { id: string; expires_at: string } | null;
+  return g ? { id: g.id, expiresAt: Date.parse(g.expires_at) } : null;
+}
+
+/** Owner and manager reopen on their role; anyone else spends the owner's one-time permission. */
+export async function reopenDay(r: Restaurant, staff: Staff, canByRole: boolean, b: Record<string, unknown>): Promise<Result<DayCloseRow>> {
+  const today = businessToday(r.country);
+  const day = b.day;
+  if (!isISODate(day) || day > today || day < addDays(today, -BACK_DAYS)) return { ok: false, error: "bad_day", status: 400 };
+  const reason = typeof b.reason === "string" ? b.reason.replace(/\s+/g, " ").trim().slice(0, 300) : "";
+  if (reason.length < 3) return { ok: false, error: "bad_reason", status: 400 };
+  let grant: string | null = null;
+  if (!canByRole) {
+    const g = await activeReopenGrant(r.id, staff.userId);
+    if (!g) return { ok: false, error: "no_grant", status: 403 };
+    grant = g.id;
+  }
+  const { data, error } = await adminClient()
+    .rpc("tp_reopen_day", { p_restaurant_id: r.id, p_day: day, p_staff: staff.userId, p_staff_name: staff.name || staff.email, p_reason: reason, p_grant: grant })
+    .single();
+  if (error || !data) {
+    const code = ["not_closed", "no_grant", "bad_reason"].find((c) => error?.message.includes(c));
+    if (!code) console.error("[tablepulse] reopen failed:", error?.message);
+    return { ok: false, error: code ?? "server_error", status: code ? 409 : 500 };
   }
   await broadcastChange(r.id);
   return { ok: true, value: toRow(data as Row) };

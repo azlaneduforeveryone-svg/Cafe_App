@@ -18,6 +18,7 @@ export type Permission =
   | "orders.serve" // mark served
   | "orders.counter" // take orders at the counter: takeaway, or for a walk-in at a table
   | "cash.close" // count the till and close the day
+  | "cash.reopen" // reopen a closed day (others need the owner's one-time permission)
   | "bills.pay" // mark paid, give loyalty rewards
   | "kitchen.view" // kitchen screen
   | "kitchen.act" // mark dishes ready
@@ -37,7 +38,7 @@ export type Permission =
 
 const ALL: Permission[] = [
   "queue.view", "queue.manage", "floor.view", "floor.tables", "floor.alerts", "orders.pre", "orders.table", "orders.serve", "orders.counter",
-  "bills.pay", "cash.close", "kitchen.view", "kitchen.act", "kitchen.device", "menu.stock", "menu.edit", "tables.manage", "settings.manage", "business.legal",
+  "bills.pay", "cash.close", "cash.reopen", "kitchen.view", "kitchen.act", "kitchen.device", "menu.stock", "menu.edit", "tables.manage", "settings.manage", "business.legal",
   "loyalty.manage", "loyalty.members", "trivia.manage", "reports.view", "activity.view", "staff.manage", "billing.manage",
 ];
 

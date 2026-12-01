@@ -204,6 +204,40 @@ export function StaffAdmin({
                   ) : (
                     <span className={`px-2.5 py-1 rounded-full text-xs font-extrabold ${m.role === "owner" ? "bg-ink text-white" : "bg-cream border border-line"}`}>{roleName(m.role)}</span>
                   )}
+                  {myRole === "owner" && m.role === "reception" && (
+                    <span className="basis-full sm:basis-auto text-xs">
+                      {m.reopenUntil ? (
+                        <>
+                          <span className="font-bold text-amber-800">
+                            {fmt(t.staffReopenUntil, { time: new Date(m.reopenUntil).toLocaleTimeString(locale === "en" ? "en-GB" : locale, { hour: "2-digit", minute: "2-digit", timeZone: country === "SA" ? "Asia/Riyadh" : "Asia/Karachi" }) })}
+                          </span>{" "}
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const r = await call({ action: "reopen_grant", userId: m.userId, on: false });
+                              if (!r.ok) err(r.out.error);
+                              void reload();
+                            }}
+                            className="font-bold text-red-700 hover:underline"
+                          >
+                            {t.staffReopenRemove}
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const r = await call({ action: "reopen_grant", userId: m.userId, on: true });
+                            if (!r.ok) err(r.out.error);
+                            void reload();
+                          }}
+                          className="px-2.5 py-1 rounded-lg border border-line font-bold hover:bg-stone-50"
+                        >
+                          {t.staffReopenAllow}
+                        </button>
+                      )}
+                    </span>
+                  )}
                   {manageable && (
                     <button
                       type="button"

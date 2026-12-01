@@ -53,6 +53,8 @@ export interface StaffMember {
   contact: string;
   joinedAt: number;
   isMe: boolean;
+  /** Until when the owner's one-time permission to reopen a day close lasts (null: none). */
+  reopenUntil: number | null;
 }
 export interface PendingInvite {
   id: string;
@@ -64,9 +66,17 @@ export interface PendingInvite {
 
 export async function listStaff(ctx: StaffContext): Promise<{ staff: StaffMember[]; invites: PendingInvite[]; seats: { used: number; limit: number } }> {
   const db = adminClient();
-  const [{ data: rows }, { data: inv }] = await Promise.all([
+  const [{ data: rows }, { data: inv }, { data: grants }] = await Promise.all([
     db.from("staff").select("user_id, name, role, phone, created_at").eq("restaurant_id", ctx.restaurant.id).order("created_at"),
     db.from("staff_invites").select("id, name, role, contact, expires_at").eq("restaurant_id", ctx.restaurant.id).is("used_at", null).gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false }),
+    db
+      .from("staff_grants")
+      .select("user_id, expires_at")
+      .eq("restaurant_id", ctx.restaurant.id)
+      .eq("permission", "cash.reopen")
+      .is("used_at", null)
+      .is("revoked_at", null)
+      .gt("expires_at", new Date().toISOString()),
   ]);
   const list = (rows ?? []) as { user_id: string; name: string; role: Role; phone: string; created_at: string }[];
   // Email for email logins; phone for mobile logins (stored on the staff row).
@@ -78,6 +88,7 @@ export async function listStaff(ctx: StaffContext): Promise<{ staff: StaffMember
       if (data?.user?.email) emails.set(r.user_id, data.user.email);
     }),
   );
+  const reopen = new Map(((grants ?? []) as { user_id: string; expires_at: string }[]).map((g) => [g.user_id, Date.parse(g.expires_at)]));
   const staff = list.map((r) => ({
     userId: r.user_id,
     name: r.name,
@@ -85,6 +96,7 @@ export async function listStaff(ctx: StaffContext): Promise<{ staff: StaffMember
     contact: r.phone ? `+${r.phone}` : (emails.get(r.user_id) ?? ""),
     joinedAt: Date.parse(r.created_at),
     isMe: r.user_id === ctx.staff.userId,
+    reopenUntil: reopen.get(r.user_id) ?? null,
   }));
   const invites = ((inv ?? []) as { id: string; name: string; role: Role; contact: string; expires_at: string }[]).map((i) => ({
     id: i.id,
@@ -180,6 +192,35 @@ export async function changeRole(ctx: StaffContext, userId: string, role: unknow
   if (!canManageRole(ctx.staff.role, m.role) || !canManageRole(ctx.staff.role, role as Role)) return fail("forbidden", 403);
   await adminClient().from("staff").update({ role }).eq("user_id", m.user_id).eq("restaurant_id", ctx.restaurant.id);
   await logActivity(ctx, "staff_role_changed", m.name, { from: m.role, to: role });
+  return { ok: true, value: undefined };
+}
+
+/**
+ * Owner only: let a receptionist reopen one day close, once, within 2 hours (Phase 13c).
+ * Managers reopen on their own role, so they never need it; waiters can't open the till screen.
+ */
+const GRANT_MS = 2 * 3_600_000;
+export async function setReopenGrant(ctx: StaffContext, userId: string, on: boolean): Promise<Result> {
+  if (ctx.staff.role !== "owner") return fail("forbidden", 403);
+  const m = await memberOf(ctx, userId);
+  if (!m) return fail("not_found", 404);
+  if (m.role !== "reception") return fail("invalid", 400);
+  const db = adminClient();
+  const now = new Date().toISOString();
+  // Only one live permission per person: any earlier one is withdrawn first.
+  await db.from("staff_grants").update({ revoked_at: now }).eq("restaurant_id", ctx.restaurant.id).eq("user_id", m.user_id).eq("permission", "cash.reopen").is("used_at", null).is("revoked_at", null);
+  if (on) {
+    const { error } = await db.from("staff_grants").insert({
+      restaurant_id: ctx.restaurant.id,
+      user_id: m.user_id,
+      permission: "cash.reopen",
+      granted_by: ctx.staff.userId,
+      granted_by_name: ctx.staff.name || ctx.staff.email,
+      expires_at: new Date(Date.now() + GRANT_MS).toISOString(),
+    });
+    if (error) return fail("server_error", 500);
+  }
+  await logActivity(ctx, on ? "reopen_granted" : "reopen_grant_removed", m.name);
   return { ok: true, value: undefined };
 }
 

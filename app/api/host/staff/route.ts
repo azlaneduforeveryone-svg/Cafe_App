@@ -1,5 +1,5 @@
 import { fail, json, readBody, withStaff } from "@/lib/api";
-import { changeRole, createInvite, listStaff, removeStaff, revokeInvite, setWaiterScope } from "@/lib/staff";
+import { changeRole, createInvite, listStaff, removeStaff, revokeInvite, setReopenGrant, setWaiterScope } from "@/lib/staff";
 
 export async function GET() {
   return withStaff("staff.manage", async (ctx) => json(await listStaff(ctx)));
@@ -11,6 +11,7 @@ export async function GET() {
  * { action: "remove", userId }
  * { action: "revoke", inviteId }
  * { action: "scope", scope: "all" | "assigned" }
+ * { action: "reopen_grant", userId, on: true | false }  (owner only: one-time 2-hour permission to reopen a day close)
  */
 export async function POST(req: Request) {
   return withStaff("staff.manage", async (ctx) => {
@@ -26,7 +27,9 @@ export async function POST(req: Request) {
               ? await revokeInvite(ctx, String(b.inviteId ?? ""))
               : b.action === "scope"
                 ? await setWaiterScope(ctx, b.scope)
-                : null;
+                : b.action === "reopen_grant"
+                  ? await setReopenGrant(ctx, String(b.userId ?? ""), b.on === true)
+                  : null;
     if (!res) return fail("bad_action", 400);
     return res.ok ? json({ ok: true, ...(res.value ?? {}) }) : fail(res.error, res.status);
   });

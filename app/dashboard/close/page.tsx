@@ -2,8 +2,10 @@ import { HostTopBar } from "@/components/HostTopBar";
 import { LocaleRoot } from "@/components/LocaleRoot";
 import { PrintButton } from "@/components/PrintButton";
 import { DayCloseForm } from "@/components/host/DayCloseForm";
+import { DayReopenForm } from "@/components/host/DayReopenForm";
 import { requireStaff } from "@/lib/auth";
-import { dayCloseView } from "@/lib/dayClose";
+import { activeReopenGrant, dayCloseView } from "@/lib/dayClose";
+import { can } from "@/lib/permissions";
 import { isDemoRestaurant } from "@/lib/demo";
 import { fmt, restaurantName } from "@/lib/format";
 import { dict } from "@/lib/i18n";
@@ -15,10 +17,13 @@ export const dynamic = "force-dynamic";
 
 /** Count the till and close the business day; past closes as a Z report you can print. */
 export default async function DayClosePage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
-  const { restaurant } = await requireStaff("cash.close");
+  const { restaurant, staff } = await requireStaff("cash.close");
   const locale = await hostLocale();
   const t = dict(locale);
   const v = await dayCloseView(restaurant, (await searchParams).day);
+  const byRole = can(staff.role, "cash.reopen");
+  const grant = byRole || !v.close ? null : await activeReopenGrant(restaurant.id, staff.userId);
+  const canReopen = !!v.close && !isDemoRestaurant(restaurant) && v.day >= v.closableFrom && (byRole || !!grant);
   const cur = currencyOf(restaurant);
   const m = (x: number) => <span className="ltr whitespace-nowrap">{money(x, cur)}</span>;
   const tz = restaurant.country === "SA" ? "Asia/Riyadh" : "Asia/Karachi";
@@ -87,6 +92,29 @@ export default async function DayClosePage({ searchParams }: { searchParams: Pro
           )}
         </section>
 
+        {canReopen && <DayReopenForm t={t} day={v.day} viaGrant={!byRole} />}
+        {v.reopened.length > 0 && (
+          <section className="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-1 text-sm print:border-0" aria-labelledby="dc-reopened">
+            <h2 id="dc-reopened" className="font-extrabold">
+              {t.dcReopenedTitle}
+            </h2>
+            <ul className="space-y-1">
+              {v.reopened.map((x) => (
+                <li key={x.id} className="text-xs">
+                  {fmt(t.dcReopenedLine, {
+                    closedBy: x.closedBy,
+                    counted: money(x.counted, cur),
+                    diff: diffText(x.difference),
+                    reopenedBy: x.reopenedBy,
+                    when: x.reopenedAt ? new Date(x.reopenedAt).toLocaleString(locale === "en" ? "en-GB" : locale, { timeZone: tz, timeStyle: "short", dateStyle: "short" }) : "",
+                    reason: x.reopenReason,
+                  })}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {!c && v.unpaidOpen > 0 && (
           <p role="alert" className="no-print text-sm font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
             {fmt(t.dcUnpaid, { n: v.unpaidOpen })}
@@ -128,7 +156,10 @@ export default async function DayClosePage({ searchParams }: { searchParams: Pro
                     <td className={`p-2 text-end font-bold ${h.difference === 0 ? "text-emerald-700" : h.difference > 0 ? "text-amber-700" : "text-red-700"}`}>
                       <span className="ltr">{h.difference > 0 ? "+" : ""}{money(h.difference, cur)}</span>
                     </td>
-                    <td className="p-2">{h.closedBy}</td>
+                    <td className="p-2">
+                      {h.closedBy}
+                      {h.reopenedAt && <span className="ms-1 text-[10px] font-bold text-amber-700">({t.dcReopenedTag})</span>}
+                    </td>
                   </tr>
                 ))}
               </tbody>
