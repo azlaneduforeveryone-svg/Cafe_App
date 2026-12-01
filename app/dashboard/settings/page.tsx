@@ -3,6 +3,8 @@ import { HostTopBar } from "@/components/HostTopBar";
 import { LocaleRoot } from "@/components/LocaleRoot";
 import { BusinessCard } from "@/components/host/BusinessCard";
 import { BillTaxCard } from "@/components/host/BillTaxCard";
+import { MenuImportCard } from "@/components/host/MenuImportCard";
+import { isDemoRestaurant } from "@/lib/demo";
 import { PRICING } from "@/lib/pricing";
 import { saudiVatOf } from "@/lib/zatca";
 import { AccountCard } from "@/components/host/AccountCard";
@@ -50,6 +52,11 @@ export default async function SettingsPage() {
               minutesPerParty: r.minutesPerParty,
             }}
           />
+          {can(staff.role, "menu.edit") && (
+            <div className="mt-5">
+              <MenuImportCard t={t} demo={isDemoRestaurant(r)} />
+            </div>
+          )}
           <div className="mt-5">
             <BillTaxCard t={t} initial={r.billTax} currency={PRICING[r.country].currency} saudiNoVat={r.country === "SA" && !saudiVatOf(r)} />
           </div>

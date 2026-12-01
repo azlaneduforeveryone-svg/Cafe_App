@@ -22,6 +22,7 @@ export type ActivityAction =
   | "takeaway_cancelled"
   | "receipt_reprinted"
   | "day_closed"
+  | "menu_imported"
   | "member_deleted"
   | "staff_invited"
   | "staff_removed"
