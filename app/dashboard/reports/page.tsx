@@ -1,10 +1,12 @@
 import { HostTopBar } from "@/components/HostTopBar";
 import { LocaleRoot } from "@/components/LocaleRoot";
 import { ReportView } from "@/components/host/ReportView";
+import { SalesTaxSection } from "@/components/host/SalesTaxSection";
 import { requireStaff } from "@/lib/auth";
 import { dict } from "@/lib/i18n";
 import { hostLocale } from "@/lib/locale";
 import { buildAlerts, buildReport, businessToday, parseRange } from "@/lib/reports";
+import { salesReport } from "@/lib/sales";
 
 export const dynamic = "force-dynamic";
 
@@ -15,11 +17,11 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const locale = await hostLocale();
   const t = dict(locale);
   const range = parseRange(r.country, await searchParams);
-  const [rep, alerts] = await Promise.all([buildReport(r, range), buildAlerts(r)]);
+  const [rep, alerts, sales] = await Promise.all([buildReport(r, range), buildAlerts(r), salesReport(r, range)]);
   return (
     <LocaleRoot locale={locale}>
       <HostTopBar t={t} locale={locale} restaurant={r} active="reports" />
-      <ReportView t={t} locale={locale} rep={rep} alerts={alerts} today={businessToday(r.country)} />
+      <ReportView t={t} locale={locale} rep={rep} alerts={alerts} today={businessToday(r.country)} extra={<SalesTaxSection t={t} s={sales} />} />
     </LocaleRoot>
   );
 }

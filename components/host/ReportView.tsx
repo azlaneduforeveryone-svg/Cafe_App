@@ -23,7 +23,7 @@ const axisDate = (d: string) => `${Number(d.slice(8, 10))}/${Number(d.slice(5, 7
 const hh = (h: number) => `${String(h % 24).padStart(2, "0")}:00`;
 const pctOf = (x: number | null) => (x === null ? "–" : `${Math.round(x * 100)}%`);
 
-export function ReportView({ t, locale, rep, alerts, today }: { t: Dict; locale: Locale; rep: Report; alerts: { alerts: Alert[]; from: string; to: string }; today: string }) {
+export function ReportView({ t, locale, rep, alerts, today, extra }: { t: Dict; locale: Locale; rep: Report; alerts: { alerts: Alert[]; from: string; to: string }; today: string; extra?: React.ReactNode }) {
   const al = alerts;
   const range = rep.range;
   const cur = rep.currency;
@@ -46,6 +46,7 @@ export function ReportView({ t, locale, rep, alerts, today }: { t: Dict; locale:
         </div>
 
         <RangePicker t={t} range={range} today={today} />
+        {extra}
 
         <AlertsCard t={t} locale={locale} alerts={al.alerts} from={al.from} to={al.to} />
 
