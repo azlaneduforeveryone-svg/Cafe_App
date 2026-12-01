@@ -3,7 +3,7 @@ import { adminClient } from "./supabase/admin";
 import { esc, sendEmail } from "./email";
 import { DEMO_SLUG } from "./demo";
 import { PHONE_DOMAIN } from "./staff";
-import { PRICING, money } from "./pricing";
+import { PLAN, approxText, money } from "./pricing";
 import { canPayOnline } from "./billing";
 import type { Country } from "./types";
 
@@ -104,8 +104,7 @@ export async function runTrialReminders(now = Date.now()) {
 // ---------------------------------------------------------------------------
 
 function compose(step: Step, r: Row, now: number) {
-  const p = PRICING[r.country];
-  const price = money(p.pro, p.currency);
+  const price = `${money(PLAN.pro, PLAN.currency)}${r.country === "PK" ? "" : ` (${approxText(PLAN.pro)})`}`;
   // Point owners to card checkout only when it takes real payments (not Safepay's test mode).
   const online = canPayOnline(r.country);
   const ends = new Date(r.trial_ends_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: r.country === "SA" ? "Asia/Riyadh" : "Asia/Karachi" });

@@ -1,7 +1,7 @@
 import "server-only";
 import crypto from "node:crypto";
 import type { StaffContext } from "./auth";
-import { PRICING } from "./pricing";
+import { PLAN } from "./pricing";
 import { broadcastChange } from "./realtime";
 import { checkoutUrl, fromMinor, getAuthToken, safepayConfig, stampToDate, subIdOf, verifySignature, type SafepayEvent } from "./safepay";
 import { adminClient } from "./supabase/admin";
@@ -51,15 +51,18 @@ export function billingConfig() {
   };
 }
 
-export const priceOf = (c: Country) => ({ amount: PRICING[c].pro, currency: PRICING[c].currency });
+/** Every subscription is charged in PKR into the Pakistani account, whatever the restaurant's country. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export const priceOf = (_c?: Country) => ({ amount: PLAN.pro, currency: PLAN.currency });
 
-/** Card subscriptions are available only where a gateway is connected (Safepay: Pakistan, PKR). */
 /**
  * Card checkout only when Safepay takes real payments. In Safepay's test mode no restaurant is
  * sent to a checkout that can't charge them; the Plans page says online payment is coming soon.
  */
 export const paymentsLive = () => safepayConfig().ready && safepayConfig().env === "production";
-export const canPayOnline = (c: Country) => c === "PK" && paymentsLive();
+/** Safepay takes local and international cards in PKR, so restaurants in either country can pay by card. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export const canPayOnline = (_c?: Country) => paymentsLive();
 
 
 

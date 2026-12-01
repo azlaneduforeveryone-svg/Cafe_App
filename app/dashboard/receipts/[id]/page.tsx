@@ -1,3 +1,4 @@
+import QRCode from "qrcode";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LocaleRoot } from "@/components/LocaleRoot";
@@ -9,6 +10,7 @@ import { hostLocale } from "@/lib/locale";
 import { currencyOf } from "@/lib/menu";
 import { money } from "@/lib/pricing";
 import { receiptFor } from "@/lib/receipts";
+import { saudiVatOf, zatcaQrPayload } from "@/lib/zatca";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +29,16 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   const when = b.paidAt ? new Date(b.paidAt).toLocaleString(locale === "en" ? "en-GB" : locale, { timeZone: tz, dateStyle: "medium", timeStyle: "short" }) : "";
   const c = restaurant.contact;
   const regNo = restaurant.billTax.taxRegNo;
+  // Saudi VAT-registered restaurant with VAT on the bill: a ZATCA simplified tax invoice (Phase 1).
+  const vatNo = saudiVatOf(restaurant);
+  const zatca = vatNo && b.taxTotal > 0 && b.paidAt ? (() => {
+    const seller = restaurant.business.legalName || restaurant.nameAr || restaurant.name;
+    const inclVat = Math.round((b.total - b.tipAmount) * 100) / 100;
+    return { seller, inclVat, exclVat: Math.round((inclVat - b.taxTotal) * 100) / 100, payload: zatcaQrPayload({ seller, vat: vatNo, time: b.paidAt, total: inclVat, vatTotal: b.taxTotal }) };
+  })() : null;
+  const qrSvg = zatca ? await QRCode.toString(zatca.payload, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#1c1917", light: "#ffffff" } }) : null;
+  // Arabic is required on a Saudi tax invoice, so its labels show in both languages.
+  const bi = (en: string, ar: string) => (zatca ? `${en} / ${ar}` : en);
   const row = (label: string, value: number, strong = false) => (
     <p className={`flex justify-between gap-2 ${strong ? "font-extrabold text-base" : "text-xs"}`}>
       <span>{label}</span>
@@ -51,14 +63,21 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
             {t.rcCopy}
           </p>
           <div className="text-center space-y-0.5">
-            <p className="font-extrabold text-base">{restaurantName(restaurant, locale)}</p>
+            {zatca && <p className="text-xs font-extrabold">Simplified Tax Invoice · فاتورة ضريبية مبسطة</p>}
+            <p className="font-extrabold text-base">{zatca ? zatca.seller : restaurantName(restaurant, locale)}</p>
             {(c.address || c.city) && <p className="text-[11px]">{[c.address, c.city].filter(Boolean).join(", ")}</p>}
             {c.phone && <p className="text-[11px] ltr">{c.phone}</p>}
-            {regNo && <p className="text-[11px] ltr">{fmt(t.rcRegNo, { no: regNo })}</p>}
+            {zatca ? (
+              <p className="text-[11px]">
+                VAT No. / الرقم الضريبي: <span className="ltr font-bold">{vatNo}</span>
+              </p>
+            ) : (
+              regNo && <p className="text-[11px] ltr">{fmt(t.rcRegNo, { no: regNo })}</p>
+            )}
           </div>
           <div className="border-t border-dashed border-stone-300 pt-2 text-xs space-y-0.5">
             <p className="flex justify-between">
-              <span>{t.rcReceipt}</span>
+              <span>{zatca ? bi("Invoice no.", "رقم الفاتورة") : t.rcReceipt}</span>
               <b className="ltr">#{b.receiptNo ?? ""}</b>
             </p>
             <p className="flex justify-between">
@@ -66,7 +85,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
               <span>{rc.where}</span>
             </p>
             <p className="flex justify-between">
-              <span>{t.rcDate}</span>
+              <span>{zatca ? bi("Date", "التاريخ") : t.rcDate}</span>
               <span className="ltr">{when}</span>
             </p>
           </div>
@@ -81,7 +100,24 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
               </li>
             ))}
           </ul>
-          <div className="border-t border-dashed border-stone-300 pt-2 space-y-0.5">
+          {zatca && (
+            <div className="border-t border-dashed border-stone-300 pt-2 space-y-0.5">
+              {b.serviceAmount > 0 && row(`${t.rcService} ${b.servicePct}%`, b.serviceAmount)}
+              {row(bi("Total excl. VAT", "الإجمالي غير شامل الضريبة"), zatca.exclVat)}
+              {b.taxLines.map((x, i) => (
+                <div key={i}>{row(`${bi("VAT", "ضريبة القيمة المضافة")} ${x.rate}%`, x.amount)}</div>
+              ))}
+              {row(bi("Total incl. VAT", "الإجمالي شامل الضريبة"), zatca.inclVat, true)}
+              {b.tipAmount > 0 && row(bi(`Tip${b.tipPct ? ` ${b.tipPct}%` : ""}`, "إكرامية"), b.tipAmount)}
+              {b.tipAmount > 0 && row(bi("Amount paid", "المبلغ المدفوع"), b.total, true)}
+              <p className="flex justify-between text-xs">
+                <span>{bi("Paid by", "طريقة الدفع")}</span>
+                <b>{d[`pm_${b.method}`] ?? b.method}</b>
+              </p>
+              {qrSvg && <div className="mx-auto w-36 h-36 pt-2 [&>svg]:w-full [&>svg]:h-full" dangerouslySetInnerHTML={{ __html: qrSvg }} />}
+            </div>
+          )}
+          <div className={`border-t border-dashed border-stone-300 pt-2 space-y-0.5 ${zatca ? "hidden" : ""}`}>
             {row(t.billSubtotal, b.subtotal)}
             {b.serviceAmount > 0 && row(`${t.rcService} ${b.servicePct}%`, b.serviceAmount)}
             {b.taxLines.map((x, i) => (

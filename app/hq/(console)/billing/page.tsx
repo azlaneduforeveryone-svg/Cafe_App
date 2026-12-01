@@ -2,7 +2,7 @@ import Link from "next/link";
 import { adminOverview, billingConfig, GRACE_DAYS } from "@/lib/billing";
 import { requireHq } from "@/lib/hq";
 import { siteOrigin } from "@/lib/locale";
-import { money, PRICING } from "@/lib/pricing";
+import { approxText, money, PLAN } from "@/lib/pricing";
 import { safepayConfig } from "@/lib/safepay";
 import {
   linkEventAction,
@@ -69,9 +69,8 @@ export default async function HqBillingPage({
             </code>
           </li>
           <li>
-            Prices: Pakistan {money(PRICING.PK.pro, PRICING.PK.currency)}, Saudi
-            Arabia {money(PRICING.SA.pro, PRICING.SA.currency)} a month (edit
-            lib/pricing.ts). Grace after a paid period: {GRACE_DAYS} days.
+            Price: {money(PLAN.pro, PLAN.currency)} a month for every country, charged in PKR into the
+            Pakistani account ({approxText(PLAN.pro)}; edit PLAN in lib/pricing.ts). Grace after a paid period: {GRACE_DAYS} days.
           </li>
           <li>
             Invoices issued as <b>{cfg.seller.name}</b>

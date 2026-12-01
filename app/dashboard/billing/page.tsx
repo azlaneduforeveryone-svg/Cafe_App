@@ -1,3 +1,4 @@
+import { approxText } from "@/lib/pricing";
 import { HostTopBar } from "@/components/HostTopBar";
 import { LocaleRoot } from "@/components/LocaleRoot";
 import { BillingView } from "@/components/host/BillingView";
@@ -31,6 +32,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         sub={sub ? { status: sub.status, provider: sub.provider, cancelRequestedAt: sub.cancelRequestedAt, currentPeriodEnd: sub.currentPeriodEnd } : null}
         invoices={invoices.map((i) => ({ id: i.id, number: i.number, issuedAt: i.issuedAt, periodStart: i.periodStart, periodEnd: i.periodEnd, total: i.total, currency: i.currency }))}
         price={priceOf(r.country)}
+        approx={r.country === "PK" ? null : `${approxText(priceOf(r.country).amount)} · ${t.billChargedPkr}`}
         taxNote={cfg.taxRate ? fmt(t.billIncludesTax, { label: `${cfg.taxLabel} ${cfg.taxRate}%` }) : null}
         canPayOnline={canPayOnline(r.country)}
         paymentsLive={paymentsLive()}

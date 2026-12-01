@@ -4,6 +4,7 @@ import { LocaleRoot } from "@/components/LocaleRoot";
 import { BusinessCard } from "@/components/host/BusinessCard";
 import { BillTaxCard } from "@/components/host/BillTaxCard";
 import { PRICING } from "@/lib/pricing";
+import { saudiVatOf } from "@/lib/zatca";
 import { AccountCard } from "@/components/host/AccountCard";
 import { isDemoEmail } from "@/lib/demo";
 import { verifiedFactor } from "@/lib/mfa";
@@ -50,7 +51,7 @@ export default async function SettingsPage() {
             }}
           />
           <div className="mt-5">
-            <BillTaxCard t={t} initial={r.billTax} currency={PRICING[r.country].currency} />
+            <BillTaxCard t={t} initial={r.billTax} currency={PRICING[r.country].currency} saudiNoVat={r.country === "SA" && !saudiVatOf(r)} />
           </div>
           <div className="mt-5">
             {/* Legal details are only passed to the page for the owner, so a manager's browser never receives them. */}

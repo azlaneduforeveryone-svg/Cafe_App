@@ -11,7 +11,7 @@ const EXAMPLE = 1000;
 const input = "rounded-xl border border-line bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ember";
 
 /** Settings: whether menu prices include tax, the service charge, and up to 4 taxes with cash and card rates. */
-export function BillTaxCard({ t, initial, currency }: { t: Dict; initial: BillTaxConfig; currency: string }) {
+export function BillTaxCard({ t, initial, currency, saudiNoVat = false }: { t: Dict; initial: BillTaxConfig; currency: string; saudiNoVat?: boolean }) {
   const [inclusive, setInclusive] = useState(initial.inclusive);
   const [service, setService] = useState(String(initial.servicePct));
   const [regNo, setRegNo] = useState(initial.taxRegNo ?? "");
@@ -47,6 +47,13 @@ export function BillTaxCard({ t, initial, currency }: { t: Dict; initial: BillTa
         </h2>
         <p className="text-xs text-stone-600 mt-1">{t.btSub}</p>
       </div>
+
+      {saudiNoVat && taxes.length > 0 && (
+        <p role="alert" className="text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3">
+          {t.btSaNoVat}
+        </p>
+      )}
+      {saudiNoVat && taxes.length === 0 && <p className="text-[11px] text-stone-500">{t.btSaVatInfo}</p>}
 
       <label className="block space-y-1">
         <span className="text-xs font-extrabold text-stone-500">{t.btRegNo}</span>

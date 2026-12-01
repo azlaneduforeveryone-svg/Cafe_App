@@ -17,6 +17,8 @@ export interface BillingProps {
   sub: { status: string; provider: "safepay" | "manual"; cancelRequestedAt: number | null; currentPeriodEnd: number | null } | null;
   invoices: { id: string; number: string; issuedAt: number; periodStart: number; periodEnd: number; total: number; currency: string }[];
   price: { amount: number; currency: string };
+  /** "≈ SAR 81 · ≈ USD 22" for restaurants outside Pakistan (they are charged in PKR). */
+  approx?: string | null;
   taxNote: string | null;
   canPayOnline: boolean;
   /** False while Safepay is in test mode: show "online payment coming soon". */
@@ -214,6 +216,7 @@ export function BillingView(p: BillingProps) {
             <p className="text-end">
               <span className="block text-3xl font-extrabold text-gold ltr">{money(p.price.amount, p.price.currency)}</span>
               <span className="text-xs text-stone-400">{t.billPerMonth}</span>
+              {p.approx && <span className="block text-[11px] text-stone-400 ltr">{p.approx}</span>}
             </p>
           </div>
           {p.taxNote && <p className="text-[11px] text-stone-400">{p.taxNote}</p>}

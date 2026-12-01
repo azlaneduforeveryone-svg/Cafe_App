@@ -10,7 +10,7 @@ import { getStaff } from "@/lib/auth";
 import { fmt } from "@/lib/format";
 import { dict } from "@/lib/i18n";
 import { HOST_COOKIE, hostLocale } from "@/lib/locale";
-import { PRICING, money } from "@/lib/pricing";
+import { PLAN, PRICING, approxText, money } from "@/lib/pricing";
 import { paymentsLive } from "@/lib/billing";
 import { FREE_LIMIT } from "@/lib/queue";
 import type { Country } from "@/lib/types";
@@ -32,7 +32,8 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
   const live = paymentsLive();
   const ctx = await getStaff();
   const region: Country = q === "SA" || q === "PK" ? q : ctx?.restaurant.country ?? (locale === "ar" ? "SA" : "PK");
-  const p = PRICING[region];
+  // Restaurant currency for the free plan; Pro and credits are charged in PKR everywhere.
+  const p = { ...PLAN, local: PRICING[region].currency };
   const plan = ctx?.restaurant.plan;
   const testMode = process.env.NODE_ENV !== "production" || process.env.ALLOW_TEST_UPGRADE === "1";
 
@@ -84,7 +85,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
                 {plan === "free" && <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-700">{t.currentPlan}</span>}
               </div>
               <p className="text-3xl font-extrabold">
-                <span className="ltr">{money(0, p.currency)}</span> <span className="text-xs text-stone-500 font-bold">{t.perMonth}</span>
+                <span className="ltr">{money(0, p.local)}</span> <span className="text-xs text-stone-500 font-bold">{t.perMonth}</span>
               </p>
               <ul className="mt-5 space-y-3 text-sm text-stone-700">
                 {[fmt(t.freeF1, { limit: FREE_LIMIT }), t.freeF2, t.freeF3].map((f) => (
@@ -112,6 +113,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
               </div>
               <p className="mt-3">
                 <span className="text-3xl font-extrabold text-gold ltr">{money(p.pro, p.currency)}</span> <span className="text-xs text-stone-400">{t.perMonth}</span>
+                {region !== "PK" && <span className="block text-xs text-stone-400 ltr mt-1">{approxText(p.pro)}</span>}
               </p>
               <ul className="mt-5 space-y-3 text-sm text-stone-200">
                 {[t.proF1, t.proF2, t.proF3, t.proF4].map((f) => (

@@ -6,6 +6,7 @@ import type { StaffContext } from "./auth";
 import { broadcastChange } from "./realtime";
 import { normaliseAnyPhone } from "./staff";
 import { adminClient } from "./supabase/admin";
+import { isSaudiVat } from "./zatca";
 
 /**
  * Business details. Guest-facing phone and address: anyone with settings.manage.
@@ -44,6 +45,8 @@ export async function updateLegal(ctx: StaffContext, b: Record<string, unknown>)
   const crNumber = clean(b.crNumber, 30);
   const vatNumber = clean(b.vatNumber, 30);
   if (!CODE.test(crNumber) || !CODE.test(vatNumber)) return fail("bad_code");
+  // A Saudi VAT number goes on ZATCA tax invoices, so it must be the real 15-digit format.
+  if (ctx.restaurant.country === "SA" && vatNumber && !isSaudiVat(vatNumber)) return fail("bad_vat");
   const before = ctx.restaurant.business;
   const { error } = await adminClient().from("restaurants").update({ legal_name: legalName, cr_number: crNumber, vat_number: vatNumber }).eq("id", ctx.restaurant.id);
   if (error) return fail("server_error", 500);
