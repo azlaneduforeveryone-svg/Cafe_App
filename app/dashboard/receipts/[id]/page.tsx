@@ -105,7 +105,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
               {b.serviceAmount > 0 && row(`${t.rcService} ${b.servicePct}%`, b.serviceAmount)}
               {row(bi("Total excl. VAT", "الإجمالي غير شامل الضريبة"), zatca.exclVat)}
               {b.taxLines.map((x, i) => (
-                <div key={i}>{row(`${bi("VAT", "ضريبة القيمة المضافة")} ${x.rate}%`, x.amount)}</div>
+                <div key={i}>{row(bi(`VAT ${x.rate}%`, "ضريبة القيمة المضافة"), x.amount)}</div>
               ))}
               {row(bi("Total incl. VAT", "الإجمالي شامل الضريبة"), zatca.inclVat, true)}
               {b.tipAmount > 0 && row(bi(`Tip${b.tipPct ? ` ${b.tipPct}%` : ""}`, "إكرامية"), b.tipAmount)}
