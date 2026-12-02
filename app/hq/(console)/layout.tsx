@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { HtmlLang } from "@/components/HtmlLang";
 import { LogoutButton } from "@/components/LogoutButton";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { hqCan, requireHq, type HqContext } from "@/lib/hq";
 
 export const metadata: Metadata = { title: "HQ", robots: { index: false, follow: false } };
@@ -22,10 +24,12 @@ function navFor(hq: HqContext) {
 /** Table & Bell HQ: the company back office. English only, left to right. */
 export default async function HqLayout({ children }: { children: React.ReactNode }) {
   const hq = await requireHq({ allowNoMfa: true });
+  // Look for this browser (Phase 14a). HQ users are not staff rows, so it lives in a cookie.
+  const look = (await cookies()).get("tb_hq_theme")?.value === "mono" ? "mono" : "warm";
   return (
     <div dir="ltr" lang="en" className="min-h-screen flex flex-col bg-cream">
       <HtmlLang locale="en" dir="ltr" />
-      <header className="bg-ink text-white">
+      <header data-ui-theme={look} className="bg-ink text-white">
         <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
           <Link href="/hq" className="font-extrabold tracking-tight">
             Table &amp; Bell <span className="text-ember">HQ</span>
@@ -42,6 +46,7 @@ export default async function HqLayout({ children }: { children: React.ReactNode
               {hq.name}
               {hq.owner && <span className="ms-1.5 px-1.5 py-0.5 rounded bg-ember text-white font-bold">Owner</span>}
             </span>
+            <ThemeToggle mode="cookie" current={look} label={look === "mono" ? "Look: Mono. Switch to Warm" : "Look: Warm. Switch to Mono"} />
             <LogoutButton label="Log out" />
           </div>
         </div>

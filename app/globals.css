@@ -20,6 +20,41 @@
   --font-serif-ur: var(--ff-nastaliq), var(--ff-gulzar), var(--ff-plex-ar), serif;
 }
 
+/*
+ * Mono dashboard theme (Phase 14a). Staff pages mark their top bar with data-ui-theme="mono"; the
+ * page then swaps its tokens: graphite neutrals instead of warm stone, Geist instead of Jakarta and
+ * Playfair, figures in Geist Mono. Ember stays the one accent. Guest pages never carry the marker,
+ * so they always keep the restaurant's warm look. Arabic and Urdu keep their own fonts.
+ */
+body:has([data-ui-theme="mono"]) {
+  --color-cream: #f5f6f8;
+  --color-ink: #18181b;
+  --color-ink-2: #27272a;
+  --color-line: #e4e4e7;
+  --color-stone-50: #fafafa;
+  --color-stone-100: #f4f4f5;
+  --color-stone-200: #e4e4e7;
+  --color-stone-300: #d4d4d8;
+  --color-stone-400: #a1a1aa;
+  /* 4.5:1 on the page and on white, like the warm theme's A11Y-01 fix. */
+  --color-stone-500: #66666e;
+  --color-stone-600: #52525b;
+  --color-stone-700: #3f3f46;
+  --color-stone-800: #27272a;
+  --color-stone-900: #18181b;
+  --font-en: var(--ff-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-serif-en: var(--ff-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--ff-geist-mono), ui-monospace, monospace;
+  --font-ar: var(--ff-plex-ar), var(--ff-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-ur: var(--ff-gulzar), var(--ff-plex-ar), var(--ff-geist), ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+body:has([data-ui-theme="mono"]) .loc-en .display { font-weight: 600; letter-spacing: -0.02em; }
+/* Figures (money, times, ticket and table numbers) read in the mono face. */
+body:has([data-ui-theme="mono"]) .loc-en .ltr,
+body:has([data-ui-theme="mono"]) .loc-ur .ltr,
+body:has([data-ui-theme="mono"]) .loc-ar .ltr { font-family: var(--font-mono); }
+
 body {
   background: var(--color-cream);
   color: var(--color-ink);

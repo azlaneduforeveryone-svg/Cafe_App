@@ -29,7 +29,7 @@ export const getStaff = cache(async (): Promise<StaffContext | null> => {
   if (await needsCode(supabase)) return null;
 
   // Staff row and restaurant in one round trip (saves a second database call on every staff page).
-  const { data: row } = await adminClient().from("staff").select("name, role, phone, restaurant:restaurants(*)").eq("user_id", user.id).maybeSingle();
+  const { data: row } = await adminClient().from("staff").select("name, role, phone, ui_theme, restaurant:restaurants(*)").eq("user_id", user.id).maybeSingle();
   if (!row || !row.restaurant) return null;
   const restaurant = toRestaurant(row.restaurant as unknown as RestaurantRow);
 
@@ -41,6 +41,7 @@ export const getStaff = cache(async (): Promise<StaffContext | null> => {
       restaurantId: restaurant.id,
       role: row.role as Staff["role"],
       phone: (row.phone as string | null) ?? "",
+      uiTheme: (row as { ui_theme?: string }).ui_theme === "mono" ? "mono" : "warm",
     },
     restaurant,
   };

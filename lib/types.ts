@@ -62,6 +62,8 @@ export interface Staff {
   restaurantId: string;
   role: "owner" | "manager" | "reception" | "waiter";
   phone: string;
+  /** Dashboard look this person picked (Phase 14a). */
+  uiTheme?: "warm" | "mono";
 }
 
 export interface Entry {
