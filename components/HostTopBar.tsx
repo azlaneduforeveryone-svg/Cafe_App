@@ -83,13 +83,14 @@ export async function HostTopBar({
               aria-current={active === key ? "page" : undefined}
               aria-label={label}
               title={label}
-              className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                active === key ? "bg-ember text-white shadow" : "text-stone-300 hover:text-white"
+              className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ember ${
+                active === key ? "bg-ember text-white shadow" : "text-stone-300 hover:bg-white/10 hover:text-white"
               }`}
             >
               <Icon className="w-3.5 h-3.5" aria-hidden />
-              {/* Tablets show icons (with the current page named); wide screens show every label. */}
-              <span className={active === key ? "hidden sm:inline" : "hidden xl:inline"}>{label}</span>
+              {/* Thirteen pages do not fit with every label, and the bar used to clip the ones on the right.
+                  The bar is capped at 1280px wide, so this holds on every screen: the current page is named, the rest are icons with their name on hover. */}
+              <span className={active === key ? "hidden sm:inline" : "sr-only"}>{label}</span>
             </Link>
           ))}
         </nav>
