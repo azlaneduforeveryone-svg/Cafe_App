@@ -131,7 +131,7 @@ export async function dayCloseView(r: Restaurant, dayIn: unknown): Promise<DayCl
   const [takings, closeRes, history, open] = await Promise.all([
     takingsFor(r, day),
     db.from("cash_closes").select("*").eq("restaurant_id", r.id).eq("business_day", day).order("closed_at"),
-    db.from("cash_closes").select("*").eq("restaurant_id", r.id).order("business_day", { ascending: false }).limit(31),
+    db.from("cash_closes").select("*").eq("restaurant_id", r.id).order("business_day", { ascending: false }).order("closed_at", { ascending: false }).limit(31),
     day === today ? unpaidOpen(r) : Promise.resolve(0),
   ]);
   const dayRows = ((closeRes.data ?? []) as Row[]).map(toRow);
