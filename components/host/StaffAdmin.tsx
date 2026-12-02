@@ -83,13 +83,13 @@ export function StaffAdmin({
     <main id="main" className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="display text-3xl font-bold flex items-center gap-2">
+          <h1 className="display text-3xl font-semibold flex items-center gap-2">
             <Users className="w-7 h-7 text-ember" aria-hidden />
             {t.staffNav}
           </h1>
           <p className="text-sm text-stone-600 mt-1 max-w-xl">{t.staffIntro}</p>
         </div>
-        <p className="px-3 py-2 rounded-xl bg-white border border-line text-sm font-bold">
+        <p className="px-3 py-2 rounded-xl bg-white border border-line text-sm font-semibold">
           <bdi>{fmt(t.staffSeats, { used: team.seats.used, limit: team.seats.limit })}</bdi>
           {!isPro && (
             <Link href="/dashboard/billing" className="ms-2 text-ember underline text-xs">
@@ -100,20 +100,20 @@ export function StaffAdmin({
       </header>
 
       {error && (
-        <p role="alert" className="p-3 rounded-xl bg-red-50 text-red-800 text-sm font-bold">
+        <p role="alert" className="p-3 rounded-xl bg-red-50 text-red-800 text-sm font-semibold">
           {error}
         </p>
       )}
 
       {/* Invite */}
       <section className="p-5 rounded-2xl bg-white border border-line space-y-3">
-        <h2 className="font-extrabold text-lg flex items-center gap-2">
+        <h2 className="font-semibold text-lg flex items-center gap-2">
           <UserPlus className="w-5 h-5 text-ember" aria-hidden />
           {t.staffInvite}
         </h2>
         {made ? (
           <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-300 space-y-3">
-            <p className="font-extrabold text-emerald-900">{fmt(t.staffInviteReady, { name: made.name })}</p>
+            <p className="font-semibold text-emerald-900">{fmt(t.staffInviteReady, { name: made.name })}</p>
             <p className="text-xs text-emerald-900">{t.staffInviteOnce}</p>
             <div className="flex gap-2">
               <input readOnly value={made.link} dir="ltr" aria-label={t.staffInviteLink} className={`${field} font-mono text-xs`} onFocus={(e) => e.target.select()} />
@@ -124,33 +124,33 @@ export function StaffAdmin({
                   setCopied(true);
                   setTimeout(() => setCopied(false), 1500);
                 }}
-                className="px-3 rounded-xl bg-white border border-line text-sm font-bold inline-flex items-center gap-1.5 shrink-0"
+                className="px-3 rounded-xl bg-white border border-line text-sm font-semibold inline-flex items-center gap-1.5 shrink-0"
               >
                 {copied ? <Check className="w-4 h-4" aria-hidden /> : <Copy className="w-4 h-4" aria-hidden />}
                 {copied ? t.copied : t.copy}
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
-              <a href={made.share} target="_blank" rel="noopener noreferrer" className={`px-4 py-2.5 rounded-xl text-white text-sm font-extrabold inline-flex items-center gap-2 ${made.contactType === "phone" ? "bg-[#1f9d55]" : "bg-ink"}`}>
+              <a href={made.share} target="_blank" rel="noopener noreferrer" className={`px-4 py-2.5 rounded-xl text-white text-sm font-semibold inline-flex items-center gap-2 ${made.contactType === "phone" ? "bg-[#1f9d55]" : "bg-ink"}`}>
                 {made.contactType === "phone" ? <MessageCircle className="w-4 h-4" aria-hidden /> : <Mail className="w-4 h-4" aria-hidden />}
                 {made.contactType === "phone" ? t.staffShareWhatsapp : t.staffShareEmail}
               </a>
-              <button type="button" onClick={() => setMade(null)} className="px-4 py-2.5 rounded-xl bg-white border border-line text-sm font-bold">
+              <button type="button" onClick={() => setMade(null)} className="px-4 py-2.5 rounded-xl bg-white border border-line text-sm font-semibold">
                 {t.staffInviteAnother}
               </button>
             </div>
           </div>
         ) : (
           <form onSubmit={invite} className="grid sm:grid-cols-[1fr_1fr_10rem_auto] gap-2 items-end">
-            <label className="text-sm font-bold space-y-1">
+            <label className="text-sm font-semibold space-y-1">
               <span>{t.staffName}</span>
               <input required value={name} maxLength={60} onChange={(e) => setName(e.target.value)} className={field} />
             </label>
-            <label className="text-sm font-bold space-y-1">
+            <label className="text-sm font-semibold space-y-1">
               <span>{t.staffContact}</span>
               <input required value={contact} maxLength={120} dir="ltr" onChange={(e) => setContact(e.target.value)} placeholder={`${country === "PK" ? "03XX XXXXXXX" : "05XXXXXXXX"} / name@email.com`} className={`${field} text-start`} />
             </label>
-            <label className="text-sm font-bold space-y-1">
+            <label className="text-sm font-semibold space-y-1">
               <span>{t.staffRole}</span>
               <select value={role} onChange={(e) => setRole(e.target.value as Role)} className={field}>
                 {roles.map((r) => (
@@ -160,7 +160,7 @@ export function StaffAdmin({
                 ))}
               </select>
             </label>
-            <button type="submit" disabled={busy || full} className="px-4 py-2.5 rounded-xl bg-ink text-white text-sm font-extrabold disabled:opacity-50">
+            <button type="submit" disabled={busy || full} className="px-4 py-2.5 rounded-xl bg-ink text-white text-sm font-semibold disabled:opacity-50">
               {t.staffCreateLink}
             </button>
           </form>
@@ -170,14 +170,14 @@ export function StaffAdmin({
 
       {/* Team */}
       <section className="p-5 rounded-2xl bg-white border border-line space-y-3">
-        <h2 className="font-extrabold text-lg">{t.staffTeam}</h2>
+        <h2 className="font-semibold text-lg">{t.staffTeam}</h2>
         <ul className="divide-y divide-line">
           {team.staff.map((m) => {
             const manageable = !m.isMe && canManageRole(myRole, m.role);
             return (
               <li key={m.userId} className="py-3 flex flex-wrap items-center justify-between gap-3">
                 <span className="min-w-0">
-                  <span className="font-extrabold">{m.name}</span>
+                  <span className="font-semibold">{m.name}</span>
                   {m.isMe && <span className="text-xs text-stone-500 ms-1">({t.staffYou})</span>}
                   <bdi dir="ltr" className="block text-xs text-stone-500">
                     {m.contact}
@@ -193,7 +193,7 @@ export function StaffAdmin({
                         if (!r.ok) err(r.out.error);
                         void reload();
                       }}
-                      className="rounded-lg border border-line bg-white px-2 py-1.5 text-sm font-bold"
+                      className="rounded-lg border border-line bg-white px-2 py-1.5 text-sm font-semibold"
                     >
                       {roles.map((r) => (
                         <option key={r} value={r}>
@@ -202,13 +202,13 @@ export function StaffAdmin({
                       ))}
                     </select>
                   ) : (
-                    <span className={`px-2.5 py-1 rounded-full text-xs font-extrabold ${m.role === "owner" ? "bg-ink text-white" : "bg-cream border border-line"}`}>{roleName(m.role)}</span>
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${m.role === "owner" ? "bg-ink text-white" : "bg-cream border border-line"}`}>{roleName(m.role)}</span>
                   )}
                   {myRole === "owner" && m.role === "reception" && (
                     <span className="basis-full sm:basis-auto text-xs">
                       {m.reopenUntil ? (
                         <>
-                          <span className="font-bold text-amber-800">
+                          <span className="font-semibold text-amber-800">
                             {fmt(t.staffReopenUntil, { time: new Date(m.reopenUntil).toLocaleTimeString(locale === "en" ? "en-GB" : locale, { hour: "2-digit", minute: "2-digit", timeZone: country === "SA" ? "Asia/Riyadh" : "Asia/Karachi" }) })}
                           </span>{" "}
                           <button
@@ -218,7 +218,7 @@ export function StaffAdmin({
                               if (!r.ok) err(r.out.error);
                               void reload();
                             }}
-                            className="font-bold text-red-700 hover:underline"
+                            className="font-semibold text-red-700 hover:underline"
                           >
                             {t.staffReopenRemove}
                           </button>
@@ -231,7 +231,7 @@ export function StaffAdmin({
                             if (!r.ok) err(r.out.error);
                             void reload();
                           }}
-                          className="px-2.5 py-1 rounded-lg border border-line font-bold hover:bg-stone-50"
+                          className="px-2.5 py-1 rounded-lg border border-line font-semibold hover:bg-stone-50"
                         >
                           {t.staffReopenAllow}
                         </button>
@@ -261,7 +261,7 @@ export function StaffAdmin({
         </ul>
         {team.invites.length > 0 && (
           <div className="pt-2">
-            <p className="text-xs font-extrabold text-stone-500 mb-1">{t.staffPending}</p>
+            <p className="text-xs font-semibold text-stone-500 mb-1">{t.staffPending}</p>
             <ul className="space-y-1">
               {team.invites.map((i) => (
                 <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 text-sm px-3 py-2 rounded-lg bg-cream">
@@ -275,7 +275,7 @@ export function StaffAdmin({
                         await call({ action: "revoke", inviteId: i.id });
                         void reload();
                       }}
-                      className="text-xs font-bold text-red-700"
+                      className="text-xs font-semibold text-red-700"
                     >
                       {t.staffRevoke}
                     </button>
@@ -289,7 +289,7 @@ export function StaffAdmin({
 
       {/* Waiter visibility */}
       <section className="p-5 rounded-2xl bg-white border border-line space-y-3">
-        <h2 className="font-extrabold">{t.staffScopeTitle}</h2>
+        <h2 className="font-semibold">{t.staffScopeTitle}</h2>
         <div className="grid sm:grid-cols-2 gap-2" role="radiogroup" aria-label={t.staffScopeTitle}>
           {(["all", "assigned"] as const).map((v) => (
             <label key={v} className={`p-3 rounded-xl border cursor-pointer ${scope === v ? "border-ink bg-cream" : "border-line"}`}>
@@ -304,7 +304,7 @@ export function StaffAdmin({
                   else err(r.out.error);
                 }}
               />
-              <span className="font-extrabold block">{v === "all" ? t.staffScopeAll : t.staffScopeAssigned}</span>
+              <span className="font-semibold block">{v === "all" ? t.staffScopeAll : t.staffScopeAssigned}</span>
               <span className="text-xs text-stone-600">{v === "all" ? t.staffScopeAllHint : t.staffScopeAssignedHint}</span>
             </label>
           ))}
@@ -313,7 +313,7 @@ export function StaffAdmin({
 
       {/* Kitchen displays */}
       <section className="p-5 rounded-2xl bg-white border border-line space-y-3">
-        <h2 className="font-extrabold flex items-center gap-2">
+        <h2 className="font-semibold flex items-center gap-2">
           <MonitorSmartphone className="w-5 h-5 text-ember" aria-hidden />
           {t.kdListTitle}
         </h2>
@@ -337,7 +337,7 @@ export function StaffAdmin({
                     const res = await fetch(`/api/host/kitchen-device?id=${dv.id}`, { method: "DELETE" }).catch(() => null);
                     if (res?.ok) setDevices((x) => x.filter((y) => y.id !== dv.id));
                   }}
-                  className="px-3 py-1.5 rounded-lg text-xs font-bold text-red-700 hover:bg-red-50"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-700 hover:bg-red-50"
                 >
                   {t.kdRevoke}
                 </button>
@@ -349,7 +349,7 @@ export function StaffAdmin({
 
       {/* Roles explained */}
       <section className="p-5 rounded-2xl bg-white border border-line space-y-2">
-        <h2 className="font-extrabold">{t.staffRolesTitle}</h2>
+        <h2 className="font-semibold">{t.staffRolesTitle}</h2>
         <ul className="text-sm space-y-1.5">
           {(["owner", "manager", "reception", "waiter"] as const).map((r) => (
             <li key={r}>
@@ -362,7 +362,7 @@ export function StaffAdmin({
       {/* Activity */}
       {activity.length > 0 && (
         <section className="p-5 rounded-2xl bg-white border border-line space-y-3">
-          <h2 className="font-extrabold text-lg flex items-center gap-2">
+          <h2 className="font-semibold text-lg flex items-center gap-2">
             <History className="w-5 h-5 text-ember" aria-hidden />
             {t.staffActivity}
           </h2>
@@ -374,7 +374,7 @@ export function StaffAdmin({
                 <li key={a.id} className="py-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                   <span className="min-w-0">
                     <b>{a.staffName}</b> <span className="text-xs text-stone-500">({roleName(a.staffRole)})</span> {d[`act_${a.action}`] ?? a.action}{" "}
-                    {a.target && <bdi className="font-bold">{a.target}</bdi>}
+                    {a.target && <bdi className="font-semibold">{a.target}</bdi>}
                     {amount && <bdi className="ms-1 text-stone-600 ltr">{amount}</bdi>}
                     {typeof det.table === "string" && det.table && <span className="ms-1 text-stone-600">· {det.table}</span>}
                   </span>

@@ -79,11 +79,11 @@ export function MenuEditor({ t, locale, initial }: { t: Dict; locale: Locale; in
 
       <section className="bg-white rounded-3xl border border-line shadow-sm p-5">
         <div className="flex items-center justify-between gap-2 mb-4">
-          <h2 className="font-extrabold text-sm">{t.menuTitle}</h2>
+          <h2 className="font-semibold text-sm">{t.menuTitle}</h2>
           <button
             type="button"
             onClick={() => setEditing("new")}
-            className="px-3.5 py-2 rounded-xl bg-ember hover:bg-ember-dark text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-xl bg-ember hover:bg-ember-dark text-white text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" aria-hidden />
             {t.addItem}
@@ -100,22 +100,22 @@ export function MenuEditor({ t, locale, initial }: { t: Dict; locale: Locale; in
           <div className="space-y-5">
             {groups.map(({ cat, items }) => (
               <div key={cat?.id ?? "none"}>
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-2">{cat ? tr(cat, "name", locale) : t.noCategory}</h3>
+                <h3 className="text-xs font-semibold text-stone-500 mb-2">{cat ? tr(cat, "name", locale) : t.noCategory}</h3>
                 <ul className="space-y-2">
                   {items.map((item) => (
                     <li key={item.id} className={`p-3 rounded-2xl border flex items-center gap-3 ${item.inStock ? "border-line bg-white" : "border-dashed border-stone-300 bg-stone-50"}`}>
                       <Thumb url={item.imageUrl} />
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="font-extrabold text-sm truncate">{tr(item, "name", locale)}</span>
+                          <span className="font-semibold text-sm truncate">{tr(item, "name", locale)}</span>
                           {item.isDeal && <DealBadge label={t.dealBadge} />}
                           {!item.inStock && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-800">
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-red-100 text-red-800">
                               {t.soldOut}
                               {item.backAt ? ` · ${t.backAt.replace("{time}", timeLabel(item.backAt, locale))}` : ""}
                             </span>
                           )}
-                          {item.inStock && !item.onSchedule && <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-stone-200 text-stone-600">{t.notOnNow}</span>}
+                          {item.inStock && !item.onSchedule && <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-stone-200 text-stone-600">{t.notOnNow}</span>}
                         </div>
                         <div className="flex flex-wrap items-center gap-x-3">
                           <Price item={item} currency={menu.currency} />
@@ -136,7 +136,7 @@ export function MenuEditor({ t, locale, initial }: { t: Dict; locale: Locale; in
                           <button
                             type="button"
                             onClick={() => run(`/api/host/menu/items/${item.id}`, "PUT", { stock: "in" })}
-                            className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center gap-1"
+                            className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold inline-flex items-center gap-1"
                           >
                             <PackageCheck className="w-3.5 h-3.5" aria-hidden />
                             <span className="hidden sm:inline">{t.backInStock}</span>
@@ -144,7 +144,7 @@ export function MenuEditor({ t, locale, initial }: { t: Dict; locale: Locale; in
                         )}
                         {stockMenu === item.id && (
                           <div role="menu" className="absolute top-full end-0 mt-1 z-20 w-56 bg-white rounded-xl border border-line shadow-lg p-1.5">
-                            <p className="px-2 py-1 text-[11px] font-bold text-stone-500">{t.markSoldOut}</p>
+                            <p className="px-2 py-1 text-[11px] font-semibold text-stone-500">{t.markSoldOut}</p>
                             {(
                               [
                                 ["out_today", t.soldOutToday],
@@ -176,7 +176,7 @@ export function MenuEditor({ t, locale, initial }: { t: Dict; locale: Locale; in
                               setConfirmDelete(null);
                               await run(`/api/host/menu/items/${item.id}`, "DELETE");
                             }}
-                            className="px-2.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold"
+                            className="px-2.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold"
                           >
                             {t.delete}
                           </button>
@@ -236,7 +236,7 @@ function Categories({
 
   return (
     <section className="bg-white rounded-3xl border border-line shadow-sm p-5">
-      <h2 className="font-extrabold text-sm">{t.categoriesTitle}</h2>
+      <h2 className="font-semibold text-sm">{t.categoriesTitle}</h2>
       <p className="text-xs text-stone-500 mt-0.5 mb-3">{t.categoriesHelp}</p>
       <div className="space-y-2">
         {categories.map((c) => {
@@ -269,7 +269,7 @@ function Categories({
                         setEdits(next);
                       }
                     }}
-                    className="px-2.5 py-2 rounded-lg bg-ember text-white text-xs font-bold"
+                    className="px-2.5 py-2 rounded-lg bg-ember text-white text-xs font-semibold"
                   >
                     {t.save}
                   </button>
@@ -311,7 +311,7 @@ function Categories({
               className={input}
             />
           ))}
-          <button type="submit" className="px-3 py-2.5 rounded-xl bg-ink hover:bg-stone-800 text-white text-xs font-bold inline-flex items-center gap-1">
+          <button type="submit" className="px-3 py-2.5 rounded-xl bg-ink hover:bg-stone-800 text-white text-xs font-semibold inline-flex items-center gap-1">
             <Plus className="w-4 h-4" aria-hidden />
             <span className="hidden sm:inline">{t.addCategory}</span>
           </button>
@@ -367,10 +367,10 @@ function CategoryScheduleModal({
           }}
         />
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-xl text-xs font-bold text-stone-600 hover:bg-stone-100">
+          <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-100">
             {t.cancel}
           </button>
-          <button type="button" onClick={() => onSave(days, periods)} className="px-5 py-2.5 rounded-xl bg-ember hover:bg-ember-dark text-white text-xs font-extrabold shadow">
+          <button type="button" onClick={() => onSave(days, periods)} className="px-5 py-2.5 rounded-xl bg-ember hover:bg-ember-dark text-white text-xs font-semibold shadow">
             {t.save}
           </button>
         </div>
@@ -516,7 +516,7 @@ function ItemModal({
               type="button"
               disabled={uploading}
               onClick={() => fileInput.current?.click()}
-              className="px-3 py-2 rounded-xl bg-ink hover:bg-stone-800 disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5"
+              className="px-3 py-2 rounded-xl bg-ink hover:bg-stone-800 disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <ImagePlus className="w-4 h-4" aria-hidden />
               {uploading ? t.uploading : t.addPhoto}
@@ -525,7 +525,7 @@ function ItemModal({
               <button
                 type="button"
                 onClick={() => setD((p) => ({ ...p, imagePath: null, imageUrl: null }))}
-                className="px-3 py-2 rounded-xl text-xs font-bold text-stone-600 hover:text-red-700 hover:bg-red-50"
+                className="px-3 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:text-red-700 hover:bg-red-50"
               >
                 {t.removePhoto}
               </button>
@@ -534,7 +534,7 @@ function ItemModal({
         </div>
 
         <fieldset>
-          <legend className="text-xs font-bold text-stone-700 mb-1">{t.itemName}</legend>
+          <legend className="text-xs font-semibold text-stone-700 mb-1">{t.itemName}</legend>
           <div className="grid sm:grid-cols-3 gap-2">
             {LANGS.map(({ key, dir, lang }) => (
               <label key={key} className="block">
@@ -549,7 +549,7 @@ function ItemModal({
         </fieldset>
 
         <fieldset>
-          <legend className="text-xs font-bold text-stone-700 mb-1">{t.itemDesc}</legend>
+          <legend className="text-xs font-semibold text-stone-700 mb-1">{t.itemDesc}</legend>
           <div className="grid sm:grid-cols-3 gap-2">
             {LANGS.map(({ key, dir, lang }) => (
               <label key={key} className="block">
@@ -571,19 +571,19 @@ function ItemModal({
 
         <div className="grid sm:grid-cols-3 gap-3">
           <label className="block">
-            <span className="block text-xs font-bold text-stone-700 mb-1">
+            <span className="block text-xs font-semibold text-stone-700 mb-1">
               {t.price} ({currency})
             </span>
             <input required type="number" onWheel={(e) => e.currentTarget.blur()} min={0} step="0.01" inputMode="decimal" dir="ltr" value={d.price} onChange={(e) => set("price", e.target.value)} className={input} />
           </label>
           <label className="block">
-            <span className="block text-xs font-bold text-stone-700 mb-1">{t.compareAtPrice}</span>
+            <span className="block text-xs font-semibold text-stone-700 mb-1">{t.compareAtPrice}</span>
             <input type="number" onWheel={(e) => e.currentTarget.blur()} min={0} step="0.01" inputMode="decimal" dir="ltr" value={d.compareAtPrice} onChange={(e) => set("compareAtPrice", e.target.value)} className={input} />
             <span className="block text-[11px] text-stone-500 mt-1">{t.compareHelp}</span>
           </label>
           <label className="block">
-            <span className="block text-xs font-bold text-stone-700 mb-1">{t.category}</span>
-            <select value={d.categoryId} onChange={(e) => set("categoryId", e.target.value)} className={`${input} font-bold`}>
+            <span className="block text-xs font-semibold text-stone-700 mb-1">{t.category}</span>
+            <select value={d.categoryId} onChange={(e) => set("categoryId", e.target.value)} className={`${input} font-semibold`}>
               <option value="">{t.noCategory}</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -598,17 +598,17 @@ function ItemModal({
           <label className="flex items-start gap-2 p-3 rounded-xl border border-line cursor-pointer">
             <input type="checkbox" checked={d.isDeal} onChange={(e) => set("isDeal", e.target.checked)} className="mt-0.5 accent-ember" />
             <span>
-              <span className="block text-sm font-bold">{t.isDeal}</span>
+              <span className="block text-sm font-semibold">{t.isDeal}</span>
               <span className="block text-[11px] text-stone-500">{t.dealHelp}</span>
             </span>
           </label>
         </div>
 
         <fieldset className="p-3 rounded-xl border border-line space-y-3">
-          <legend className="px-1 text-xs font-bold text-stone-700">{t.optionsTitle}</legend>
+          <legend className="px-1 text-xs font-semibold text-stone-700">{t.optionsTitle}</legend>
           <div className="grid sm:grid-cols-2 gap-3">
             <label className="block">
-              <span className="block text-[11px] font-bold text-stone-500 mb-1">{t.stationLbl}</span>
+              <span className="block text-[11px] font-semibold text-stone-500 mb-1">{t.stationLbl}</span>
               <select value={d.station} onChange={(e) => set("station", e.target.value)} className={input}>
                 <option value="">{t.noStation}</option>
                 {stations.map((s) => (
@@ -619,7 +619,7 @@ function ItemModal({
               </select>
             </label>
             <label className="block">
-              <span className="block text-[11px] font-bold text-stone-500 mb-1">{t.upsellPick}</span>
+              <span className="block text-[11px] font-semibold text-stone-500 mb-1">{t.upsellPick}</span>
               <select value={d.upsellItemId} onChange={(e) => set("upsellItemId", e.target.value)} className={input}>
                 <option value="">{t.noneOpt}</option>
                 {allItems
@@ -633,7 +633,7 @@ function ItemModal({
             </label>
           </div>
           <div>
-            <p className="text-[11px] font-bold text-stone-500 mb-1.5">{t.allergensLbl}</p>
+            <p className="text-[11px] font-semibold text-stone-500 mb-1.5">{t.allergensLbl}</p>
             <div className="flex flex-wrap gap-1.5">
               {ALLERGENS.map((a) => {
                 const on = d.allergens.includes(a);
@@ -643,7 +643,7 @@ function ItemModal({
                     type="button"
                     aria-pressed={on}
                     onClick={() => set("allergens", on ? d.allergens.filter((x) => x !== a) : [...d.allergens, a])}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border ${on ? "bg-amber-500 text-ink border-amber-500" : "bg-white text-stone-600 border-line"}`}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${on ? "bg-amber-500 text-ink border-amber-500" : "bg-white text-stone-600 border-line"}`}
                   >
                     {(t as unknown as Record<string, string>)[`alg_${a}`]}
                   </button>
@@ -652,7 +652,7 @@ function ItemModal({
             </div>
           </div>
           <div>
-            <p className="text-[11px] font-bold text-stone-500 mb-1.5">{t.spiceLbl}</p>
+            <p className="text-[11px] font-semibold text-stone-500 mb-1.5">{t.spiceLbl}</p>
             <div className="flex flex-wrap gap-1.5">
               {SPICE_LEVELS.map((l) => {
                 const on = d.spiceLevels.includes(l);
@@ -662,7 +662,7 @@ function ItemModal({
                     type="button"
                     aria-pressed={on}
                     onClick={() => set("spiceLevels", on ? d.spiceLevels.filter((x) => x !== l) : SPICE_LEVELS.filter((x) => x === l || d.spiceLevels.includes(x)))}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border ${on ? "bg-red-600 text-white border-red-600" : "bg-white text-stone-600 border-line"}`}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${on ? "bg-red-600 text-white border-red-600" : "bg-white text-stone-600 border-line"}`}
                   >
                     {(t as unknown as Record<string, string>)[`spice_${l}`]}
                   </button>
@@ -671,7 +671,7 @@ function ItemModal({
             </div>
           </div>
           <div>
-            <p className="text-[11px] font-bold text-stone-500">{t.portionsLbl}</p>
+            <p className="text-[11px] font-semibold text-stone-500">{t.portionsLbl}</p>
             <p className="text-[11px] text-stone-500 mb-1.5">{t.portionsHelp}</p>
             <div className="space-y-2">
               {d.portions.map((p, i) => (
@@ -713,7 +713,7 @@ function ItemModal({
                       { id: "full", en: "Full", ar: "كامل", ur: "فل", price: d.price },
                     ])
                   }
-                  className="px-3 py-1.5 rounded-lg bg-ink text-white text-xs font-bold"
+                  className="px-3 py-1.5 rounded-lg bg-ink text-white text-xs font-semibold"
                 >
                   {t.presetHalfFull}
                 </button>
@@ -722,7 +722,7 @@ function ItemModal({
                 <button
                   type="button"
                   onClick={() => set("portions", [...d.portions, { id: `size-${d.portions.length + 1}-${Date.now() % 1000}`, en: "", ar: "", ur: "", price: "" }])}
-                  className="px-3 py-1.5 rounded-lg bg-white border border-line text-xs font-bold"
+                  className="px-3 py-1.5 rounded-lg bg-white border border-line text-xs font-semibold"
                 >
                   {t.addPortion}
                 </button>
@@ -732,7 +732,7 @@ function ItemModal({
         </fieldset>
 
         <fieldset className="p-3 rounded-xl border border-line">
-          <legend className="px-1 text-xs font-bold text-stone-700">{t.scheduleTitle}</legend>
+          <legend className="px-1 text-xs font-semibold text-stone-700">{t.scheduleTitle}</legend>
           <SchedulePicker
             t={t}
             locale={locale}
@@ -744,10 +744,10 @@ function ItemModal({
         </fieldset>
 
         <div className="flex justify-end gap-2 pt-1">
-          <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-xl text-xs font-bold text-stone-600 hover:bg-stone-100">
+          <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-100">
             {t.cancel}
           </button>
-          <button type="submit" disabled={busy || uploading} className="px-5 py-2.5 rounded-xl bg-ember hover:bg-ember-dark disabled:opacity-60 text-white text-xs font-extrabold shadow">
+          <button type="submit" disabled={busy || uploading} className="px-5 py-2.5 rounded-xl bg-ember hover:bg-ember-dark disabled:opacity-60 text-white text-xs font-semibold shadow">
             {busy ? t.saving : t.save}
           </button>
         </div>
@@ -771,7 +771,7 @@ export function Thumb({ url, size = "w-14 h-14" }: { url: string | null; size?: 
 
 export function DealBadge({ label }: { label: string }) {
   return (
-    <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase bg-gold/20 text-amber-900 border border-gold/50 inline-flex items-center gap-0.5">
+    <span className="px-1.5 py-0.5 rounded text-[11px] font-medium bg-gold/20 text-amber-900 border border-gold/50 inline-flex items-center gap-0.5">
       <Tag className="w-3 h-3" aria-hidden />
       {label}
     </span>
@@ -781,7 +781,7 @@ export function DealBadge({ label }: { label: string }) {
 export function Price({ item, currency }: { item: Pick<MenuItem, "price" | "compareAtPrice">; currency: string }) {
   return (
     <span className="text-xs mt-0.5 inline-flex items-center gap-2">
-      <span className="font-extrabold text-ember ltr">{money(item.price, currency)}</span>
+      <span className="font-semibold text-ember ltr">{money(item.price, currency)}</span>
       {item.compareAtPrice && <span className="text-stone-400 line-through ltr">{money(item.compareAtPrice, currency)}</span>}
     </span>
   );

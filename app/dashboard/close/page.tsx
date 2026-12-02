@@ -29,7 +29,7 @@ export default async function DayClosePage({ searchParams }: { searchParams: Pro
   const tz = restaurant.country === "SA" ? "Asia/Riyadh" : "Asia/Karachi";
   const c = v.close;
   const row = (label: string, value: React.ReactNode, strong = false) => (
-    <p className={`flex justify-between gap-3 ${strong ? "font-extrabold" : ""}`}>
+    <p className={`flex justify-between gap-3 ${strong ? "font-semibold" : ""}`}>
       <span>{label}</span>
       {value}
     </p>
@@ -43,15 +43,15 @@ export default async function DayClosePage({ searchParams }: { searchParams: Pro
       <main id="main" className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 space-y-4">
         <div className="no-print flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h1 className="display text-2xl font-bold">{t.dcTitle}</h1>
+            <h1 className="display text-2xl font-semibold">{t.dcTitle}</h1>
             <p className="text-sm text-stone-500 mt-1 max-w-xl">{t.dcSub}</p>
           </div>
           <form method="get" className="flex items-end gap-2">
             <label className="space-y-1">
-              <span className="block text-xs font-bold text-stone-500">{t.rcDay}</span>
+              <span className="block text-xs font-semibold text-stone-500">{t.rcDay}</span>
               <input type="date" name="day" defaultValue={v.day} max={v.today} className="px-3 py-2 rounded-xl border border-line text-sm bg-white ltr" />
             </label>
-            <button type="submit" className="px-4 py-2 rounded-xl bg-ink text-white text-sm font-bold">
+            <button type="submit" className="px-4 py-2 rounded-xl bg-ink text-white text-sm font-semibold">
               {t.rcShow}
             </button>
           </form>
@@ -60,7 +60,7 @@ export default async function DayClosePage({ searchParams }: { searchParams: Pro
         <section className="bg-white rounded-2xl border border-line p-4 space-y-1.5 text-sm print:border-0 print:p-0">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="font-extrabold text-base">{restaurantName(restaurant, locale)}</p>
+              <p className="font-semibold text-base">{restaurantName(restaurant, locale)}</p>
               <p className="text-xs text-stone-500">
                 {c ? t.dcZReport : t.dcSoFar} · <span className="ltr">{v.day}</span>
               </p>
@@ -78,13 +78,13 @@ export default async function DayClosePage({ searchParams }: { searchParams: Pro
               {row(`${t.dcPaidOut}${c.paidOutNote ? ` (${c.paidOutNote})` : ""}`, m(c.paidOut))}
               {row(t.dcExpected, m(c.expected), true)}
               {row(t.dcCounted, m(c.counted), true)}
-              <p className={`font-extrabold ${c.difference === 0 ? "text-emerald-700" : c.difference > 0 ? "text-amber-700" : "text-red-700"}`}>{diffText(c.difference)}</p>
+              <p className={`font-semibold ${c.difference === 0 ? "text-emerald-700" : c.difference > 0 ? "text-amber-700" : "text-red-700"}`}>{diffText(c.difference)}</p>
               {c.note && <p className="text-xs text-stone-600">{c.note}</p>}
               <p className="text-xs text-stone-500">
                 {fmt(t.dcClosedBy, { name: c.closedBy })} · <span className="ltr">{new Date(c.closedAt).toLocaleString(locale === "en" ? "en-GB" : locale, { timeZone: tz, dateStyle: "medium", timeStyle: "short" })}</span>
               </p>
               {v.cashSinceClose !== 0 && (
-                <p role="alert" className="text-xs font-bold text-red-700">
+                <p role="alert" className="text-xs font-semibold text-red-700">
                   {fmt(t.dcSinceClose, { amount: money(v.cashSinceClose, cur) })}
                 </p>
               )}
@@ -95,7 +95,7 @@ export default async function DayClosePage({ searchParams }: { searchParams: Pro
         {canReopen && <DayReopenForm t={t} day={v.day} viaGrant={!byRole} />}
         {v.reopened.length > 0 && (
           <section className="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-1 text-sm print:border-0" aria-labelledby="dc-reopened">
-            <h2 id="dc-reopened" className="font-extrabold">
+            <h2 id="dc-reopened" className="font-semibold">
               {t.dcReopenedTitle}
             </h2>
             <ul className="space-y-1">
@@ -116,11 +116,11 @@ export default async function DayClosePage({ searchParams }: { searchParams: Pro
         )}
 
         {!c && v.unpaidOpen > 0 && (
-          <p role="alert" className="no-print text-sm font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
+          <p role="alert" className="no-print text-sm font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
             {fmt(t.dcUnpaid, { n: v.unpaidOpen })}
           </p>
         )}
-        {!c && v.closable && isDemoRestaurant(restaurant) && <p className="no-print text-sm font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">{t.dcDemo}</p>}
+        {!c && v.closable && isDemoRestaurant(restaurant) && <p className="no-print text-sm font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">{t.dcDemo}</p>}
         {!c && v.closable && !isDemoRestaurant(restaurant) && (
           <div className="no-print">
             <DayCloseForm t={t} day={v.day} country={restaurant.country} currency={cur} cashSales={v.takings.cashSales} />
@@ -130,7 +130,7 @@ export default async function DayClosePage({ searchParams }: { searchParams: Pro
 
         {v.history.length > 0 && (
           <section className="no-print bg-white rounded-2xl border border-line p-4 overflow-x-auto" aria-labelledby="dc-history">
-            <h2 id="dc-history" className="font-extrabold mb-2">
+            <h2 id="dc-history" className="font-semibold mb-2">
               {t.dcHistory}
             </h2>
             <table className="w-full text-sm">
@@ -147,18 +147,18 @@ export default async function DayClosePage({ searchParams }: { searchParams: Pro
                 {v.history.map((h) => (
                   <tr key={h.id} className="border-b border-line last:border-0">
                     <td className="p-2">
-                      <a href={`/dashboard/close?day=${h.day}`} className="font-bold text-ember hover:underline ltr">
+                      <a href={`/dashboard/close?day=${h.day}`} className="font-semibold text-ember hover:underline ltr">
                         {h.day}
                       </a>
                     </td>
                     <td className="p-2 text-end">{m(h.expected)}</td>
                     <td className="p-2 text-end">{m(h.counted)}</td>
-                    <td className={`p-2 text-end font-bold ${h.difference === 0 ? "text-emerald-700" : h.difference > 0 ? "text-amber-700" : "text-red-700"}`}>
+                    <td className={`p-2 text-end font-semibold ${h.difference === 0 ? "text-emerald-700" : h.difference > 0 ? "text-amber-700" : "text-red-700"}`}>
                       <span className="ltr">{h.difference > 0 ? "+" : ""}{money(h.difference, cur)}</span>
                     </td>
                     <td className="p-2">
                       {h.closedBy}
-                      {h.reopenedAt && <span className="ms-1 text-[10px] font-bold text-amber-700">({t.dcReopenedTag})</span>}
+                      {h.reopenedAt && <span className="ms-1 text-[10px] font-semibold text-amber-700">({t.dcReopenedTag})</span>}
                     </td>
                   </tr>
                 ))}

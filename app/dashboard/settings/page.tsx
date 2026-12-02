@@ -36,7 +36,7 @@ export default async function SettingsPage() {
       <HostTopBar t={t} locale={locale} restaurant={r} active="settings" />
       <main id="main" className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-6 grid gap-6 lg:grid-cols-12 items-start">
         <div className="lg:col-span-7 no-print">
-          <h1 className="display text-2xl font-bold mb-4">{t.settingsTitle}</h1>
+          <h1 className="display text-2xl font-semibold mb-4">{t.settingsTitle}</h1>
           <div className="mb-5">
             <LogoCard t={t} initialUrl={publicUrl(r.logoPath)} />
           </div>
@@ -72,10 +72,10 @@ export default async function SettingsPage() {
         {/* Printable QR card: only this prints */}
         <section className="lg:col-span-5 space-y-3">
           <div className="bg-white rounded-3xl border-2 border-gold shadow-xl p-6 text-center">
-            <p className="text-[11px] uppercase tracking-widest font-bold text-ember">{t.qrTitle}</p>
-            <h2 className="display text-2xl font-bold mt-1">{restaurantName(r, locale)}</h2>
+            <p className="text-xs font-medium text-ember">{t.qrTitle}</p>
+            <h2 className="display text-2xl font-semibold mt-1">{restaurantName(r, locale)}</h2>
             <div className="mx-auto my-4 w-56 h-56 [&>svg]:w-full [&>svg]:h-full" dangerouslySetInnerHTML={{ __html: svg }} />
-            <p className="font-extrabold text-sm">{t.joinTitle}</p>
+            <p className="font-semibold text-sm">{t.joinTitle}</p>
             <p className="text-xs text-stone-500" lang="ar" dir="rtl">
               انضم إلى قائمة الانتظار
             </p>
@@ -86,7 +86,7 @@ export default async function SettingsPage() {
           </div>
           <div className="flex flex-wrap gap-2 no-print">
             <PrintButton label={t.printQr} />
-            <a href={guestUrl} target="_blank" rel="noreferrer" className="px-4 py-2.5 rounded-xl bg-cream border border-line hover:border-stone-400 text-ink text-xs font-bold">
+            <a href={guestUrl} target="_blank" rel="noreferrer" className="px-4 py-2.5 rounded-xl bg-cream border border-line hover:border-stone-400 text-ink text-xs font-semibold">
               {t.openGuestPage}
             </a>
           </div>
@@ -94,7 +94,7 @@ export default async function SettingsPage() {
           {isLocal && <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3 no-print">{t.qrLocalTip}</p>}
         </section>
         <section className="lg:col-span-12 space-y-3 no-print">
-          <h2 className="text-sm font-extrabold">{t.helpTitle}</h2>
+          <h2 className="text-sm font-semibold">{t.helpTitle}</h2>
           <ContactEmails t={t} kinds={["support", "billing"]} />
         </section>
       </main>

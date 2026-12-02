@@ -27,17 +27,17 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
     <LocaleRoot locale={locale}>
       <HostTopBar t={t} locale={locale} restaurant={restaurant} active="receipts" />
       <main id="main" className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 space-y-4">
-        <h1 className="display text-2xl font-bold">{t.rcTitle}</h1>
+        <h1 className="display text-2xl font-semibold">{t.rcTitle}</h1>
         <form className="flex flex-wrap items-end gap-2" method="get">
           <label className="space-y-1">
-            <span className="block text-xs font-bold text-stone-500">{t.rcDay}</span>
+            <span className="block text-xs font-semibold text-stone-500">{t.rcDay}</span>
             <input type="date" name="day" defaultValue={day} className={`${input} ltr`} />
           </label>
           <label className="space-y-1">
-            <span className="block text-xs font-bold text-stone-500">{t.rcFind}</span>
+            <span className="block text-xs font-semibold text-stone-500">{t.rcFind}</span>
             <input name="q" defaultValue={q} inputMode="numeric" placeholder="123" className={`${input} w-32 ltr`} />
           </label>
-          <button type="submit" className="px-4 py-2 rounded-xl bg-ink text-white text-sm font-bold">
+          <button type="submit" className="px-4 py-2 rounded-xl bg-ink text-white text-sm font-semibold">
             {t.rcShow}
           </button>
         </form>
@@ -63,7 +63,7 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} className="border-b border-line last:border-0">
-                    <td className="p-2 font-bold ltr">#{r.receiptNo ?? ""}</td>
+                    <td className="p-2 font-semibold ltr">#{r.receiptNo ?? ""}</td>
                     <td className="p-2 ltr">{new Date(r.paidAt).toLocaleString(locale === "en" ? "en-GB" : locale, { timeZone: tz, ...(q ? { dateStyle: "short" } : {}), timeStyle: "short" })}</td>
                     <td className="p-2">
                       {r.where}
@@ -73,7 +73,7 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
                     <td className="p-2 text-end ltr">{money(r.total, cur)}</td>
                     <td className="p-2 text-end">{r.prints > 1 ? r.prints - 1 : ""}</td>
                     <td className="p-2 text-end">
-                      <Link href={`/dashboard/receipts/${r.id}`} className="text-ember font-bold hover:underline">
+                      <Link href={`/dashboard/receipts/${r.id}`} className="text-ember font-semibold hover:underline">
                         {t.rcOpen}
                       </Link>
                     </td>

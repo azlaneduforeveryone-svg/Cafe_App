@@ -25,12 +25,12 @@ export function KitchenAlerts({ t, items, onDone }: { t: Dict; items: InboxItem[
   return (
     <section className="space-y-2" aria-label={t.kaTitle} aria-live="polite">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
+        <p className="text-xs font-semibold text-stone-500 flex items-center gap-1.5">
           <BellRing className="w-3.5 h-3.5 text-ember" aria-hidden />
           {t.kaTitle}
         </p>
         {items.length > 1 && (
-          <button type="button" onClick={() => void read()} className="text-xs font-bold text-stone-600 underline">
+          <button type="button" onClick={() => void read()} className="text-xs font-semibold text-stone-600 underline">
             {t.kaAllSeen}
           </button>
         )}
@@ -42,7 +42,7 @@ export function KitchenAlerts({ t, items, onDone }: { t: Dict; items: InboxItem[
             <b>{n.table ? `${n.table}: ` : ""}</b>
             {n.kind === "ready" ? fmt(t.kaReady, { items: n.body }) : fmt(t.kaOut, { dish: n.body })}
           </p>
-          <button type="button" onClick={() => void read([n.id])} className="px-3 py-1.5 rounded-lg bg-ink text-white text-xs font-extrabold shrink-0">
+          <button type="button" onClick={() => void read([n.id])} className="px-3 py-1.5 rounded-lg bg-ink text-white text-xs font-semibold shrink-0">
             {t.kaGotIt}
           </button>
         </div>

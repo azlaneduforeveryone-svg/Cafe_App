@@ -78,15 +78,15 @@ export function KitchenView({ t, locale, initial, canAct = true, mode = "staff" 
     <main id="main" className="flex-1 w-full bg-[#0F1115] text-stone-100 px-3 sm:px-5 py-5">
       {device && (
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <p className="text-sm text-stone-400 font-bold">
+          <p className="text-sm text-stone-400 font-semibold">
             {t.kdTitle} · <bdi>{data.device}</bdi>
           </p>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => setStockOpen(true)} className="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-extrabold inline-flex items-center gap-2">
+            <button type="button" onClick={() => setStockOpen(true)} className="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold inline-flex items-center gap-2">
               <Ban className="w-4 h-4" aria-hidden />
               {t.kdOutOfStock}
             </button>
-            <a href="/login?next=/dashboard/kitchen" className="px-3 py-2.5 rounded-xl bg-white/10 text-stone-300 text-xs font-bold inline-flex items-center gap-1.5" title={t.kdExitHelp}>
+            <a href="/login?next=/dashboard/kitchen" className="px-3 py-2.5 rounded-xl bg-white/10 text-stone-300 text-xs font-semibold inline-flex items-center gap-1.5" title={t.kdExitHelp}>
               <LogOut className="w-4 h-4" aria-hidden />
               {t.kdExit}
             </a>
@@ -97,7 +97,7 @@ export function KitchenView({ t, locale, initial, canAct = true, mode = "staff" 
         <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t.kdOutOfStock}>
           <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto bg-[#181B20] rounded-3xl p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-extrabold">{t.kdOutOfStock}</h2>
+              <h2 className="text-xl font-semibold">{t.kdOutOfStock}</h2>
               <button type="button" onClick={() => setStockOpen(false)} aria-label={t.close} className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
                 <X className="w-5 h-5" aria-hidden />
               </button>
@@ -110,10 +110,10 @@ export function KitchenView({ t, locale, initial, canAct = true, mode = "staff" 
                   type="button"
                   disabled={!d.inStock}
                   onClick={() => setConfirmOut(d)}
-                  className={`px-4 py-3 rounded-xl text-start font-bold border-2 ${d.inStock ? "border-white/15 bg-white/5 hover:border-red-500" : "border-red-900 bg-red-950/50 text-red-300"}`}
+                  className={`px-4 py-3 rounded-xl text-start font-semibold border-2 ${d.inStock ? "border-white/15 bg-white/5 hover:border-red-500" : "border-red-900 bg-red-950/50 text-red-300"}`}
                 >
                   {tr(d, "name", locale)}
-                  {!d.inStock && <span className="block text-xs font-bold">{t.kdIsOut}</span>}
+                  {!d.inStock && <span className="block text-xs font-semibold">{t.kdIsOut}</span>}
                 </button>
               ))}
             </div>
@@ -123,13 +123,13 @@ export function KitchenView({ t, locale, initial, canAct = true, mode = "staff" 
       {device && confirmOut && (
         <div className="fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4" role="alertdialog" aria-modal="true">
           <div className="w-full max-w-sm bg-[#181B20] rounded-3xl p-6 space-y-4 text-center">
-            <p className="text-lg font-extrabold">{fmt(t.kdConfirmOut, { dish: tr(confirmOut, "name", locale) })}</p>
+            <p className="text-lg font-semibold">{fmt(t.kdConfirmOut, { dish: tr(confirmOut, "name", locale) })}</p>
             <p className="text-sm text-stone-400">{t.kdConfirmOutHelp}</p>
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setConfirmOut(null)} className="py-3 rounded-xl bg-white/10 font-bold">
+              <button type="button" onClick={() => setConfirmOut(null)} className="py-3 rounded-xl bg-white/10 font-semibold">
                 {t.cancel}
               </button>
-              <button type="button" onClick={() => void outOfStock(confirmOut)} className="py-3 rounded-xl bg-red-600 font-extrabold">
+              <button type="button" onClick={() => void outOfStock(confirmOut)} className="py-3 rounded-xl bg-red-600 font-semibold">
                 {t.kdOutOfStock}
               </button>
             </div>
@@ -142,8 +142,8 @@ export function KitchenView({ t, locale, initial, canAct = true, mode = "staff" 
           return (
             <section key={col.id || "kitchen"} className="min-w-0">
               <h2 className="flex items-center justify-between mb-3 px-1">
-                <span className="text-lg font-extrabold tracking-wide uppercase">{col.name}</span>
-                <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-sm font-bold">{list.length}</span>
+                <span className="text-lg font-semibold">{col.name}</span>
+                <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-sm font-semibold">{list.length}</span>
               </h2>
               <div className="space-y-3">
                 {list.length === 0 && <p className="text-sm text-stone-500 px-1">{t.kitchenEmpty}</p>}
@@ -155,8 +155,8 @@ export function KitchenView({ t, locale, initial, canAct = true, mode = "staff" 
                   return (
                     <article key={key} className={`rounded-2xl border-2 p-4 ${tone}`}>
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-2xl font-extrabold">{tk.where}</p>
-                        <span className={`font-mono text-xl font-bold ltr ${clock}`} suppressHydrationWarning>
+                        <p className="text-2xl font-semibold">{tk.where}</p>
+                        <span className={`font-mono text-xl font-semibold ltr ${clock}`} suppressHydrationWarning>
                           {mmss(age)}
                         </span>
                       </div>
@@ -164,13 +164,13 @@ export function KitchenView({ t, locale, initial, canAct = true, mode = "staff" 
                       <ul className="mt-3 space-y-2">
                         {tk.lines.map((l, i) => (
                           <li key={i} className="text-base leading-snug">
-                            <span className="font-extrabold text-amber-300 ltr me-1.5">{l.qty}×</span>
-                            <span className="font-bold">{tr(l, "name", locale)}</span>
+                            <span className="font-semibold text-amber-300 ltr me-1.5">{l.qty}×</span>
+                            <span className="font-semibold">{tr(l, "name", locale)}</span>
                             {(l.portion || l.spice) && (
                               <span className="flex flex-wrap gap-1.5 mt-1">
-                                {l.portion && <span className="px-2 py-0.5 rounded-md bg-white/10 text-xs font-bold">{l.portion[locale] || l.portion.en}</span>}
+                                {l.portion && <span className="px-2 py-0.5 rounded-md bg-white/10 text-xs font-semibold">{l.portion[locale] || l.portion.en}</span>}
                                 {l.spice && (
-                                  <span className={`px-2 py-0.5 rounded-md text-xs font-bold inline-flex items-center gap-1 ${l.spice === "hot" ? "bg-red-600" : l.spice === "medium" ? "bg-orange-600" : "bg-emerald-700"}`}>
+                                  <span className={`px-2 py-0.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 ${l.spice === "hot" ? "bg-red-600" : l.spice === "medium" ? "bg-orange-600" : "bg-emerald-700"}`}>
                                     <Flame className="w-3 h-3" aria-hidden />
                                     {(t as unknown as Record<string, string>)[`spice_${l.spice}`]}
                                   </span>
@@ -186,7 +186,7 @@ export function KitchenView({ t, locale, initial, canAct = true, mode = "staff" 
                         hidden={!canAct}
                         disabled={busy === key}
                         onClick={() => ready(tk)}
-                        className="mt-4 w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-base font-extrabold flex items-center justify-center gap-2"
+                        className="mt-4 w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-base font-semibold flex items-center justify-center gap-2"
                       >
                         <Check className="w-5 h-5" aria-hidden />
                         {t.markReady}

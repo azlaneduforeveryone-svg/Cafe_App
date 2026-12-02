@@ -61,7 +61,7 @@ export function AccountCard({ t, demo, mfaOn }: { t: Dict; demo: boolean; mfaOn:
   return (
     <section className="bg-white rounded-3xl border border-line p-5 space-y-4">
       <div>
-        <h2 className="font-extrabold flex items-center gap-2">
+        <h2 className="font-semibold flex items-center gap-2">
           <KeyRound className="w-4 h-4 text-ember" aria-hidden />
           {t.acctTitle}
         </h2>
@@ -70,16 +70,16 @@ export function AccountCard({ t, demo, mfaOn }: { t: Dict; demo: boolean; mfaOn:
 
       <form onSubmit={change} className="grid gap-3 sm:grid-cols-2">
         <label className="block">
-          <span className="block text-xs font-bold text-stone-700 mb-1">{t.acctCurrent}</span>
+          <span className="block text-xs font-semibold text-stone-700 mb-1">{t.acctCurrent}</span>
           <input name="current" type="password" required autoComplete="current-password" dir="ltr" disabled={demo} className={input} />
         </label>
         <label className="block">
-          <span className="block text-xs font-bold text-stone-700 mb-1">{t.acctNew}</span>
+          <span className="block text-xs font-semibold text-stone-700 mb-1">{t.acctNew}</span>
           <input name="password" type="password" required minLength={PASSWORD_MIN} maxLength={PASSWORD_MAX} autoComplete="new-password" dir="ltr" disabled={demo} className={input} />
           <span className="block text-[11px] text-stone-500 mt-1">{t.passwordHelp}</span>
         </label>
         <div className="sm:col-span-2">
-          <button type="submit" disabled={busy || demo} className="px-4 py-2.5 rounded-xl bg-ink text-white text-xs font-bold disabled:opacity-50">
+          <button type="submit" disabled={busy || demo} className="px-4 py-2.5 rounded-xl bg-ink text-white text-xs font-semibold disabled:opacity-50">
             {t.acctSave}
           </button>
         </div>
@@ -97,10 +97,10 @@ export function AccountCard({ t, demo, mfaOn }: { t: Dict; demo: boolean; mfaOn:
         {confirmAll ? (
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="font-semibold">{t.acctSignOutConfirm}</span>
-            <button type="button" onClick={() => setConfirmAll(false)} className="px-3 py-1.5 rounded-lg font-bold text-stone-600 hover:bg-cream">
+            <button type="button" onClick={() => setConfirmAll(false)} className="px-3 py-1.5 rounded-lg font-semibold text-stone-600 hover:bg-cream">
               {t.acctCancel}
             </button>
-            <button type="button" disabled={busy} onClick={signOutAll} className="px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold disabled:opacity-60">
+            <button type="button" disabled={busy} onClick={signOutAll} className="px-3 py-1.5 rounded-lg bg-red-600 text-white font-semibold disabled:opacity-60">
               {t.acctConfirmYes}
             </button>
           </div>
@@ -110,7 +110,7 @@ export function AccountCard({ t, demo, mfaOn }: { t: Dict; demo: boolean; mfaOn:
               type="button"
               disabled={demo}
               onClick={() => setConfirmAll(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-red-200 text-red-700 text-xs font-bold hover:bg-red-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-red-200 text-red-700 text-xs font-semibold hover:bg-red-50 disabled:opacity-50"
             >
               <LogOut className="w-3.5 h-3.5" aria-hidden />
               {t.acctSignOutAll}
@@ -198,22 +198,22 @@ function TwoFactor({ t, demo, initialOn }: { t: Dict; demo: boolean; initialOn: 
     <div className="border-t border-line pt-4 space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="font-bold text-sm flex items-center gap-2">
+          <p className="font-semibold text-sm flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-ember" aria-hidden />
             {t.mfaTitle}
-            <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${on ? "bg-emerald-100 text-emerald-800" : "bg-stone-100 text-stone-600"}`}>
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${on ? "bg-emerald-100 text-emerald-800" : "bg-stone-100 text-stone-600"}`}>
               {on ? t.mfaStatusOn : t.mfaStatusOff}
             </span>
           </p>
           <p className="text-[11px] text-stone-500 mt-0.5">{t.mfaSub}</p>
         </div>
         {!on && !setup && (
-          <button type="button" disabled={busy || demo} onClick={start} className="shrink-0 px-4 py-2.5 rounded-xl bg-ink text-white text-xs font-bold disabled:opacity-50">
+          <button type="button" disabled={busy || demo} onClick={start} className="shrink-0 px-4 py-2.5 rounded-xl bg-ink text-white text-xs font-semibold disabled:opacity-50">
             {t.mfaTurnOn}
           </button>
         )}
         {on && !turningOff && (
-          <button type="button" disabled={busy || demo} onClick={() => setTurningOff(true)} className="shrink-0 px-4 py-2.5 rounded-xl border border-line text-xs font-bold hover:bg-cream disabled:opacity-50">
+          <button type="button" disabled={busy || demo} onClick={() => setTurningOff(true)} className="shrink-0 px-4 py-2.5 rounded-xl border border-line text-xs font-semibold hover:bg-cream disabled:opacity-50">
             {t.mfaTurnOff}
           </button>
         )}
@@ -238,10 +238,10 @@ function TwoFactor({ t, demo, initialOn }: { t: Dict; demo: boolean; initialOn: 
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {codeInput}
-            <button type="submit" disabled={busy} className="px-4 py-2.5 rounded-xl bg-ember text-white text-xs font-extrabold disabled:opacity-60">
+            <button type="submit" disabled={busy} className="px-4 py-2.5 rounded-xl bg-ember text-white text-xs font-semibold disabled:opacity-60">
               {t.mfaVerify}
             </button>
-            <button type="button" onClick={() => setSetup(null)} className="px-3 py-2 rounded-lg text-xs font-bold text-stone-600 hover:bg-white">
+            <button type="button" onClick={() => setSetup(null)} className="px-3 py-2 rounded-lg text-xs font-semibold text-stone-600 hover:bg-white">
               {t.acctCancel}
             </button>
           </div>
@@ -253,10 +253,10 @@ function TwoFactor({ t, demo, initialOn }: { t: Dict; demo: boolean; initialOn: 
         <form onSubmit={turnOff} className="p-3 rounded-2xl bg-cream border border-line flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-stone-700 w-full">{t.mfaOffAsk}</span>
           {codeInput}
-          <button type="submit" disabled={busy} className="px-4 py-2.5 rounded-xl bg-red-600 text-white text-xs font-extrabold disabled:opacity-60">
+          <button type="submit" disabled={busy} className="px-4 py-2.5 rounded-xl bg-red-600 text-white text-xs font-semibold disabled:opacity-60">
             {t.mfaTurnOff}
           </button>
-          <button type="button" onClick={() => setTurningOff(false)} className="px-3 py-2 rounded-lg text-xs font-bold text-stone-600 hover:bg-white">
+          <button type="button" onClick={() => setTurningOff(false)} className="px-3 py-2 rounded-lg text-xs font-semibold text-stone-600 hover:bg-white">
             {t.acctCancel}
           </button>
         </form>

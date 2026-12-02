@@ -78,7 +78,7 @@ export function LoyaltyAdmin({
     <main id="main" className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="display text-3xl font-bold flex items-center gap-2">
+          <h1 className="display text-3xl font-semibold flex items-center gap-2">
             <Gift className="w-7 h-7 text-ember" aria-hidden />
             {t.loyaltyNav}
           </h1>
@@ -91,15 +91,15 @@ export function LoyaltyAdmin({
             [t.loyStatRedeemed, stats.redeemedToday],
           ].map(([label, n]) => (
             <div key={String(label)} className="px-3 py-2 rounded-xl bg-white border border-line">
-              <dt className="text-[11px] font-bold text-stone-500">{label}</dt>
-              <dd className="text-xl font-extrabold">{n}</dd>
+              <dt className="text-[11px] font-semibold text-stone-500">{label}</dt>
+              <dd className="text-xl font-semibold">{n}</dd>
             </div>
           ))}
         </dl>
       </header>
 
       {!isPro && (
-        <p className="p-3 rounded-xl bg-amber-50 border border-gold text-sm font-bold flex flex-wrap items-center gap-2">
+        <p className="p-3 rounded-xl bg-amber-50 border border-gold text-sm font-semibold flex flex-wrap items-center gap-2">
           <Crown className="w-4 h-4 text-gold" aria-hidden />
           {t.loyProRequired}
           <Link href="/dashboard/billing" className="underline">
@@ -109,37 +109,37 @@ export function LoyaltyAdmin({
       )}
 
       {msg && (
-        <p role="status" className={`p-3 rounded-xl text-sm font-bold ${msg.ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-800"}`}>
+        <p role="status" className={`p-3 rounded-xl text-sm font-semibold ${msg.ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-800"}`}>
           {msg.text}
         </p>
       )}
 
       {/* Programme */}
       <section className="p-5 rounded-2xl bg-white border border-line space-y-4">
-        <h2 className="font-extrabold text-lg">{t.loyProgramme}</h2>
+        <h2 className="font-semibold text-lg">{t.loyProgramme}</h2>
         <div className="grid sm:grid-cols-3 gap-2" role="radiogroup" aria-label={t.loyProgramme}>
           {(["off", "stamps", "points"] as const).map((m) => (
             <label key={m} className={`p-3 rounded-xl border cursor-pointer ${mode === m ? "border-ink bg-cream" : "border-line"} ${!owner ? "opacity-60" : ""}`}>
               <input type="radio" name="mode" className="sr-only" checked={mode === m} disabled={!owner} onChange={() => setMode(m)} />
-              <span className="font-extrabold block">{m === "off" ? t.loyModeOff : m === "stamps" ? t.loyModeStamps : t.loyModePoints}</span>
+              <span className="font-semibold block">{m === "off" ? t.loyModeOff : m === "stamps" ? t.loyModeStamps : t.loyModePoints}</span>
               <span className="text-xs text-stone-600">{m === "off" ? t.loyModeOffHint : m === "stamps" ? t.loyModeStampsHint : t.loyModePointsHint}</span>
             </label>
           ))}
         </div>
         {mode === "stamps" && (
           <div className="grid sm:grid-cols-2 gap-3">
-            <label className="text-sm font-bold space-y-1">
+            <label className="text-sm font-semibold space-y-1">
               <span>{t.loyStampsNeeded}</span>
               <input type="number" onWheel={(e) => e.currentTarget.blur()} min={3} max={20} value={stampsNeeded} disabled={!owner} onChange={(e) => setStampsNeeded(e.target.value)} className={field} />
             </label>
-            <label className="text-sm font-bold space-y-1">
+            <label className="text-sm font-semibold space-y-1">
               <span>{fmt(t.loyMinSpendLabel, { c: currency })}</span>
               <input type="number" onWheel={(e) => e.currentTarget.blur()} min={0} step="0.5" value={minSpend} disabled={!owner} onChange={(e) => setMinSpend(e.target.value)} className={field} />
             </label>
           </div>
         )}
         {mode === "points" && (
-          <label className="text-sm font-bold space-y-1 block max-w-xs">
+          <label className="text-sm font-semibold space-y-1 block max-w-xs">
             <span>{fmt(t.loySpendPerPoint, { c: currency })}</span>
             <input type="number" onWheel={(e) => e.currentTarget.blur()} min={1} step="1" value={perPoint} disabled={!owner} onChange={(e) => setPerPoint(e.target.value)} className={field} />
             <span className="block text-xs font-normal text-stone-500">{fmt(t.loyPerPointHint, { amount: money(Number(perPoint) || 0, currency) })}</span>
@@ -147,7 +147,7 @@ export function LoyaltyAdmin({
         )}
         <p className="text-xs text-stone-500">{t.loySafety}</p>
         {owner && (
-          <button type="button" disabled={busy} onClick={saveSettings} className="px-5 py-2.5 rounded-xl bg-ink text-white font-extrabold text-sm disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={saveSettings} className="px-5 py-2.5 rounded-xl bg-ink text-white font-semibold text-sm disabled:opacity-60">
             {t.save}
           </button>
         )}
@@ -156,7 +156,7 @@ export function LoyaltyAdmin({
       {/* Rewards */}
       {mode !== "off" && (
         <section className="p-5 rounded-2xl bg-white border border-line space-y-3">
-          <h2 className="font-extrabold text-lg">{t.loyRewards}</h2>
+          <h2 className="font-semibold text-lg">{t.loyRewards}</h2>
           {shown.length === 0 && <p className="text-sm text-stone-500">{t.loyNoRewards}</p>}
           <ul className="space-y-2">
             {shown.map((w) => (
@@ -171,7 +171,7 @@ export function LoyaltyAdmin({
       {owner && (
         <section className="p-5 rounded-2xl bg-white border border-line space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-extrabold text-lg">
+            <h2 className="font-semibold text-lg">
               {t.loyMembers} <span className="text-stone-500 text-sm">({members.total})</span>
             </h2>
             <form
@@ -195,22 +195,22 @@ export function LoyaltyAdmin({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-start text-xs text-stone-500 border-b border-line">
-                    <th className="py-2 text-start font-bold">{t.loyColName}</th>
-                    <th className="py-2 text-start font-bold">{t.loyColPhone}</th>
-                    <th className="py-2 text-end font-bold">{kind === "points" ? t.loyColPoints : t.loyColStamps}</th>
-                    <th className="py-2 text-end font-bold">{t.loyColVisits}</th>
-                    <th className="py-2 text-end font-bold">{t.loyColLast}</th>
+                    <th className="py-2 text-start font-semibold">{t.loyColName}</th>
+                    <th className="py-2 text-start font-semibold">{t.loyColPhone}</th>
+                    <th className="py-2 text-end font-semibold">{kind === "points" ? t.loyColPoints : t.loyColStamps}</th>
+                    <th className="py-2 text-end font-semibold">{t.loyColVisits}</th>
+                    <th className="py-2 text-end font-semibold">{t.loyColLast}</th>
                     <th className="py-2" />
                   </tr>
                 </thead>
                 <tbody>
                   {members.members.map((m) => (
                     <tr key={m.id} className="border-b border-line last:border-0">
-                      <td className="py-2 font-bold">{m.name || "–"}</td>
+                      <td className="py-2 font-semibold">{m.name || "–"}</td>
                       <td className="py-2">
                         <bdi dir="ltr">+{m.phone}</bdi>
                       </td>
-                      <td className="py-2 text-end font-extrabold">{kind === "points" ? m.points : m.stamps}</td>
+                      <td className="py-2 text-end font-semibold">{kind === "points" ? m.points : m.stamps}</td>
                       <td className="py-2 text-end">{m.visits}</td>
                       <td className="py-2 text-end text-xs text-stone-600">
                         <bdi>{m.lastVisitAt ? new Date(m.lastVisitAt).toLocaleDateString(locale === "en" ? "en-GB" : `${locale}-u-nu-latn`) : "–"}</bdi>
@@ -272,7 +272,7 @@ function RewardRow({
   if (!edit) {
     if (!reward)
       return (
-        <button type="button" onClick={() => setEdit(true)} className="w-full py-2.5 rounded-xl border-2 border-dashed border-line text-sm font-bold text-stone-600 flex items-center justify-center gap-1.5 hover:border-ink">
+        <button type="button" onClick={() => setEdit(true)} className="w-full py-2.5 rounded-xl border-2 border-dashed border-line text-sm font-semibold text-stone-600 flex items-center justify-center gap-1.5 hover:border-ink">
           <Plus className="w-4 h-4" aria-hidden />
           {t.loyAddReward}
         </button>
@@ -280,14 +280,14 @@ function RewardRow({
     return (
       <li className={`flex items-center justify-between gap-3 p-3 rounded-xl border border-line ${reward.active ? "" : "opacity-50"}`}>
         <span className="min-w-0">
-          <span className="font-extrabold">{tr(reward, "name", locale)}</span>
+          <span className="font-semibold">{tr(reward, "name", locale)}</span>
           <span className="text-xs text-stone-600 ms-2">
             <bdi>{fmt(k === "stamps" ? t.loyCostStamps : t.loyCostPoints, { n: stampCost ?? reward.cost })}</bdi>
           </span>
           {!reward.active && <span className="text-xs ms-2">({t.loyInactive})</span>}
         </span>
         {owner && (
-          <button type="button" onClick={() => setEdit(true)} className="px-3 py-1.5 rounded-lg border border-line text-xs font-bold">
+          <button type="button" onClick={() => setEdit(true)} className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold">
             {t.edit}
           </button>
         )}
@@ -316,7 +316,7 @@ function RewardRow({
       </div>
       <div className="flex flex-wrap items-center gap-3">
         {k === "points" ? (
-          <label className="text-sm font-bold flex items-center gap-2">
+          <label className="text-sm font-semibold flex items-center gap-2">
             {t.loyCost}
             <input type="number" onWheel={(e) => e.currentTarget.blur()} min={1} value={cost} onChange={(e) => setCost(e.target.value)} className={`${field} w-24`} />
           </label>
@@ -325,7 +325,7 @@ function RewardRow({
             <bdi>{fmt(t.loyCostStamps, { n: stampCost ?? 8 })}</bdi>
           </span>
         )}
-        <label className="text-sm font-bold flex items-center gap-1.5">
+        <label className="text-sm font-semibold flex items-center gap-1.5">
           <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
           {t.loyActive}
         </label>
@@ -338,15 +338,15 @@ function RewardRow({
               await call(`/api/host/loyalty/rewards?id=${reward.id}`, "DELETE");
               onSaved();
             }}
-            className="px-3 py-1.5 rounded-lg text-xs font-bold text-red-700"
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-700"
           >
             {t.delete}
           </button>
         )}
-        <button type="button" onClick={() => setEdit(false)} className="px-3 py-1.5 rounded-lg border border-line text-xs font-bold bg-white">
+        <button type="button" onClick={() => setEdit(false)} className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold bg-white">
           {t.cancel}
         </button>
-        <button type="button" disabled={!en.trim()} onClick={save} className="px-4 py-1.5 rounded-lg bg-ink text-white text-xs font-bold disabled:opacity-40">
+        <button type="button" disabled={!en.trim()} onClick={save} className="px-4 py-1.5 rounded-lg bg-ink text-white text-xs font-semibold disabled:opacity-40">
           {t.save}
         </button>
       </div>

@@ -20,7 +20,7 @@ export function PlanButton({ label, plan, subtle }: { label: string; plan: "free
       className={
         subtle
           ? "w-full py-2 rounded-xl text-xs font-semibold text-stone-400 hover:text-white disabled:opacity-60"
-          : "w-full py-3 rounded-xl bg-ember hover:bg-ember-dark text-white text-sm font-bold disabled:opacity-60"
+          : "w-full py-3 rounded-xl bg-ember hover:bg-ember-dark text-white text-sm font-semibold disabled:opacity-60"
       }
     >
       {label}

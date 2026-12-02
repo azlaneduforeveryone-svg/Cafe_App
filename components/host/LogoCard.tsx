@@ -57,7 +57,7 @@ export function LogoCard({ t, initialUrl }: { t: Dict; initialUrl: string | null
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <h2 className="font-extrabold text-sm">{t.logoTitle}</h2>
+        <h2 className="font-semibold text-sm">{t.logoTitle}</h2>
         <p className="text-xs text-stone-500 mt-0.5">{t.logoHelp}</p>
         <div className="flex flex-wrap gap-2 mt-3">
           <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
@@ -65,7 +65,7 @@ export function LogoCard({ t, initialUrl }: { t: Dict; initialUrl: string | null
             type="button"
             disabled={busy}
             onClick={() => input.current?.click()}
-            className="px-3 py-2 rounded-xl bg-ink hover:bg-stone-800 disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5"
+            className="px-3 py-2 rounded-xl bg-ink hover:bg-stone-800 disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <ImagePlus className="w-4 h-4" aria-hidden />
             {busy ? t.uploading : url ? t.changeLogo : t.uploadLogo}
@@ -75,7 +75,7 @@ export function LogoCard({ t, initialUrl }: { t: Dict; initialUrl: string | null
               type="button"
               disabled={busy}
               onClick={remove}
-              className="px-3 py-2 rounded-xl text-xs font-bold text-stone-600 hover:text-red-700 hover:bg-red-50 inline-flex items-center gap-1.5"
+              className="px-3 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:text-red-700 hover:bg-red-50 inline-flex items-center gap-1.5"
             >
               <Trash2 className="w-4 h-4" aria-hidden />
               {t.removeLogo}

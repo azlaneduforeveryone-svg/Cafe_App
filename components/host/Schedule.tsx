@@ -43,11 +43,11 @@ export function SchedulePicker({
   onChange: (days: number, periods: string[]) => void;
 }) {
   const chip = (on: boolean) =>
-    `px-2.5 py-1.5 rounded-lg text-xs font-bold border ${on ? "bg-ink text-white border-ink" : "bg-white text-stone-600 border-line hover:border-stone-400"}`;
+    `px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${on ? "bg-ink text-white border-ink" : "bg-white text-stone-600 border-line hover:border-stone-400"}`;
   return (
     <div className="space-y-3">
       <div>
-        <p className="text-[11px] font-bold text-stone-500 mb-1.5">{t.scheduleDays}</p>
+        <p className="text-[11px] font-semibold text-stone-500 mb-1.5">{t.scheduleDays}</p>
         <div className="flex flex-wrap gap-1.5">
           <button type="button" aria-pressed={days === ALL_DAYS} onClick={() => onChange(ALL_DAYS, periods)} className={chip(days === ALL_DAYS)}>
             {t.everyDay}
@@ -74,7 +74,7 @@ export function SchedulePicker({
         </div>
       </div>
       <div>
-        <p className="text-[11px] font-bold text-stone-500 mb-1.5">{t.scheduleTimes}</p>
+        <p className="text-[11px] font-semibold text-stone-500 mb-1.5">{t.scheduleTimes}</p>
         {meal.length === 0 ? (
           <p className="text-[11px] text-stone-500">{t.scheduleNoTimes}</p>
         ) : (
@@ -141,7 +141,7 @@ export function MealTimesCard({ t, initial, onSaved }: { t: Dict; initial: MealP
 
   return (
     <section className="bg-white rounded-3xl border border-line shadow-sm p-5">
-      <h2 className="font-extrabold text-sm flex items-center gap-1.5">
+      <h2 className="font-semibold text-sm flex items-center gap-1.5">
         <Clock className="w-4 h-4 text-ember" aria-hidden />
         {t.mealTimesTitle}
       </h2>
@@ -169,7 +169,7 @@ export function MealTimesCard({ t, initial, onSaved }: { t: Dict; initial: MealP
       </div>
       <div className="flex flex-wrap items-center gap-2 mt-3">
         {rows.length === 0 ? (
-          <button type="button" onClick={() => setRows(presets)} className="px-3 py-2 rounded-xl bg-ink text-white text-xs font-bold inline-flex items-center gap-1">
+          <button type="button" onClick={() => setRows(presets)} className="px-3 py-2 rounded-xl bg-ink text-white text-xs font-semibold inline-flex items-center gap-1">
             <Plus className="w-4 h-4" aria-hidden />
             {t.mealPresets}
           </button>
@@ -178,7 +178,7 @@ export function MealTimesCard({ t, initial, onSaved }: { t: Dict; initial: MealP
             <button
               type="button"
               onClick={() => setRows((rs) => [...rs, { id: newId("time"), en: "", ar: "", ur: "", start: "12:00", end: "15:00" }])}
-              className="px-3 py-2 rounded-xl bg-white border border-line text-xs font-bold inline-flex items-center gap-1 hover:bg-stone-50"
+              className="px-3 py-2 rounded-xl bg-white border border-line text-xs font-semibold inline-flex items-center gap-1 hover:bg-stone-50"
             >
               <Plus className="w-4 h-4" aria-hidden />
               {t.mealAdd}
@@ -186,7 +186,7 @@ export function MealTimesCard({ t, initial, onSaved }: { t: Dict; initial: MealP
           )
         )}
         {dirty && (
-          <button type="button" disabled={busy} onClick={save} className="px-4 py-2 rounded-xl bg-ember text-white text-xs font-extrabold disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={save} className="px-4 py-2 rounded-xl bg-ember text-white text-xs font-semibold disabled:opacity-60">
             {busy ? t.saving : t.mealSave}
           </button>
         )}

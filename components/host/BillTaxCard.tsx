@@ -41,7 +41,7 @@ export function BillTaxCard({ t, initial, currency, saudiNoVat = false }: { t: D
   return (
     <section className="p-5 rounded-2xl bg-white border border-line space-y-4">
       <div>
-        <h2 className="font-extrabold flex items-center gap-2">
+        <h2 className="font-semibold flex items-center gap-2">
           <Percent className="w-4 h-4 text-ember" aria-hidden />
           {t.btTitle}
         </h2>
@@ -49,20 +49,20 @@ export function BillTaxCard({ t, initial, currency, saudiNoVat = false }: { t: D
       </div>
 
       {saudiNoVat && taxes.length > 0 && (
-        <p role="alert" className="text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3">
+        <p role="alert" className="text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3">
           {t.btSaNoVat}
         </p>
       )}
       {saudiNoVat && taxes.length === 0 && <p className="text-[11px] text-stone-500">{t.btSaVatInfo}</p>}
 
       <label className="block space-y-1">
-        <span className="text-xs font-extrabold text-stone-500">{t.btRegNo}</span>
+        <span className="text-xs font-semibold text-stone-500">{t.btRegNo}</span>
         <input value={regNo} maxLength={40} dir="ltr" onChange={(e) => setRegNo(e.target.value)} placeholder="NTN / STRN / VAT" className={`${input} w-full max-w-xs`} />
         <span className="block text-[11px] text-stone-500">{t.btRegNoHelp}</span>
       </label>
 
       <fieldset className="space-y-1.5">
-        <legend className="text-xs font-extrabold text-stone-500 mb-1">{t.btPrices}</legend>
+        <legend className="text-xs font-semibold text-stone-500 mb-1">{t.btPrices}</legend>
         {[
           [false, t.btExclusive],
           [true, t.btInclusive],
@@ -75,13 +75,13 @@ export function BillTaxCard({ t, initial, currency, saudiNoVat = false }: { t: D
       </fieldset>
 
       <label className="block space-y-1">
-        <span className="text-xs font-extrabold text-stone-500">{t.btService}</span>
+        <span className="text-xs font-semibold text-stone-500">{t.btService}</span>
         <input type="number" min={0} max={30} step="0.01" inputMode="decimal" dir="ltr" value={service} onChange={(e) => setService(e.target.value)} className={`${input} w-28`} />
         <span className="block text-[11px] text-stone-500">{t.btServiceHelp}</span>
       </label>
 
       <div className="space-y-2">
-        <p className="text-xs font-extrabold text-stone-500">{t.btTaxes}</p>
+        <p className="text-xs font-semibold text-stone-500">{t.btTaxes}</p>
         {taxes.length === 0 && <p className="text-xs text-stone-500">{t.btNoTaxes}</p>}
         {taxes.map((x) => (
           <div key={x.k} className="p-3 rounded-xl bg-cream border border-line space-y-2">
@@ -93,11 +93,11 @@ export function BillTaxCard({ t, initial, currency, saudiNoVat = false }: { t: D
             </div>
             <div className="flex flex-wrap gap-3 items-end">
               <label className="space-y-1">
-                <span className="block text-[11px] font-bold text-stone-600">{t.btCash}</span>
+                <span className="block text-[11px] font-semibold text-stone-600">{t.btCash}</span>
                 <input type="number" min={0} max={50} step="0.01" inputMode="decimal" dir="ltr" value={x.cash} onChange={(e) => set(x.k, { cash: e.target.value as unknown as number })} className={`${input} w-24`} />
               </label>
               <label className="space-y-1">
-                <span className="block text-[11px] font-bold text-stone-600">{t.btCard}</span>
+                <span className="block text-[11px] font-semibold text-stone-600">{t.btCard}</span>
                 <input type="number" min={0} max={50} step="0.01" inputMode="decimal" dir="ltr" value={x.card} onChange={(e) => set(x.k, { card: e.target.value as unknown as number })} className={`${input} w-24`} />
               </label>
               <label className="flex items-center gap-2 text-xs pb-2.5">
@@ -108,7 +108,7 @@ export function BillTaxCard({ t, initial, currency, saudiNoVat = false }: { t: D
           </div>
         ))}
         {taxes.length < 4 && (
-          <button type="button" onClick={() => setTaxes([...taxes, { name: "", cash: 0, card: 0, onService: false, k: Date.now() }])} className="px-3 py-2 rounded-xl border border-line text-xs font-bold flex items-center gap-1.5">
+          <button type="button" onClick={() => setTaxes([...taxes, { name: "", cash: 0, card: 0, onService: false, k: Date.now() }])} className="px-3 py-2 rounded-xl border border-line text-xs font-semibold flex items-center gap-1.5">
             <Plus className="w-3.5 h-3.5" aria-hidden />
             {t.btAdd}
           </button>
@@ -121,7 +121,7 @@ export function BillTaxCard({ t, initial, currency, saudiNoVat = false }: { t: D
       </p>
 
       <div className="flex items-center gap-3">
-        <button type="button" disabled={busy} onClick={save} className="px-4 py-2.5 rounded-xl bg-ink text-white text-sm font-bold disabled:opacity-60">
+        <button type="button" disabled={busy} onClick={save} className="px-4 py-2.5 rounded-xl bg-ink text-white text-sm font-semibold disabled:opacity-60">
           {t.btSave}
         </button>
         {msg && (

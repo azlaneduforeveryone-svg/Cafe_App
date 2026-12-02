@@ -32,14 +32,14 @@ export function ReportView({ t, locale, rep, alerts, today, extra }: { t: Dict; 
     <main id="main" className="flex-1 max-w-6xl w-full min-w-0 mx-auto px-3 sm:px-6 py-6 space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="display text-2xl font-bold">{t.reportsTitle}</h1>
+            <h1 className="display text-2xl font-semibold">{t.reportsTitle}</h1>
             <p className="text-sm text-stone-500 mt-1 max-w-xl">{t.reportsSub}</p>
           </div>
           <div className="flex gap-2">
-            <a href={`/api/host/reports/export?type=daily&${exportQs}`} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-ink text-cream hover:bg-ink-2">
+            <a href={`/api/host/reports/export?type=daily&${exportQs}`} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-ink text-cream hover:bg-ink-2">
               <Download className="w-3.5 h-3.5" aria-hidden /> {t.exportDaily}
             </a>
-            <a href={`/api/host/reports/export?type=dishes&${exportQs}`} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-line hover:bg-stone-50">
+            <a href={`/api/host/reports/export?type=dishes&${exportQs}`} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-line hover:bg-stone-50">
               <Download className="w-3.5 h-3.5" aria-hidden /> {t.exportDishes}
             </a>
           </div>
@@ -82,7 +82,7 @@ export function ReportView({ t, locale, rep, alerts, today, extra }: { t: Dict; 
 function Card({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
   return (
     <section className="bg-white rounded-2xl border border-line p-4 sm:p-5 min-w-0">
-      <h2 className="font-extrabold text-base">{title}</h2>
+      <h2 className="font-semibold text-base">{title}</h2>
       {sub && <p className="text-xs text-stone-500 mt-0.5">{sub}</p>}
       <div className="mt-4">{children}</div>
     </section>
@@ -157,7 +157,7 @@ function AlertsCard({ t, locale, alerts, from, to }: { t: Dict; locale: Locale; 
             <li key={i} className={`flex gap-2.5 rounded-xl border p-3 ${style[a.level].box}`}>
               {style[a.level].icon}
               <div>
-                <p className="text-sm font-bold">{title}</p>
+                <p className="text-sm font-semibold">{title}</p>
                 <p className="text-xs text-stone-700 mt-0.5 leading-relaxed">{body}</p>
               </div>
             </li>
@@ -175,7 +175,7 @@ function Delta({ now, before, goodWhenUp = true, points, t }: { now: number | nu
   if (diff === 0) return <span className="text-[11px] text-stone-400 ltr">±0{points ? " pts" : "%"}</span>;
   const good = diff > 0 === goodWhenUp;
   return (
-    <span className={`text-[11px] font-bold ltr ${good ? "text-emerald-700" : "text-red-700"}`}>
+    <span className={`text-[11px] font-semibold ltr ${good ? "text-emerald-700" : "text-red-700"}`}>
       {diff > 0 ? "▲" : "▼"} {Math.abs(diff)}
       {points ? " pts" : "%"}
     </span>
@@ -185,8 +185,8 @@ function Delta({ now, before, goodWhenUp = true, points, t }: { now: number | nu
 function Kpi({ label, value, extra, delta }: { label: string; value: string; extra?: string; delta: React.ReactNode }) {
   return (
     <div className="bg-white rounded-2xl border border-line p-3.5">
-      <p className="text-[11px] font-bold text-stone-500">{label}</p>
-      <p className="text-2xl font-extrabold mt-0.5 text-start">{value}</p>
+      <p className="text-[11px] font-semibold text-stone-500">{label}</p>
+      <p className="text-2xl font-semibold mt-0.5 text-start">{value}</p>
       <div className="flex flex-wrap items-center justify-between gap-1 mt-1">
         {delta}
         {extra && <span className="text-[11px] text-stone-500">{extra}</span>}
@@ -279,7 +279,7 @@ function DailyChart({ t, locale, rep }: { t: Dict; locale: Locale; rep: Report }
                     className="pointer-events-none absolute bottom-full mb-1 z-10 hidden group-hover:block group-focus:block whitespace-nowrap rounded-lg bg-ink text-cream text-[11px] px-2.5 py-1.5 shadow-lg"
                     dir={locale === "en" ? "ltr" : "rtl"}
                   >
-                    <p className="font-bold">{dateLabel(d.d, locale)}</p>
+                    <p className="font-semibold">{dateLabel(d.d, locale)}</p>
                     <p>
                       {t.legendSeated}: {d.seated} · {t.legendNoShow}: {d.noShow} · {t.legendWalked}: {d.walked}
                     </p>

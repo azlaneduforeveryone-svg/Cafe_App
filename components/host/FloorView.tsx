@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BellRing, ChefHat, Clock, Droplets, HandHelping, LayoutGrid, Plus, Printer, QrCode, Receipt, RefreshCw, Trash2, Users, Utensils, Wifi, X } from "lucide-react";
+import { BellRing, Check, ChefHat, Clock, Droplets, HandHelping, LayoutGrid, Plus, Printer, QrCode, Receipt, RefreshCw, Trash2, Users, Utensils, Wifi, X } from "lucide-react";
 import { Modal } from "@/components/Modal";
 import { BillStrip, MarkPaidModal, type PaidExtras } from "./MarkPaid";
 import { KitchenAlerts } from "./KitchenAlerts";
@@ -23,7 +23,7 @@ const STATUS_STYLE: Record<TableStatus, { card: string; badge: string }> = {
   eating: { card: "border-emerald-300 bg-emerald-50/60", badge: "bg-emerald-600 text-white" },
   bill: { card: "border-amber-400 bg-amber-50", badge: "bg-amber-500 text-ink" },
   paid: { card: "border-emerald-500 bg-white", badge: "bg-emerald-100 text-emerald-900" },
-  help: { card: "border-red-500 bg-red-50 ring-4 ring-red-200", badge: "bg-red-600 text-white animate-pulse" },
+  help: { card: "border-red-500 bg-red-50 ring-4 ring-red-200", badge: "bg-red-600 text-white motion-safe:animate-pulse" },
 };
 const ALERT_ICON = { water: Droplets, napkins: Utensils, bill: Receipt, help: HandHelping } as const;
 const input = "w-full px-2.5 py-2 rounded-lg border border-line text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ember";
@@ -108,14 +108,14 @@ export function FloorView({ t, locale, initial }: { t: Dict; locale: Locale; ini
         <Kpi label={t.kpiActiveTables} value={`${data.kpis.activeTables}/${data.kpis.totalTables}`} />
         <Kpi label={t.kpiOrdersToday} value={String(data.kpis.ordersToday)} />
         {data.kpis.revenueToday !== null && <Kpi label={t.kpiRevenueToday} value={money(data.kpis.revenueToday, data.currency)} />}
-        <Kpi label={t.kpiRatingToday} value={data.kpis.ratingToday === null ? "–" : `${data.kpis.ratingToday} ★ (${data.kpis.ratingsToday})`} />
+        <Kpi label={t.kpiRatingToday} value={data.kpis.ratingToday === null ? "–" : `${data.kpis.ratingToday} / 5 (${data.kpis.ratingsToday})`} />
         {may("tables.manage") && (
         <div className="bg-white rounded-2xl border border-line p-3 flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => setManaging(true)} className="px-3 py-2 rounded-xl bg-ink text-white text-xs font-bold inline-flex items-center gap-1.5">
+          <button type="button" onClick={() => setManaging(true)} className="px-3 py-2 rounded-xl bg-ink text-white text-xs font-semibold inline-flex items-center gap-1.5">
             <LayoutGrid className="w-4 h-4" aria-hidden />
             {t.manageTables}
           </button>
-          <Link href="/dashboard/floor/qr" className="px-3 py-2 rounded-xl bg-cream border border-line text-xs font-bold inline-flex items-center gap-1.5">
+          <Link href="/dashboard/floor/qr" className="px-3 py-2 rounded-xl bg-cream border border-line text-xs font-semibold inline-flex items-center gap-1.5">
             <Printer className="w-4 h-4" aria-hidden />
             {t.printQr}
           </Link>
@@ -133,15 +133,15 @@ export function FloorView({ t, locale, initial }: { t: Dict; locale: Locale; ini
             .map((a) => {
               const Icon = ALERT_ICON[a.type];
               return (
-                <div key={a.id} className="flex items-center gap-2 ps-3 pe-1.5 py-1.5 rounded-full bg-red-600 text-white shadow-lg animate-pulse">
+                <div key={a.id} className="flex items-center gap-2 ps-3 pe-1.5 py-1.5 rounded-full bg-red-600 text-white shadow-lg motion-safe:animate-pulse">
                   <Icon className="w-4 h-4" aria-hidden />
-                  <span className="text-sm font-extrabold">
+                  <span className="text-sm font-semibold">
                     {a.table.number} · {d[`al_${a.type}`]}
                   </span>
                   <span className="text-xs font-mono ltr" suppressHydrationWarning>
                     {mmss((now - a.createdAt) / 1000)}
                   </span>
-                  <button type="button" onClick={() => resolveAlert(a.id)} className="px-2.5 py-1 rounded-full bg-white text-red-700 text-xs font-extrabold">
+                  <button type="button" onClick={() => resolveAlert(a.id)} className="px-2.5 py-1 rounded-full bg-white text-red-700 text-xs font-semibold">
                     {t.resolve}
                   </button>
                 </div>
@@ -153,7 +153,7 @@ export function FloorView({ t, locale, initial }: { t: Dict; locale: Locale; ini
       <div className="grid gap-5 lg:grid-cols-12 items-start">
         {/* Approval queue */}
         <section className="lg:col-span-4 space-y-3 lg:order-2">
-          <h2 className="font-extrabold text-sm flex items-center gap-2">
+          <h2 className="font-semibold text-sm flex items-center gap-2">
             <ChefHat className="w-4 h-4 text-ember" aria-hidden />
             {t.approvalTitle}
             {pending.length > 0 && <span className="px-2 rounded-full bg-red-600 text-white text-xs">{pending.length}</span>}
@@ -166,8 +166,8 @@ export function FloorView({ t, locale, initial }: { t: Dict; locale: Locale; ini
               .map((o) => (
                 <article key={o.id} className="bg-white rounded-2xl border-2 border-gold p-3.5 shadow-sm">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-extrabold">
-                      {o.table.number} <span className="text-xs text-stone-500 font-bold">· {o.kind === "pre" ? t.preOrderTag : fmt(t.roundN, { n: o.round })}</span>
+                    <p className="font-semibold">
+                      {o.table.number} <span className="text-xs text-stone-500 font-semibold">· {o.kind === "pre" ? t.preOrderTag : fmt(t.roundN, { n: o.round })}</span>
                     </p>
                     <span className="text-xs font-mono text-stone-500 ltr" suppressHydrationWarning>
                       {mmss((now - o.updatedAt) / 1000)}
@@ -186,7 +186,7 @@ export function FloorView({ t, locale, initial }: { t: Dict; locale: Locale; ini
                   {o.note && <p className="mt-2 text-xs bg-cream rounded-lg px-2 py-1.5">{o.note}</p>}
                   {may("orders.table") && (
                   <div className="flex justify-end gap-2 mt-3">
-                    <button type="button" onClick={() => run(`/api/host/orders/${o.id}`, { action: "cancel" })} className="px-3 py-2 rounded-lg text-xs font-bold text-stone-600 hover:bg-red-50 hover:text-red-700">
+                    <button type="button" onClick={() => run(`/api/host/orders/${o.id}`, { action: "cancel" })} className="px-3 py-2 rounded-lg text-xs font-semibold text-stone-600 hover:bg-red-50 hover:text-red-700">
                       {t.rejectOrder}
                     </button>
                     <button
@@ -194,7 +194,7 @@ export function FloorView({ t, locale, initial }: { t: Dict; locale: Locale; ini
                       onClick={async () => {
                         if (await run(`/api/host/orders/${o.id}`, { action: "accept" })) show(`${o.table.number}: ${t.sendToKitchen}`);
                       }}
-                      className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold"
+                      className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
                     >
                       {t.sendToKitchen}
                     </button>
@@ -212,7 +212,7 @@ export function FloorView({ t, locale, initial }: { t: Dict; locale: Locale; ini
             <div className="bg-white rounded-3xl border border-line p-10 text-center space-y-3">
               <p className="text-sm text-stone-500">{t.noTablesYet}</p>
               {may("tables.manage") && (
-                <button type="button" onClick={() => setManaging(true)} className="px-4 py-2.5 rounded-xl bg-ember text-white text-xs font-extrabold inline-flex items-center gap-1.5">
+                <button type="button" onClick={() => setManaging(true)} className="px-4 py-2.5 rounded-xl bg-ember text-white text-xs font-semibold inline-flex items-center gap-1.5">
                   <Plus className="w-4 h-4" aria-hidden />
                   {t.addTable}
                 </button>
@@ -276,12 +276,12 @@ export function FloorView({ t, locale, initial }: { t: Dict; locale: Locale; ini
                     }}
                     className="w-full p-3 rounded-xl border border-line hover:border-ember hover:bg-amber-50/50 flex items-center justify-between gap-2 text-start"
                   >
-                    <span className="font-bold text-sm">
+                    <span className="font-semibold text-sm">
                       <span className="text-ember ltr">#{e.ticketNumber}</span> {e.name}
                       {e.status === "notified" && <BellRing className="inline w-3.5 h-3.5 ms-1 text-emerald-600" aria-hidden />}
                     </span>
                     <span className="flex items-center gap-2 text-xs text-stone-500">
-                      {e.hasPreOrder && <span className="px-1.5 py-0.5 rounded bg-gold/20 text-amber-900 font-bold">{t.preOrderTag}</span>}
+                      {e.hasPreOrder && <span className="px-1.5 py-0.5 rounded bg-gold/20 text-amber-900 font-semibold">{t.preOrderTag}</span>}
                       <Users className="w-3.5 h-3.5" aria-hidden />
                       {e.partySize}
                     </span>
@@ -307,8 +307,8 @@ export function FloorView({ t, locale, initial }: { t: Dict; locale: Locale; ini
 function Kpi({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-white rounded-2xl border border-line p-3">
-      <p className="text-[11px] font-bold text-stone-500">{label}</p>
-      <p className="text-2xl font-extrabold mt-0.5 ltr text-start">{value}</p>
+      <p className="text-[11px] font-semibold text-stone-500">{label}</p>
+      <p className="text-2xl font-semibold mt-0.5 ltr text-start">{value}</p>
     </div>
   );
 }
@@ -351,30 +351,30 @@ function TableCard({
     <article className={`rounded-2xl border-2 p-3 flex flex-col gap-2 min-h-40 ${st.card}`}>
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="display text-2xl font-extrabold leading-none">{tb.number}</p>
+          <p className="display text-2xl font-semibold leading-none">{tb.number}</p>
           <p className="text-[11px] text-stone-500 mt-1 flex flex-wrap items-center gap-x-1">
             <Users className="w-3 h-3" aria-hidden />
             {tb.capacity}
             {sectionLabel && <span>· {sectionLabel}</span>}
-            {tb.staffName && <span className={mine ? "font-extrabold text-ember" : ""}>· {mine ? `${tb.staffName} (${t.mineLbl})` : tb.staffName}</span>}
+            {tb.staffName && <span className={mine ? "font-semibold text-ember" : ""}>· {mine ? `${tb.staffName} (${t.mineLbl})` : tb.staffName}</span>}
           </p>
         </div>
         {/* An open table with nothing ordered yet says "Open", not "Ordering" (QA report BUG-15). */}
-        <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.badge}`}>
+        <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${st.badge}`}>
           {tb.status === "ordering" && !tb.orders.some((o) => o.status !== "cancelled") ? t.tst_open : d[`tst_${tb.status}`]}
         </span>
       </div>
 
       {tb.session && (
         <div className="text-xs text-stone-600 space-y-0.5">
-          <p className="font-bold truncate">
+          <p className="font-semibold truncate">
             {tb.session.guestName || t.openedByQr}
             {tb.session.partySize ? ` · ${tb.session.partySize}` : ""}
           </p>
           <p className="flex items-center gap-1" suppressHydrationWarning>
             <Clock className="w-3 h-3" aria-hidden />
             {fmt(t.minAgo, { m: Math.max(0, Math.round((now - tb.session.openedAt) / 60_000)) })}
-            {total > 0 && <span className="font-bold text-ink ltr ms-1">{money(total, currency)}</span>}
+            {total > 0 && <span className="font-semibold text-ink ltr ms-1">{money(total, currency)}</span>}
           </p>
         </div>
       )}
@@ -386,7 +386,7 @@ function TableCard({
           onClick={() => may("floor.alerts") && onResolve(a)}
           disabled={!may("floor.alerts")}
           title={t.resolve}
-          className="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-red-600 text-white text-[11px] font-extrabold animate-pulse"
+          className="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-red-600 text-white text-[11px] font-semibold motion-safe:animate-pulse"
         >
           <span>{d[`al_${a.type}`]}</span>
           <span className="font-mono ltr" suppressHydrationWarning>
@@ -402,20 +402,20 @@ function TableCard({
             type="button"
             onClick={() => onServed(o.id)}
             hidden={!may("orders.serve")}
-            className="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold"
+            className="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold"
           >
             <span>{t.readyToServe}</span>
-            <span>{t.markServed} ✓</span>
+            <span className="inline-flex items-center gap-1">{t.markServed}<Check className="w-3.5 h-3.5" aria-hidden /></span>
           </button>
         ))}
       {tb.bill && <BillStrip t={t} bill={tb.bill} currency={currency} />}
       {tb.bill?.status === "paid" && tb.bill.id && may("bills.pay") && (
-        <a href={`/dashboard/receipts/${tb.bill.id}`} target="_blank" rel="noopener" className="text-[11px] font-bold text-ember hover:underline">
+        <a href={`/dashboard/receipts/${tb.bill.id}`} target="_blank" rel="noopener" className="text-[11px] font-semibold text-ember hover:underline">
           {t.counterReceipt}
         </a>
       )}
       {tb.orders.some((o) => o.status === "submitted") && (
-        <p className="text-[11px] font-extrabold text-amber-800 flex items-center gap-1">
+        <p className="text-[11px] font-semibold text-amber-800 flex items-center gap-1">
           <ChefHat className="w-3 h-3" aria-hidden />
           {t.newOrder}
         </p>
@@ -425,27 +425,27 @@ function TableCard({
         {tb.session ? (
           confirm ? (
             <>
-              <button type="button" onClick={onClose} className="px-2.5 py-1.5 rounded-lg bg-red-600 text-white text-[11px] font-bold">
+              <button type="button" onClick={onClose} className="px-2.5 py-1.5 rounded-lg bg-red-600 text-white text-[11px] font-semibold">
                 {t.closeTable}
               </button>
-              <button type="button" onClick={() => setConfirm(false)} className="px-2 py-1.5 rounded-lg text-[11px] font-bold text-stone-500" aria-label={t.cancel}>
+              <button type="button" onClick={() => setConfirm(false)} className="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-stone-500" aria-label={t.cancel}>
                 <X className="w-3.5 h-3.5" aria-hidden />
               </button>
             </>
           ) : (
             <>
             {may("bills.pay") && total > 0 && tb.bill?.status !== "paid" && (
-              <button type="button" onClick={onPay} className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">
+              <button type="button" onClick={onPay} className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold">
                 {t.markPaid}
               </button>
             )}
             {may("orders.counter") && tb.bill?.status !== "paid" && (
-              <a href={`/dashboard/counter?table=${tb.id}`} className="px-2.5 py-1.5 rounded-lg border border-line bg-white text-[11px] font-bold">
+              <a href={`/dashboard/counter?table=${tb.id}`} className="px-2.5 py-1.5 rounded-lg border border-line bg-white text-[11px] font-semibold">
                 {t.counterTakeOrder}
               </a>
             )}
             {may("floor.tables") && (
-              <button type="button" onClick={() => setConfirm(true)} title={t.closeTableConfirm} className="px-2.5 py-1.5 rounded-lg border border-line bg-white text-[11px] font-bold">
+              <button type="button" onClick={() => setConfirm(true)} title={t.closeTableConfirm} className="px-2.5 py-1.5 rounded-lg border border-line bg-white text-[11px] font-semibold">
                 {t.closeTable}
               </button>
             )}
@@ -453,14 +453,14 @@ function TableCard({
           )
         ) : !may("floor.tables") ? null : (
           <>
-            <button type="button" onClick={onSeat} className="px-2.5 py-1.5 rounded-lg bg-ink text-white text-[11px] font-bold">
+            <button type="button" onClick={onSeat} className="px-2.5 py-1.5 rounded-lg bg-ink text-white text-[11px] font-semibold">
               {t.seatParty}
             </button>
-            <button type="button" onClick={onOpen} className="px-2.5 py-1.5 rounded-lg border border-line bg-white text-[11px] font-bold">
+            <button type="button" onClick={onOpen} className="px-2.5 py-1.5 rounded-lg border border-line bg-white text-[11px] font-semibold">
               {t.openTableBtn}
             </button>
             {may("orders.counter") && (
-              <a href={`/dashboard/counter?table=${tb.id}`} className="px-2.5 py-1.5 rounded-lg border border-line bg-white text-[11px] font-bold">
+              <a href={`/dashboard/counter?table=${tb.id}`} className="px-2.5 py-1.5 rounded-lg border border-line bg-white text-[11px] font-semibold">
                 {t.counterTakeOrder}
               </a>
             )}
@@ -487,7 +487,7 @@ function WifiForm({ t, initial, onSaved }: { t: Dict; initial: { ssid: string; p
         }
       }}
     >
-      <h3 className="font-extrabold text-sm flex items-center gap-1.5">
+      <h3 className="font-semibold text-sm flex items-center gap-1.5">
         <Wifi className="w-4 h-4 text-ember" aria-hidden />
         {t.wifiTitle}
       </h3>
@@ -495,7 +495,7 @@ function WifiForm({ t, initial, onSaved }: { t: Dict; initial: { ssid: string; p
       <input aria-label={t.wifiSsid} placeholder={t.wifiSsid} value={v.ssid} maxLength={64} onChange={(e) => setV({ ...v, ssid: e.target.value })} className={`${input} ltr`} />
       <input aria-label={t.wifiPassword} placeholder={t.wifiPassword} value={v.password} maxLength={64} onChange={(e) => setV({ ...v, password: e.target.value })} className={`${input} ltr`} />
       {(dirty || saved) && (
-        <button type="submit" disabled={!dirty} className="px-3 py-2 rounded-lg bg-ember text-white text-xs font-bold disabled:opacity-60">
+        <button type="submit" disabled={!dirty} className="px-3 py-2 rounded-lg bg-ember text-white text-xs font-semibold disabled:opacity-60">
           {saved ? t.saved : t.save}
         </button>
       )}
@@ -536,7 +536,7 @@ function ManageTables({
   return (
     <Modal title={t.manageTables} onClose={onClose} closeLabel={t.close} wide>
       <div className="space-y-2">
-        <div className="hidden sm:grid grid-cols-[6rem_5rem_1fr_1fr_auto] gap-2 text-[11px] font-bold text-stone-500">
+        <div className="hidden sm:grid grid-cols-[6rem_5rem_1fr_1fr_auto] gap-2 text-[11px] font-semibold text-stone-500">
           <span>{t.tableNumberLbl}</span>
           <span>{t.capacityLbl}</span>
           <span>{t.section}</span>
@@ -549,7 +549,7 @@ function ManageTables({
           const set = (k: keyof typeof blank, val: string) => setEdits({ ...edits, [tb.id]: { ...v, [k]: val } });
           return (
             <div key={tb.id} className="grid grid-cols-2 sm:grid-cols-[6rem_5rem_1fr_1fr_auto] gap-2 items-center">
-              <input aria-label={t.tableNumberLbl} value={v.number} maxLength={12} onChange={(e) => set("number", e.target.value)} className={`${input} font-extrabold`} />
+              <input aria-label={t.tableNumberLbl} value={v.number} maxLength={12} onChange={(e) => set("number", e.target.value)} className={`${input} font-semibold`} />
               <input aria-label={t.capacityLbl} type="number" onWheel={(e) => e.currentTarget.blur()} min={1} max={40} value={v.capacity} onChange={(e) => set("capacity", e.target.value)} className={`${input} ltr`} />
               <select aria-label="section" value={v.sectionId} onChange={(e) => set("sectionId", e.target.value)} className={input}>
                 {sections.map((s) => (
@@ -570,7 +570,7 @@ function ManageTables({
                         setEdits(next);
                       }
                     }}
-                    className="px-2.5 py-2 rounded-lg bg-ember text-white text-xs font-bold"
+                    className="px-2.5 py-2 rounded-lg bg-ember text-white text-xs font-semibold"
                   >
                     {t.save}
                   </button>
@@ -592,7 +592,7 @@ function ManageTables({
             if (await run("/api/host/floor/tables", { ...draft, capacity: Number(draft.capacity) })) setDraft({ ...blank, number: "" });
           }}
         >
-          <input required placeholder={t.tableNumberLbl} value={draft.number} maxLength={12} onChange={(e) => setDraft({ ...draft, number: e.target.value })} className={`${input} font-extrabold`} />
+          <input required placeholder={t.tableNumberLbl} value={draft.number} maxLength={12} onChange={(e) => setDraft({ ...draft, number: e.target.value })} className={`${input} font-semibold`} />
           <input type="number" onWheel={(e) => e.currentTarget.blur()} min={1} max={40} value={draft.capacity} onChange={(e) => setDraft({ ...draft, capacity: e.target.value })} className={`${input} ltr`} />
           <select value={draft.sectionId} onChange={(e) => setDraft({ ...draft, sectionId: e.target.value })} className={input}>
             {sections.map((s) => (
@@ -602,7 +602,7 @@ function ManageTables({
             ))}
           </select>
           {staffSelect(draft.staffId, (val) => setDraft({ ...draft, staffId: val }), t.staffLbl)}
-          <button type="submit" className="px-3 py-2 rounded-lg bg-ink text-white text-xs font-bold inline-flex items-center gap-1">
+          <button type="submit" className="px-3 py-2 rounded-lg bg-ink text-white text-xs font-semibold inline-flex items-center gap-1">
             <Plus className="w-4 h-4" aria-hidden />
             {t.addTable}
           </button>

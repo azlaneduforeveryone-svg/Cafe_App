@@ -43,7 +43,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         checkout={checkout === "return" || checkout === "cancelled" ? checkout : null}
       />
       <section className="max-w-3xl mx-auto px-4 pb-10 space-y-3">
-        <h2 className="text-sm font-extrabold">{t.helpTitle}</h2>
+        <h2 className="text-sm font-semibold">{t.helpTitle}</h2>
         <ContactEmails t={t} kinds={["billing", "support"]} />
       </section>
     </LocaleRoot>

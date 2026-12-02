@@ -169,15 +169,15 @@ export function CounterView({
       {/* New order */}
       <section className="space-y-3 min-w-0" aria-labelledby="counter-new">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 id="counter-new" className="display text-2xl font-bold">
+          <h1 id="counter-new" className="display text-2xl font-semibold">
             {addingTo ? fmt(t.counterAddingTo, { n: addingTo.number }) : t.counterNew}
           </h1>
           {addingTo ? (
-            <button type="button" onClick={() => setAddingTo(null)} className="text-xs font-bold text-ember hover:underline">
+            <button type="button" onClick={() => setAddingTo(null)} className="text-xs font-semibold text-ember hover:underline">
               {t.counterStopAdding}
             </button>
           ) : (
-            <div role="radiogroup" className="flex bg-white border border-line rounded-xl p-1 text-xs font-extrabold">
+            <div role="radiogroup" className="flex bg-white border border-line rounded-xl p-1 text-xs font-semibold">
               {(["takeaway", "table"] as const).map((m) => (
                 <button
                   key={m}
@@ -226,7 +226,7 @@ export function CounterView({
               key={c.id || "all"}
               type="button"
               onClick={() => setCat(c.id)}
-              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border ${cat === c.id ? "bg-ember text-white border-ember" : "bg-white border-line text-stone-700"}`}
+              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border ${cat === c.id ? "bg-ember text-white border-ember" : "bg-white border-line text-stone-700"}`}
             >
               {c.label}
             </button>
@@ -242,14 +242,14 @@ export function CounterView({
                 onClick={() => (it.portions.length ? setPickFor(pickFor === it.id ? null : it.id) : add(it, null))}
                 className="w-full text-start disabled:cursor-not-allowed"
               >
-                <span className="block text-sm font-bold leading-tight">{tr(it, "name", locale)}</span>
+                <span className="block text-sm font-semibold leading-tight">{tr(it, "name", locale)}</span>
                 <span className="block text-xs text-stone-500 ltr mt-0.5">{it.portions.length ? it.portions.map((p) => money(p.price, cur)).join(" / ") : money(it.price, cur)}</span>
-                {!it.inStock && <span className="block text-[10px] font-bold text-red-700">{t.soldOut}</span>}
+                {!it.inStock && <span className="block text-[10px] font-semibold text-red-700">{t.soldOut}</span>}
               </button>
               {pickFor === it.id && (
                 <div className="mt-2 flex flex-wrap gap-1">
                   {it.portions.map((p) => (
-                    <button key={p.id} type="button" onClick={() => add(it, p.id)} className="px-2 py-1 rounded-lg bg-ink text-white text-[11px] font-bold">
+                    <button key={p.id} type="button" onClick={() => add(it, p.id)} className="px-2 py-1 rounded-lg bg-ink text-white text-[11px] font-semibold">
                       {p[locale] || p.en}
                     </button>
                   ))}
@@ -274,7 +274,7 @@ export function CounterView({
                 return (
                   <li key={l.key} className="py-2 space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold min-w-0">
+                      <span className="text-sm font-semibold min-w-0">
                         {tr(it, "name", locale)}
                         {p ? <span className="text-stone-500 font-semibold"> ({p[locale] || p.en})</span> : null}
                       </span>
@@ -285,7 +285,7 @@ export function CounterView({
                         <button type="button" onClick={() => bump(l.key, -1)} className="w-7 h-7 rounded-lg border border-line flex items-center justify-center" aria-label="-1">
                           {l.qty === 1 ? <Trash2 className="w-3.5 h-3.5" aria-hidden /> : <Minus className="w-3.5 h-3.5" aria-hidden />}
                         </button>
-                        <span className="w-6 text-center text-sm font-extrabold ltr">{l.qty}</span>
+                        <span className="w-6 text-center text-sm font-semibold ltr">{l.qty}</span>
                         <button type="button" onClick={() => bump(l.key, 1)} className="w-7 h-7 rounded-lg border border-line flex items-center justify-center" aria-label="+1">
                           <Plus className="w-3.5 h-3.5" aria-hidden />
                         </button>
@@ -311,7 +311,7 @@ export function CounterView({
               })}
             </ul>
           )}
-          <div className="flex items-center justify-between border-t border-line pt-2 text-sm font-extrabold">
+          <div className="flex items-center justify-between border-t border-line pt-2 text-sm font-semibold">
             <span>{fmt(t.counterFood, { amount: "" }).trim()}</span>
             <span className="ltr">{money(subtotal, cur)}</span>
           </div>
@@ -320,7 +320,7 @@ export function CounterView({
             type="button"
             onClick={send}
             disabled={busy || !cart.length || (mode === "table" && !addingTo && !tableId)}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-ember text-white font-extrabold disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-ember text-white font-semibold disabled:opacity-50"
           >
             <ChefHat className="w-4 h-4" aria-hidden />
             {t.counterSend}
@@ -328,7 +328,7 @@ export function CounterView({
         </section>
 
         <section className="space-y-2" aria-labelledby="counter-open">
-          <h2 id="counter-open" className="font-extrabold flex items-center gap-2">
+          <h2 id="counter-open" className="font-semibold flex items-center gap-2">
             <ShoppingBag className="w-4 h-4" aria-hidden /> {t.counterOpen}
           </h2>
           {data.takeaways.length === 0 && <p className="text-sm text-stone-500">{t.counterNone}</p>}
@@ -338,16 +338,16 @@ export function CounterView({
               <article key={c.id} className={`rounded-2xl border p-3 space-y-2 ${c.stage === "ready" ? "border-emerald-500 bg-emerald-50" : "border-line bg-white"}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="display text-xl font-extrabold">
-                      <bdi>#{c.number}</bdi> {c.name && <span className="text-sm font-bold">{c.name}</span>}
+                    <p className="display text-xl font-semibold">
+                      <bdi>#{c.number}</bdi> {c.name && <span className="text-sm font-semibold">{c.name}</span>}
                     </p>
                     <p className="text-[11px] text-stone-500 ltr">{mins(c.openedAt)} min</p>
                   </div>
                   <div className="text-end space-y-1">
-                    <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-extrabold ${c.stage === "ready" ? "bg-emerald-600 text-white" : "bg-amber-100 text-amber-900"}`}>
+                    <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold ${c.stage === "ready" ? "bg-emerald-600 text-white" : "bg-amber-100 text-amber-900"}`}>
                       {c.stage === "ready" ? t.counterReady : t.counterCooking}
                     </span>
-                    <p className={`text-[11px] font-extrabold ${paid ? "text-emerald-800" : "text-red-700"}`}>
+                    <p className={`text-[11px] font-semibold ${paid ? "text-emerald-800" : "text-red-700"}`}>
                       {paid ? (
                         <>
                           <Check className="inline w-3 h-3" aria-hidden /> {t.counterPaid} <span className="ltr">{money(c.bill?.total ?? 0, cur)}</span>
@@ -369,29 +369,29 @@ export function CounterView({
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {!paid && canPay && (
-                    <button type="button" onClick={() => setPaying(c)} className="px-3 py-1.5 rounded-lg bg-ink text-white text-xs font-bold">
+                    <button type="button" onClick={() => setPaying(c)} className="px-3 py-1.5 rounded-lg bg-ink text-white text-xs font-semibold">
                       {t.counterPayNow}
                     </button>
                   )}
                   {paid && c.bill?.id && canPay && (
-                    <a href={`/dashboard/receipts/${c.bill.id}`} target="_blank" rel="noopener" className="px-3 py-1.5 rounded-lg border border-line text-xs font-bold">
+                    <a href={`/dashboard/receipts/${c.bill.id}`} target="_blank" rel="noopener" className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold">
                       {t.counterReceipt}
                     </a>
                   )}
                   {paid && (
-                    <button type="button" onClick={() => act(c, "collect")} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">
+                    <button type="button" onClick={() => act(c, "collect")} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">
                       {t.counterCollect}
                     </button>
                   )}
-                  <a href={`/dashboard/counter/slip/${c.id}`} target="_blank" rel="noopener" className="px-3 py-1.5 rounded-lg border border-line text-xs font-bold flex items-center gap-1">
+                  <a href={`/dashboard/counter/slip/${c.id}`} target="_blank" rel="noopener" className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold flex items-center gap-1">
                     <Printer className="w-3 h-3" aria-hidden /> {t.counterSlip}
                   </a>
                   {!paid && (
                     <>
-                      <button type="button" onClick={() => setAddingTo(c)} className="px-3 py-1.5 rounded-lg border border-line text-xs font-bold">
+                      <button type="button" onClick={() => setAddingTo(c)} className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold">
                         {t.counterAddMore}
                       </button>
-                      <button type="button" onClick={() => setCancelling(c)} className="px-3 py-1.5 rounded-lg text-red-700 text-xs font-bold hover:bg-red-50">
+                      <button type="button" onClick={() => setCancelling(c)} className="px-3 py-1.5 rounded-lg text-red-700 text-xs font-semibold hover:bg-red-50">
                         {t.counterCancel}
                       </button>
                     </>
@@ -406,7 +406,7 @@ export function CounterView({
       {created && (
         <Modal title={fmt(t.slipTitle, { n: created.number })} onClose={() => setCreated(null)} closeLabel={t.close}>
           <div className="space-y-3">
-            <p className="text-sm font-bold">{t.counterPayAfterSend}</p>
+            <p className="text-sm font-semibold">{t.counterPayAfterSend}</p>
             <div className="flex flex-wrap gap-2">
               {canPay && (
                 <button
@@ -416,15 +416,15 @@ export function CounterView({
                     setCreated(null);
                     if (card) setPaying(card);
                   }}
-                  className="px-4 py-2 rounded-xl bg-ink text-white text-sm font-bold"
+                  className="px-4 py-2 rounded-xl bg-ink text-white text-sm font-semibold"
                 >
                   {t.counterPayNow}
                 </button>
               )}
-              <a href={`/dashboard/counter/slip/${created.id}`} target="_blank" rel="noopener" className="px-4 py-2 rounded-xl border border-line text-sm font-bold flex items-center gap-1.5">
+              <a href={`/dashboard/counter/slip/${created.id}`} target="_blank" rel="noopener" className="px-4 py-2 rounded-xl border border-line text-sm font-semibold flex items-center gap-1.5">
                 <Printer className="w-4 h-4" aria-hidden /> {t.counterSlip}
               </a>
-              <button type="button" onClick={() => setCreated(null)} className="px-4 py-2 rounded-xl text-sm font-bold text-stone-600">
+              <button type="button" onClick={() => setCreated(null)} className="px-4 py-2 rounded-xl text-sm font-semibold text-stone-600">
                 {t.counterLater}
               </button>
             </div>
@@ -452,7 +452,7 @@ export function CounterView({
         <Modal title={t.counterCancel} onClose={() => setCancelling(null)} closeLabel={t.close}>
           <p className="text-sm">{fmt(t.counterCancelConfirm, { n: cancelling.number })}</p>
           <div className="mt-4 flex justify-end gap-2">
-            <button type="button" onClick={() => setCancelling(null)} className="px-4 py-2 rounded-xl text-sm font-bold text-stone-600">
+            <button type="button" onClick={() => setCancelling(null)} className="px-4 py-2 rounded-xl text-sm font-semibold text-stone-600">
               <X className="inline w-4 h-4" aria-hidden /> {t.close}
             </button>
             <button
@@ -462,7 +462,7 @@ export function CounterView({
                 setCancelling(null);
                 void act(c, "cancel");
               }}
-              className="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-bold"
+              className="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold"
             >
               {t.counterCancel}
             </button>
@@ -471,7 +471,7 @@ export function CounterView({
       )}
 
       {toast && (
-        <p role="status" className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:end-4 z-50 px-4 py-3 rounded-xl bg-ink text-white text-sm font-bold shadow-xl">
+        <p role="status" className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:end-4 z-50 px-4 py-3 rounded-xl bg-ink text-white text-sm font-semibold shadow-xl">
           {toast}
         </p>
       )}

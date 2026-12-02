@@ -45,11 +45,11 @@ export function MenuImportCard({ t, demo }: { t: Dict; demo: boolean }) {
     } else setChecked(out as unknown as Checked);
   }
 
-  const btn = "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-line bg-white text-xs font-bold hover:bg-stone-50";
+  const btn = "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-line bg-white text-xs font-semibold hover:bg-stone-50";
   return (
     <section className="p-5 rounded-2xl bg-white border border-line space-y-4">
       <div>
-        <h2 className="font-extrabold flex items-center gap-2">
+        <h2 className="font-semibold flex items-center gap-2">
           <FileSpreadsheet className="w-4 h-4 text-ember" aria-hidden />
           {t.miTitle}
         </h2>
@@ -73,7 +73,7 @@ export function MenuImportCard({ t, demo }: { t: Dict; demo: boolean }) {
       ) : (
         <div className="space-y-3 border-t border-line pt-3">
           <label className="block space-y-1">
-            <span className="text-xs font-extrabold text-stone-500">{t.miUpload}</span>
+            <span className="text-xs font-semibold text-stone-500">{t.miUpload}</span>
             <input
               ref={fileRef}
               type="file"
@@ -83,21 +83,21 @@ export function MenuImportCard({ t, demo }: { t: Dict; demo: boolean }) {
                 setChecked(null);
                 setMsg(null);
               }}
-              className="block text-sm file:me-3 file:px-3 file:py-2 file:rounded-xl file:border-0 file:bg-ink file:text-white file:text-xs file:font-bold"
+              className="block text-sm file:me-3 file:px-3 file:py-2 file:rounded-xl file:border-0 file:bg-ink file:text-white file:text-xs file:font-semibold"
             />
           </label>
           <p className="text-[11px] text-stone-500">{t.miRules}</p>
-          <button type="button" disabled={!file || busy} onClick={() => send(false)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-ink text-white text-sm font-bold disabled:opacity-50">
+          <button type="button" disabled={!file || busy} onClick={() => send(false)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-ink text-white text-sm font-semibold disabled:opacity-50">
             <Upload className="w-4 h-4" aria-hidden /> {t.miCheck}
           </button>
 
           {checked && (
             <div className="rounded-xl border border-line p-3 space-y-2 text-sm">
-              <p className="font-bold">{fmt(t.miSummary, { n: checked.rows, c: checked.creates, u: checked.updates, k: checked.newCategories.length })}</p>
+              <p className="font-semibold">{fmt(t.miSummary, { n: checked.rows, c: checked.creates, u: checked.updates, k: checked.newCategories.length })}</p>
               {checked.newCategories.length > 0 && <p className="text-xs text-stone-600">{fmt(t.miNewCats, { list: checked.newCategories.join(", ") })}</p>}
               {checked.errorCount > 0 ? (
                 <>
-                  <p role="alert" className="text-sm font-bold text-red-700">
+                  <p role="alert" className="text-sm font-semibold text-red-700">
                     {fmt(t.miHasErrors, { n: checked.errorCount })}
                   </p>
                   <ul className="text-xs space-y-0.5 max-h-56 overflow-y-auto">
@@ -109,7 +109,7 @@ export function MenuImportCard({ t, demo }: { t: Dict; demo: boolean }) {
                   </ul>
                 </>
               ) : (
-                <button type="button" disabled={busy} onClick={() => send(true)} className="px-4 py-2 rounded-xl bg-ember text-white text-sm font-bold disabled:opacity-50">
+                <button type="button" disabled={busy} onClick={() => send(true)} className="px-4 py-2 rounded-xl bg-ember text-white text-sm font-semibold disabled:opacity-50">
                   {t.miApply}
                 </button>
               )}

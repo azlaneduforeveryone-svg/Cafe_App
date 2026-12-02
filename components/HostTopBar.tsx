@@ -3,7 +3,6 @@ import { BarChart3, BookOpen, Brain, ChefHat, Crown, Gift, UserCog, LayoutGrid, 
 import { Brand } from "./Brand";
 import { LangSwitch } from "./LangSwitch";
 import { LogoutButton } from "./LogoutButton";
-import { ThemeToggle } from "./ThemeToggle";
 import { HOST_COOKIE } from "@/lib/locale";
 import { FREE_LIMIT, alertsUsedNow, toPublic } from "@/lib/queue";
 import { fmt, restaurantName } from "@/lib/format";
@@ -25,9 +24,7 @@ export async function HostTopBar({
   active: "queue" | "floor" | "counter" | "receipts" | "close" | "kitchen" | "menu" | "loyalty" | "trivia" | "reports" | "staff" | "settings" | "plans";
 }) {
   const alertsUsed = alertsUsedNow(restaurant);
-  const me = (await getStaff())?.staff;
-  const role = me?.role;
-  const look = me?.uiTheme === "mono" ? "mono" : "warm";
+  const role = (await getStaff())?.staff.role;
   const may = (p: Permission) => can(role, p);
   const all = [
     { key: "queue", href: "/dashboard", label: t.dashboard, Icon: LayoutList, perm: "queue.view" },
@@ -51,7 +48,7 @@ export async function HostTopBar({
   const logoUrl = toPublic(restaurant).logoUrl;
 
   return (
-    <header data-ui-theme={look} className="no-print sticky top-0 z-40 bg-ink text-cream border-b border-ink-2 shadow-lg">
+    <header className="no-print sticky top-0 z-40 bg-ink text-cream border-b border-ink-2 shadow-lg">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
           {showOurBrand(restaurant) ? (
@@ -70,7 +67,7 @@ export async function HostTopBar({
                   <Utensils className="w-4 h-4" aria-hidden />
                 </span>
               )}
-              <span className="font-extrabold text-sm sm:text-base truncate max-w-40 sm:max-w-56">{restaurantName(restaurant, locale)}</span>
+              <span className="font-semibold text-sm sm:text-base truncate max-w-40 sm:max-w-56">{restaurantName(restaurant, locale)}</span>
             </Link>
           )}
         </div>
@@ -99,7 +96,7 @@ export async function HostTopBar({
           {may("billing.manage") && (
           <Link
             href="/dashboard/billing"
-            className={`hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border ${
+            className={`hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border ${
               restaurant.plan === "pro"
                 ? "bg-emerald-950/80 border-emerald-500/40 text-emerald-300"
                 : atLimit
@@ -126,7 +123,6 @@ export async function HostTopBar({
           </Link>
           )}
           <LangSwitch current={locale} cookie={HOST_COOKIE} />
-          {me && <ThemeToggle current={look} label={look === "mono" ? t.themeToWarm : t.themeToMono} />}
           <LogoutButton label={t.logout} />
         </div>
       </div>

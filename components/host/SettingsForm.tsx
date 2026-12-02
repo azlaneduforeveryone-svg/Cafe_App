@@ -89,7 +89,7 @@ export function SettingsForm({ t, initial }: { t: Dict; initial: Values }) {
           <button
             type="button"
             onClick={() => set("sections", [...v.sections, { id: `s-${Date.now().toString(36)}`, en: "", ar: "", ur: "" }])}
-            className="mt-3 px-3 py-2 rounded-xl bg-cream border border-line hover:border-stone-400 text-xs font-bold inline-flex items-center gap-1.5"
+            className="mt-3 px-3 py-2 rounded-xl bg-cream border border-line hover:border-stone-400 text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" aria-hidden />
             {t.addSection}
@@ -119,17 +119,17 @@ export function SettingsForm({ t, initial }: { t: Dict; initial: Values }) {
       <div className="p-4 rounded-2xl bg-white border border-line flex items-start gap-3">
         <MessageSquare className="w-5 h-5 text-emerald-700 shrink-0" aria-hidden />
         <div>
-          <p className="font-extrabold text-sm">{t.whatsappTitle}</p>
+          <p className="font-semibold text-sm">{t.whatsappTitle}</p>
           <p className="text-xs text-stone-500">{t.whatsappBody}</p>
         </div>
       </div>
 
       <div className="flex items-center gap-3">
-        <button type="submit" disabled={state === "saving"} className="px-5 py-3 rounded-xl bg-ember hover:bg-ember-dark disabled:opacity-60 text-white text-sm font-extrabold shadow">
+        <button type="submit" disabled={state === "saving"} className="px-5 py-3 rounded-xl bg-ember hover:bg-ember-dark disabled:opacity-60 text-white text-sm font-semibold shadow">
           {state === "saving" ? t.saving : t.save}
         </button>
-        {state === "saved" && <span role="status" className="text-sm font-bold text-emerald-700">{t.saved}</span>}
-        {state === "error" && <span role="alert" className="text-sm font-bold text-red-700">{t.errorGeneric}</span>}
+        {state === "saved" && <span role="status" className="text-sm font-semibold text-emerald-700">{t.saved}</span>}
+        {state === "error" && <span role="alert" className="text-sm font-semibold text-red-700">{t.errorGeneric}</span>}
       </div>
     </form>
   );
@@ -139,7 +139,7 @@ function Card({ title, help, children }: { title: string; help?: string; childre
   return (
     <fieldset className="bg-white rounded-3xl border border-line shadow-sm p-5">
       <legend className="sr-only">{title}</legend>
-      <h2 className="font-extrabold text-sm">{title}</h2>
+      <h2 className="font-semibold text-sm">{title}</h2>
       {help && <p className="text-xs text-stone-500 mt-0.5">{help}</p>}
       <div className="mt-3">{children}</div>
     </fieldset>
@@ -149,7 +149,7 @@ function Card({ title, help, children }: { title: string; help?: string; childre
 function Labeled({ label, help, children }: { label: string; help?: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-xs font-bold text-stone-700 mb-1">{label}</span>
+      <span className="block text-xs font-semibold text-stone-700 mb-1">{label}</span>
       {children}
       {help && <span className="block text-[11px] text-stone-500 mt-1">{help}</span>}
     </label>

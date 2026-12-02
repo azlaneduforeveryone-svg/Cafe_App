@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Brain, Plus, Trophy } from "lucide-react";
+import { Brain, Check, Plus, Trophy } from "lucide-react";
 import { fmt } from "@/lib/format";
 import type { Dict } from "@/lib/i18n";
 import type { HouseQuestion } from "@/lib/trivia";
@@ -44,7 +44,7 @@ export function TriviaAdmin({
     <main id="main" className="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="display text-3xl font-bold flex items-center gap-2">
+          <h1 className="display text-3xl font-semibold flex items-center gap-2">
             <Brain className="w-7 h-7 text-ember" aria-hidden />
             {t.triviaNav}
           </h1>
@@ -56,22 +56,22 @@ export function TriviaAdmin({
             [t.trvStatPlayers, stats.players],
           ].map(([label, n]) => (
             <div key={String(label)} className="px-3 py-2 rounded-xl bg-white border border-line">
-              <dt className="text-[11px] font-bold text-stone-500">{label}</dt>
-              <dd className="text-xl font-extrabold">{n}</dd>
+              <dt className="text-[11px] font-semibold text-stone-500">{label}</dt>
+              <dd className="text-xl font-semibold">{n}</dd>
             </div>
           ))}
         </dl>
       </header>
 
       {msg && (
-        <p role="alert" className="p-3 rounded-xl text-sm font-bold bg-red-50 text-red-800">
+        <p role="alert" className="p-3 rounded-xl text-sm font-semibold bg-red-50 text-red-800">
           {msg}
         </p>
       )}
 
       <section className="p-5 rounded-2xl bg-white border border-line flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-extrabold">{t.trvToggle}</p>
+          <p className="font-semibold">{t.trvToggle}</p>
           <p className="text-xs text-stone-600">{fmt(t.trvBuiltIn, { n: stats.builtIn })}</p>
         </div>
         <button
@@ -92,7 +92,7 @@ export function TriviaAdmin({
 
       {stats.top.length > 0 && (
         <section className="p-5 rounded-2xl bg-white border border-line">
-          <h2 className="font-extrabold mb-2 flex items-center gap-2">
+          <h2 className="font-semibold mb-2 flex items-center gap-2">
             <Trophy className="w-4 h-4 text-gold" aria-hidden />
             {t.trvBoard}
           </h2>
@@ -102,7 +102,7 @@ export function TriviaAdmin({
                 <span>
                   {i + 1}. <bdi>{b.table}</bdi>
                 </span>
-                <span className="font-bold tabular-nums">{b.points.toLocaleString("en-US")}</span>
+                <span className="font-semibold tabular-nums">{b.points.toLocaleString("en-US")}</span>
               </li>
             ))}
           </ol>
@@ -110,7 +110,7 @@ export function TriviaAdmin({
       )}
 
       <section className="p-5 rounded-2xl bg-white border border-line space-y-3">
-        <h2 className="font-extrabold text-lg">{t.trvHouse}</h2>
+        <h2 className="font-semibold text-lg">{t.trvHouse}</h2>
         <p className="text-xs text-stone-600">{t.trvHouseHint}</p>
         {questions.length === 0 && !editing && <p className="text-sm text-stone-500">{t.trvNoHouse}</p>}
         <ul className="space-y-2">
@@ -118,13 +118,13 @@ export function TriviaAdmin({
             editing?.id === q.id ? null : (
               <li key={q.id} className={`p-3 rounded-xl border border-line flex items-start justify-between gap-3 ${q.active ? "" : "opacity-50"}`}>
                 <span className="min-w-0">
-                  <span className="font-bold block">{q.text[locale] || q.text.en}</span>
-                  <span className="text-xs text-emerald-700">
-                    ✓ {q.options[q.correct][locale] || q.options[q.correct].en}
+                  <span className="font-semibold block">{q.text[locale] || q.text.en}</span>
+                  <span className="text-xs text-emerald-700 inline-flex items-center gap-1">
+                    <Check className="w-3.5 h-3.5 shrink-0" aria-hidden /> {q.options[q.correct][locale] || q.options[q.correct].en}
                   </span>
                 </span>
                 {owner && (
-                  <button type="button" onClick={() => setEditing(q)} className="px-3 py-1.5 rounded-lg border border-line text-xs font-bold shrink-0">
+                  <button type="button" onClick={() => setEditing(q)} className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold shrink-0">
                     {t.edit}
                   </button>
                 )}
@@ -157,7 +157,7 @@ export function TriviaAdmin({
           />
         ) : (
           owner && (
-            <button type="button" onClick={() => setEditing(blank())} className="w-full py-2.5 rounded-xl border-2 border-dashed border-line text-sm font-bold text-stone-600 flex items-center justify-center gap-1.5 hover:border-ink">
+            <button type="button" onClick={() => setEditing(blank())} className="w-full py-2.5 rounded-xl border-2 border-dashed border-line text-sm font-semibold text-stone-600 flex items-center justify-center gap-1.5 hover:border-ink">
               <Plus className="w-4 h-4" aria-hidden />
               {t.trvAddQ}
             </button>
@@ -183,10 +183,10 @@ function QuestionForm({ t, q, onSave, onCancel, onDelete }: { t: Dict; q: HouseQ
         </div>
       </div>
       <fieldset className="space-y-2">
-        <legend className="text-xs font-extrabold text-stone-500 mb-1">{t.trvOptions}</legend>
+        <legend className="text-xs font-semibold text-stone-500 mb-1">{t.trvOptions}</legend>
         {v.options.map((o, i) => (
           <div key={i} className={`grid grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_1fr_1fr] gap-2 items-center p-2 rounded-lg ${v.correct === i ? "bg-emerald-50 ring-1 ring-emerald-500" : ""}`}>
-            <label className="flex items-center gap-1 text-sm font-extrabold" title={t.trvCorrect}>
+            <label className="flex items-center gap-1 text-sm font-semibold" title={t.trvCorrect}>
               <input type="radio" name="correct" checked={v.correct === i} onChange={() => setV((x) => ({ ...x, correct: i }))} aria-label={`${t.trvCorrect} ${LETTERS[i]}`} />
               {LETTERS[i]}
             </label>
@@ -198,20 +198,20 @@ function QuestionForm({ t, q, onSave, onCancel, onDelete }: { t: Dict; q: HouseQ
         <p className="text-[11px] text-stone-500">{t.trvCorrectHint}</p>
       </fieldset>
       <div className="flex flex-wrap items-center gap-3">
-        <label className="text-sm font-bold flex items-center gap-1.5">
+        <label className="text-sm font-semibold flex items-center gap-1.5">
           <input type="checkbox" checked={v.active} onChange={(e) => setV((x) => ({ ...x, active: e.target.checked }))} />
           {t.loyActive}
         </label>
         <span className="flex-1" />
         {onDelete && (
-          <button type="button" onClick={onDelete} className="px-3 py-1.5 rounded-lg text-xs font-bold text-red-700">
+          <button type="button" onClick={onDelete} className="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-700">
             {t.delete}
           </button>
         )}
-        <button type="button" onClick={onCancel} className="px-3 py-1.5 rounded-lg border border-line text-xs font-bold bg-white">
+        <button type="button" onClick={onCancel} className="px-3 py-1.5 rounded-lg border border-line text-xs font-semibold bg-white">
           {t.cancel}
         </button>
-        <button type="button" disabled={!valid} onClick={() => onSave(v)} className="px-4 py-1.5 rounded-lg bg-ink text-white text-xs font-bold disabled:opacity-40">
+        <button type="button" disabled={!valid} onClick={() => onSave(v)} className="px-4 py-1.5 rounded-lg bg-ink text-white text-xs font-semibold disabled:opacity-40">
           {t.save}
         </button>
       </div>

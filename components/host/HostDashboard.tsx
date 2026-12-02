@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Bell, ChevronDown, Crown, Footprints, LayoutList, Megaphone, MessageSquare, Phone, PhoneOff, Plus, QrCode, ShoppingBag, Users, UtensilsCrossed } from "lucide-react";
+import { AlertTriangle, Bell, Check, ChevronDown, Crown, Footprints, LayoutList, Megaphone, MessageSquare, Phone, PhoneOff, Plus, QrCode, ShoppingBag, Users, UtensilsCrossed } from "lucide-react";
 import { Modal } from "@/components/Modal";
 import { BillStrip, MarkPaidModal, type PaidExtras } from "./MarkPaid";
 import { KitchenAlerts } from "./KitchenAlerts";
@@ -158,13 +158,13 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
                 role="tab"
                 aria-selected={tab === key}
                 onClick={() => setTab(key)}
-                className={`relative px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 ${tab === key ? "bg-ink text-white" : "text-stone-600 hover:text-ink"}`}
+                className={`relative px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 ${tab === key ? "bg-ink text-white" : "text-stone-600 hover:text-ink"}`}
               >
                 <Icon className="w-4 h-4" aria-hidden />
                 {label}
                 <span className={`px-1.5 rounded-full text-[10px] ${tab === key ? "bg-white/20" : "bg-stone-100"}`}>{n}</span>
                 {key === "tables" && newTableOrders > 0 && (
-                  <span className="absolute -top-1.5 -end-1.5 min-w-5 h-5 px-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold flex items-center justify-center animate-pulse">
+                  <span className="absolute -top-1.5 -end-1.5 min-w-5 h-5 px-1 rounded-full bg-red-600 text-white text-[10px] font-semibold flex items-center justify-center motion-safe:animate-pulse">
                     {newTableOrders}
                   </span>
                 )}
@@ -188,31 +188,34 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
             />
           ) : (
           <div className="bg-white rounded-3xl border border-line shadow-xl overflow-hidden">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-cream border-b border-line">
+            <div className={`grid grid-cols-2 gap-3 p-4 bg-cream border-b border-line ${r.plan === "pro" ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
               <Kpi label={t.waitingParties} value={entries.length} />
               <Kpi label={t.totalGuests} value={totalGuests} accent />
               <Kpi label={t.avgWait} value={stats.avgWaitToday ?? "–"} unit={stats.avgWaitToday !== null ? t.min : undefined} />
+              {/* Pro is already shown in the top bar; only the free plan's alert count earns a card here. */}
+              {r.plan !== "pro" && (
               <Link href="/dashboard/billing" className="bg-white p-3 rounded-2xl border border-gold/60 hover:bg-amber-50/50 text-start transition-colors">
-                <span className="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
-                  {r.plan === "pro" ? <Crown className="w-3 h-3" aria-hidden /> : <MessageSquare className="w-3 h-3" aria-hidden />}
-                  {r.plan === "pro" ? t.proName : t.alertsUsed}
+                <span className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1">
+                  <MessageSquare className="w-3 h-3" aria-hidden />
+                  {t.alertsUsed}
                 </span>
-                <span className="text-2xl font-extrabold text-ink">
-                  {r.plan === "pro" ? "∞" : <span className="ltr">{`${r.alertsUsed}/${r.freeLimit}`}</span>}
+                <span className="text-2xl font-semibold text-ink">
+                  <span className="ltr">{`${r.alertsUsed}/${r.freeLimit}`}</span>
                 </span>
               </Link>
+              )}
             </div>
 
             {r.plan === "free" && (
               <div className={`px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2 text-xs ${atLimit ? "bg-red-50 border-red-200" : "bg-amber-50/80 border-gold/30"}`}>
                 <div className="flex items-center gap-2 flex-1 min-w-48">
                   <AlertTriangle className={`w-4 h-4 shrink-0 ${atLimit ? "text-red-600" : "text-ember"}`} aria-hidden />
-                  <span className="font-bold text-ink">{atLimit ? t.limitTitle : t.alertsUsed}</span>
+                  <span className="font-semibold text-ink">{atLimit ? t.limitTitle : t.alertsUsed}</span>
                   <div className="flex-1 h-1.5 rounded-full bg-stone-200 overflow-hidden max-w-40" aria-hidden>
                     <div className={`h-full ${atLimit ? "bg-red-500" : "bg-ember"}`} style={{ width: `${Math.min(100, (r.alertsUsed / r.freeLimit) * 100)}%` }} />
                   </div>
                 </div>
-                <Link href="/dashboard/billing" className="font-extrabold text-ember hover:underline">
+                <Link href="/dashboard/billing" className="font-semibold text-ember hover:underline">
                   {t.upgrade}
                 </Link>
               </div>
@@ -220,8 +223,8 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
 
             <div className="p-4">
               <div className="flex items-center justify-between mb-3 gap-2">
-                <h1 className="font-extrabold text-sm text-ink flex items-center gap-2">
-                  <span className={`w-2 h-2 rounded-full ${connected ? "bg-emerald-500 animate-ping" : "bg-amber-500"}`} aria-hidden />
+                <h1 className="font-semibold text-sm text-ink flex items-center gap-2">
+                  <span className={`w-2 h-2 rounded-full ${connected ? "bg-emerald-500" : "bg-amber-500"}`} aria-hidden />
                   {t.liveQueue}
                   <span className={`text-[11px] font-semibold ${connected ? "text-emerald-700" : "text-amber-700"}`}>{connected ? t.live : t.reconnecting}</span>
                 </h1>
@@ -229,7 +232,7 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
                   type="button"
                   hidden={!may("queue.manage")}
                   onClick={() => setWalkIn(true)}
-                  className="px-3.5 py-2 rounded-xl bg-ember hover:bg-ember-dark text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5"
+                  className="px-3.5 py-2 rounded-xl bg-ember hover:bg-ember-dark text-white text-xs font-semibold shadow-sm flex items-center gap-1.5"
                 >
                   <Plus className="w-4 h-4" aria-hidden />
                   {t.addWalkIn}
@@ -249,14 +252,14 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
                     return (
                       <li
                         key={e.id}
-                        className={`p-3.5 rounded-2xl border transition-all ${
+                        className={`p-3.5 rounded-2xl border transition-colors ${
                           overdue ? "bg-red-50/70 border-red-300" : notified ? "bg-emerald-50/80 border-emerald-400 shadow-sm" : "bg-white border-line"
                         }`}
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                           <div
-                            className={`w-12 h-12 rounded-xl font-mono font-extrabold text-sm flex items-center justify-center shrink-0 ${
+                            className={`w-12 h-12 rounded-xl font-mono font-semibold text-sm flex items-center justify-center shrink-0 ${
                               notified ? "bg-go text-white" : "bg-ink text-gold"
                             }`}
                           >
@@ -264,16 +267,16 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
                           </div>
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="font-extrabold text-sm text-ink truncate">{e.name}</span>
+                              <span className="font-semibold text-sm text-ink truncate">{e.name}</span>
                               <Badge>{LOCALE_LABELS[e.lang]}</Badge>
                               <Badge>{e.source === "walkin" ? t.walkIn : t.viaQr}</Badge>
                               {e.onTheWay && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white inline-flex items-center gap-1">
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-600 text-white inline-flex items-center gap-1">
                                   <Footprints className="w-3 h-3" aria-hidden />
                                   {t.onTheWay}
                                 </span>
                               )}
-                              {overdue && <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-600 text-white">{t.overdue}</span>}
+                              {overdue && <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-600 text-white">{t.overdue}</span>}
                             </div>
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-xs text-stone-500">
                               <span className="inline-flex items-center gap-1 font-semibold text-stone-700">
@@ -284,7 +287,7 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
                               <span>{sectionName(r.sections, e.sectionId, locale)}</span>
                               <span aria-hidden>•</span>
                               <span>
-                                {t.waited} <span className="font-mono font-bold text-stone-700 ltr" suppressHydrationWarning>{mmss((now - e.joinedAt) / 1000)}</span>
+                                {t.waited} <span className="font-mono font-semibold text-stone-700 ltr" suppressHydrationWarning>{mmss((now - e.joinedAt) / 1000)}</span>
                               </span>
                               {callOnly && (
                                 <>
@@ -298,7 +301,7 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
                               {notified && !callOnly && (
                                 <>
                                   <span aria-hidden>•</span>
-                                  <span className={overdue ? "text-red-700 font-bold" : "text-emerald-700 font-bold"}>
+                                  <span className={overdue ? "text-red-700 font-semibold" : "text-emerald-700 font-semibold"}>
                                     {t.graceLeft} <span className="font-mono ltr" suppressHydrationWarning>{mmss(left)}</span>
                                   </span>
                                 </>
@@ -318,7 +321,7 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
                             type="button"
                             disabled={pending === e.id}
                             onClick={() => act(e, "notify")}
-                            className={`px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1 shadow-sm text-white disabled:opacity-60 ${
+                            className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1 shadow-sm text-white disabled:opacity-60 ${
                               notified ? "bg-emerald-600 hover:bg-emerald-700" : "bg-ember hover:bg-ember-dark"
                             }`}
                           >
@@ -329,7 +332,7 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
                             type="button"
                             disabled={pending === e.id}
                             onClick={() => (data.hasTables ? setSeating(e) : act(e, "seat"))}
-                            className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold disabled:opacity-60"
+                            className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold disabled:opacity-60"
                           >
                             {t.seat}
                           </button>
@@ -337,7 +340,7 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
                             type="button"
                             disabled={pending === e.id}
                             onClick={() => act(e, "no_show")}
-                            className="px-2.5 py-2 rounded-xl bg-stone-100 hover:bg-red-50 text-stone-600 hover:text-red-700 text-xs font-bold disabled:opacity-60"
+                            className="px-2.5 py-2 rounded-xl bg-stone-100 hover:bg-red-50 text-stone-600 hover:text-red-700 text-xs font-semibold disabled:opacity-60"
                           >
                             {t.noShow}
                           </button>
@@ -368,18 +371,18 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
         {/* Side panel */}
         <aside className="lg:col-span-4 space-y-4">
           <div className="bg-ink text-cream rounded-3xl p-5 shadow-xl">
-            <span className="text-[11px] uppercase tracking-wider font-bold text-gold">{t.nowServing}</span>
-            <div className="display text-5xl font-extrabold mt-1">
+            <span className="text-xs font-medium text-gold">{t.nowServing}</span>
+            <div className="display text-5xl font-semibold mt-1">
               <span className="ltr">#{r.nowServing || "–"}</span>
             </div>
             <div className="grid grid-cols-2 gap-3 mt-5">
               <div className="bg-ink-2 rounded-2xl p-3 border border-stone-700">
                 <span className="text-[11px] text-stone-400 block">{t.seatedToday}</span>
-                <span className="text-xl font-extrabold">{stats.seatedToday}</span>
+                <span className="text-xl font-semibold">{stats.seatedToday}</span>
               </div>
               <div className="bg-ink-2 rounded-2xl p-3 border border-stone-700">
                 <span className="text-[11px] text-stone-400 block">{t.noShowsToday}</span>
-                <span className="text-xl font-extrabold">{stats.noShowToday}</span>
+                <span className="text-xl font-semibold">{stats.noShowToday}</span>
               </div>
             </div>
           </div>
@@ -387,18 +390,18 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
           <div className="bg-white rounded-3xl border border-line p-5 shadow-sm space-y-3">
             <div className="flex items-center gap-2">
               <QrCode className="w-5 h-5 text-ember" aria-hidden />
-              <h2 className="font-extrabold text-sm">{t.qrTitle}</h2>
+              <h2 className="font-semibold text-sm">{t.qrTitle}</h2>
             </div>
             <p className="text-xs text-stone-500">{t.qrBody}</p>
             <div className="flex flex-wrap gap-2">
-              <Link href="/dashboard/settings" className="px-3 py-2 rounded-xl bg-ink hover:bg-stone-800 text-white text-xs font-bold">
+              <Link href="/dashboard/settings" className="px-3 py-2 rounded-xl bg-ink hover:bg-stone-800 text-white text-xs font-semibold">
                 {t.manageQr}
               </Link>
               <a
                 href={`/r/${r.slug}`}
                 target="_blank"
                 rel="noreferrer"
-                className="px-3 py-2 rounded-xl bg-cream border border-line hover:border-stone-400 text-ink text-xs font-bold"
+                className="px-3 py-2 rounded-xl bg-cream border border-line hover:border-stone-400 text-ink text-xs font-semibold"
               >
                 {t.openGuestPage}
               </a>
@@ -469,10 +472,10 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
         <Modal title={t.limitTitle} onClose={() => setLimitOpen(false)} closeLabel={t.close} tone="gold">
           <p className="text-sm text-stone-600">{fmt(t.limitBody, { limit: r.freeLimit })}</p>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setLimitOpen(false)} className="px-4 py-2.5 rounded-xl text-xs font-bold text-stone-600 hover:bg-stone-100">
+            <button type="button" onClick={() => setLimitOpen(false)} className="px-4 py-2.5 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-100">
               {t.close}
             </button>
-            <Link href="/dashboard/billing" className="px-5 py-2.5 rounded-xl bg-ember hover:bg-ember-dark text-white text-xs font-extrabold shadow inline-flex items-center gap-1.5">
+            <Link href="/dashboard/billing" className="px-5 py-2.5 rounded-xl bg-ember hover:bg-ember-dark text-white text-xs font-semibold shadow inline-flex items-center gap-1.5">
               <Crown className="w-4 h-4" aria-hidden />
               {t.viewPlans}
             </Link>
@@ -495,16 +498,16 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
 function Kpi({ label, value, unit, accent }: { label: string; value: number | string; unit?: string; accent?: boolean }) {
   return (
     <div className="bg-white p-3 rounded-2xl border border-line">
-      <span className="text-[11px] font-bold text-stone-500 block">{label}</span>
-      <span className={`text-2xl font-extrabold ${accent ? "text-ember" : "text-ink"}`}>
-        {value} {unit && <span className="text-xs font-bold">{unit}</span>}
+      <span className="text-[11px] font-semibold text-stone-500 block">{label}</span>
+      <span className={`text-2xl font-semibold ${accent ? "text-ember" : "text-ink"}`}>
+        {value} {unit && <span className="text-xs font-semibold">{unit}</span>}
       </span>
     </div>
   );
 }
 
 function Badge({ children }: { children: React.ReactNode }) {
-  return <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase bg-stone-100 text-stone-600 border border-stone-200">{children}</span>;
+  return <span className="px-1.5 py-0.5 rounded text-[11px] font-medium bg-stone-100 text-stone-600 border border-stone-200">{children}</span>;
 }
 
 function WalkInModal({
@@ -542,13 +545,13 @@ function WalkInModal({
     <Modal title={t.walkInTitle} onClose={onClose} closeLabel={t.close}>
       <form onSubmit={submit} className="space-y-4">
         <label className="block">
-          <span className="block text-xs font-bold text-stone-700 mb-1">{t.guestName}</span>
+          <span className="block text-xs font-semibold text-stone-700 mb-1">{t.guestName}</span>
           <input name="name" required maxLength={60} className={input} />
         </label>
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
-            <span className="block text-xs font-bold text-stone-700 mb-1">{t.partySize}</span>
-            <select name="partySize" defaultValue="2" className={`${input} font-bold`}>
+            <span className="block text-xs font-semibold text-stone-700 mb-1">{t.partySize}</span>
+            <select name="partySize" defaultValue="2" className={`${input} font-semibold`}>
               {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
                   {n} {n === 1 ? t.guestOne : t.guests}
@@ -557,8 +560,8 @@ function WalkInModal({
             </select>
           </label>
           <label className="block">
-            <span className="block text-xs font-bold text-stone-700 mb-1">{t.section}</span>
-            <select name="sectionId" className={`${input} font-bold`}>
+            <span className="block text-xs font-semibold text-stone-700 mb-1">{t.section}</span>
+            <select name="sectionId" className={`${input} font-semibold`}>
               {sections.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s[locale] || s.en}
@@ -567,8 +570,8 @@ function WalkInModal({
             </select>
           </label>
           <label className="block">
-            <span className="block text-xs font-bold text-stone-700 mb-1">{t.guestLanguage}</span>
-            <select name="lang" defaultValue={locale} className={`${input} font-bold`}>
+            <span className="block text-xs font-semibold text-stone-700 mb-1">{t.guestLanguage}</span>
+            <select name="lang" defaultValue={locale} className={`${input} font-semibold`}>
               {LOCALES.map((l) => (
                 <option key={l} value={l}>
                   {LOCALE_LABELS[l]}
@@ -577,16 +580,16 @@ function WalkInModal({
             </select>
           </label>
           <label className="block">
-            <span className="block text-xs font-bold text-stone-700 mb-1">{t.phoneOptional}</span>
+            <span className="block text-xs font-semibold text-stone-700 mb-1">{t.phoneOptional}</span>
             <input name="phone" type="tel" dir="ltr" maxLength={20} className={input} />
           </label>
         </div>
         {error && <p className="text-sm text-red-700 font-semibold">{t.errorGeneric}</p>}
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-xl text-xs font-bold text-stone-600 hover:bg-stone-100">
+          <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-100">
             {t.cancel}
           </button>
-          <button type="submit" disabled={busy} className="px-5 py-2.5 rounded-xl bg-ember hover:bg-ember-dark disabled:opacity-60 text-white text-xs font-extrabold shadow">
+          <button type="submit" disabled={busy} className="px-5 py-2.5 rounded-xl bg-ember hover:bg-ember-dark disabled:opacity-60 text-white text-xs font-semibold shadow">
             {t.addToQueue}
           </button>
         </div>
@@ -623,13 +626,13 @@ function OrderPanel({
   return (
     <div className={`mt-3 rounded-xl border ${accepted ? "border-emerald-300 bg-emerald-50/60" : "border-gold/60 bg-amber-50/70"}`}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="w-full px-3 py-2 flex items-center justify-between gap-2 text-start">
-        <span className="flex items-center gap-2 text-xs font-extrabold text-ink">
+        <span className="flex items-center gap-2 text-xs font-semibold text-ink">
           <ShoppingBag className="w-4 h-4 text-ember" aria-hidden />
           {title ?? t.preOrder}
           <span className="font-semibold text-stone-600">{fmt(t.preOrderSummary, { n: count, total: money(order.total, currency) })}</span>
-          {accepted && !order.readyAt && <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold">{t.orderAccepted}</span>}
-          {order.readyAt && !order.servedAt && <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold animate-pulse">{t.readyToServe}</span>}
-          {order.servedAt && <span className="px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 text-[10px] font-extrabold">{t.stage_served}</span>}
+          {accepted && !order.readyAt && <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-semibold">{t.orderAccepted}</span>}
+          {order.readyAt && !order.servedAt && <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-semibold motion-safe:animate-pulse">{t.readyToServe}</span>}
+          {order.servedAt && <span className="px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 text-[10px] font-semibold">{t.stage_served}</span>}
         </span>
         <ChevronDown className={`w-4 h-4 text-stone-500 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
@@ -639,7 +642,7 @@ function OrderPanel({
             {order.items.map((l) => (
               <li key={l.id} className="flex justify-between gap-3">
                 <span>
-                  <span className="font-extrabold ltr">{l.qty}×</span> {tr(l, "name", locale)}
+                  <span className="font-semibold ltr">{l.qty}×</span> {tr(l, "name", locale)}
                 </span>
                 <span className="font-semibold text-stone-600 ltr">{money(l.price * l.qty, currency)}</span>
               </li>
@@ -647,22 +650,22 @@ function OrderPanel({
           </ul>
           {order.note && (
             <p className="text-xs bg-white/70 rounded-lg px-2 py-1.5 border border-line">
-              <span className="font-bold">{t.orderNoteLabel}:</span> {order.note}
+              <span className="font-semibold">{t.orderNoteLabel}:</span> {order.note}
             </p>
           )}
           <div className="flex justify-end gap-2">
             {canDecide && (
-            <button type="button" disabled={busy} onClick={() => onAction("cancel")} className="disabled:opacity-50 px-2.5 py-1.5 rounded-lg text-xs font-bold text-stone-600 hover:text-red-700 hover:bg-red-50">
+            <button type="button" disabled={busy} onClick={() => onAction("cancel")} className="disabled:opacity-50 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-red-700 hover:bg-red-50">
               {t.cancelOrder}
             </button>
             )}
             {canServe && accepted && !order.servedAt && (
-              <button type="button" disabled={busy} onClick={() => onAction("served")} className="disabled:opacity-50 px-3 py-1.5 rounded-lg bg-ink text-white text-xs font-extrabold">
-                {t.markServed} ✓
+              <button type="button" disabled={busy} onClick={() => onAction("served")} className="disabled:opacity-50 px-3 py-1.5 rounded-lg bg-ink text-white text-xs font-semibold">
+                <span className="inline-flex items-center gap-1">{t.markServed}<Check className="w-3.5 h-3.5" aria-hidden /></span>
               </button>
             )}
             {canDecide && !accepted && (
-              <button type="button" disabled={busy} onClick={() => onAction("accept")} className="disabled:opacity-50 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+              <button type="button" disabled={busy} onClick={() => onAction("accept")} className="disabled:opacity-50 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
                 {t.acceptOrder}
               </button>
             )}
@@ -717,10 +720,10 @@ function TablesPanel({
           <li key={tb.id} className={`bg-white rounded-3xl border shadow-sm p-4 ${waiting ? "border-gold ring-2 ring-gold/40" : "border-line"}`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="font-extrabold text-sm flex flex-wrap items-center gap-2">
+                <p className="font-semibold text-sm flex flex-wrap items-center gap-2">
                   <span className="ltr text-ember">#{tb.ticketNumber}</span>
                   <span className="truncate">{tb.name}</span>
-                  {waiting && <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-extrabold">{t.newOrder}</span>}
+                  {waiting && <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-semibold">{t.newOrder}</span>}
                 </p>
                 <p className="text-[11px] text-stone-500 mt-0.5 flex flex-wrap gap-x-3">
                   <span className="inline-flex items-center gap-1">
@@ -729,11 +732,11 @@ function TablesPanel({
                   </span>
                   <span>{sectionName(sections, tb.sectionId, locale)}</span>
                   <span suppressHydrationWarning>{fmt(t.seatedMinAgo, { m: Math.max(0, Math.round((now - tb.seatedAt) / 60_000)) })}</span>
-                  {total > 0 && <span className="font-bold text-ink ltr">{fmt(t.tableTotal, { v: money(total, currency) })}</span>}
+                  {total > 0 && <span className="font-semibold text-ink ltr">{fmt(t.tableTotal, { v: money(total, currency) })}</span>}
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <label className="flex items-center gap-1.5 text-[11px] font-bold text-stone-500">
+                <label className="flex items-center gap-1.5 text-[11px] font-semibold text-stone-500">
                   {t.tableNo}
                   <input
                     key={tb.label}
@@ -742,7 +745,7 @@ function TablesPanel({
                     maxLength={12}
                     onBlur={(ev) => ev.target.value.trim() !== tb.label && onTable(tb, { label: ev.target.value.trim() })}
                     onKeyDown={(ev) => ev.key === "Enter" && (ev.target as HTMLInputElement).blur()}
-                    className="w-16 px-2 py-1.5 rounded-lg border border-line text-sm font-extrabold text-ink text-center"
+                    className="w-16 px-2 py-1.5 rounded-lg border border-line text-sm font-semibold text-ink text-center"
                   />
                 </label>
                 {closing === tb.id ? (
@@ -753,22 +756,22 @@ function TablesPanel({
                         setClosing(null);
                         onTable(tb, { close: true });
                       }}
-                      className="px-2.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold"
+                      className="px-2.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold"
                     >
                       {t.closeTable}
                     </button>
-                    <button type="button" onClick={() => setClosing(null)} className="px-2 py-1.5 rounded-lg text-xs font-bold text-stone-500 hover:bg-stone-100">
+                    <button type="button" onClick={() => setClosing(null)} className="px-2 py-1.5 rounded-lg text-xs font-semibold text-stone-500 hover:bg-stone-100">
                       {t.cancel}
                     </button>
                   </span>
                 ) : (
                   <>
                   {may("bills.pay") && total > 0 && tb.bill?.status !== "paid" && (
-                    <button type="button" onClick={() => onPay(tb)} className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">
+                    <button type="button" onClick={() => onPay(tb)} className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">
                       {t.markPaid}
                     </button>
                   )}
-                  <button type="button" hidden={!may("floor.tables")} title={t.closeTableConfirm} onClick={() => setClosing(tb.id)} className="px-2.5 py-1.5 rounded-lg border border-line text-xs font-bold text-stone-600 hover:bg-stone-50">
+                  <button type="button" hidden={!may("floor.tables")} title={t.closeTableConfirm} onClick={() => setClosing(tb.id)} className="px-2.5 py-1.5 rounded-lg border border-line text-xs font-semibold text-stone-600 hover:bg-stone-50">
                     {t.closeTable}
                   </button>
                   </>
@@ -836,8 +839,8 @@ function SeatModal({
       onClick={() => onPick(x.id)}
       className={`p-3 rounded-2xl border-2 text-start hover:border-ember ${highlight && x.capacity >= entry.partySize ? "border-emerald-400 bg-emerald-50/60" : "border-line bg-white"}`}
     >
-      <span className="block text-xl font-extrabold">{x.number}</span>
-      <span className={`block text-[11px] font-bold ${x.capacity >= entry.partySize ? "text-emerald-700" : "text-amber-700"}`}>
+      <span className="block text-xl font-semibold">{x.number}</span>
+      <span className={`block text-[11px] font-semibold ${x.capacity >= entry.partySize ? "text-emerald-700" : "text-amber-700"}`}>
         <Users className="inline w-3 h-3 me-0.5" aria-hidden />
         {fmt(t.seatFits, { n: x.capacity })}
       </span>
@@ -852,17 +855,17 @@ function SeatModal({
           {entry.partySize}
         </p>
         <section>
-          <h3 className="text-xs font-extrabold text-stone-600 mb-2">{fmt(t.seatSectionFirst, { section: sectionName(sections, entry.sectionId, locale) })}</h3>
+          <h3 className="text-xs font-semibold text-stone-600 mb-2">{fmt(t.seatSectionFirst, { section: sectionName(sections, entry.sectionId, locale) })}</h3>
           {mine.length ? <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">{mine.map((x) => btn(x, true))}</div> : <p className="text-sm text-stone-500">{t.seatNoFree}</p>}
         </section>
         {others.length > 0 && (
           <section>
-            <h3 className="text-xs font-extrabold text-stone-600 mb-2">{t.seatOtherTables}</h3>
+            <h3 className="text-xs font-semibold text-stone-600 mb-2">{t.seatOtherTables}</h3>
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">{others.map((x) => btn(x, false))}</div>
           </section>
         )}
         <div className="flex justify-end pt-1">
-          <button type="button" onClick={onNoTable} className="px-3 py-2 rounded-xl text-xs font-bold text-stone-600 hover:bg-stone-100">
+          <button type="button" onClick={onNoTable} className="px-3 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-100">
             {t.seatNoTable}
           </button>
         </div>

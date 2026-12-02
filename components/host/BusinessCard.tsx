@@ -65,7 +65,7 @@ function Form({ t, method, title, help, locked, children }: { t: Dict; method: "
   return (
     <form onSubmit={save} onChange={() => state !== "saving" && setState("idle")} className="bg-white rounded-3xl border border-line shadow-sm p-5 space-y-3">
       <div>
-        <h2 className="font-extrabold text-sm flex items-center gap-1.5">
+        <h2 className="font-semibold text-sm flex items-center gap-1.5">
           {locked && <Lock className="w-3.5 h-3.5 text-ember" aria-hidden />}
           {title}
         </h2>
@@ -73,12 +73,12 @@ function Form({ t, method, title, help, locked, children }: { t: Dict; method: "
       </div>
       <div className="grid sm:grid-cols-2 gap-3">{children}</div>
       <div className="flex items-center gap-3">
-        <button type="submit" disabled={state === "saving"} className="px-4 py-2.5 rounded-xl bg-ink text-white text-xs font-extrabold disabled:opacity-60">
+        <button type="submit" disabled={state === "saving"} className="px-4 py-2.5 rounded-xl bg-ink text-white text-xs font-semibold disabled:opacity-60">
           {state === "saving" ? t.saving : t.save}
         </button>
-        {state === "saved" && <span className="text-xs font-bold text-emerald-700">{t.saved}</span>}
+        {state === "saved" && <span className="text-xs font-semibold text-emerald-700">{t.saved}</span>}
         {state !== "idle" && state !== "saving" && state !== "saved" && (
-          <span role="alert" className="text-xs font-bold text-red-700">
+          <span role="alert" className="text-xs font-semibold text-red-700">
             {state}
           </span>
         )}
@@ -90,7 +90,7 @@ function Form({ t, method, title, help, locked, children }: { t: Dict; method: "
 function Field({ label, ltr, ...rest }: { label: string; ltr?: boolean } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <label className="block space-y-1.5">
-      <span className="text-xs font-bold">{label}</span>
+      <span className="text-xs font-semibold">{label}</span>
       <input {...rest} dir={ltr ? "ltr" : "auto"} className={input} />
     </label>
   );

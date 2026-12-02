@@ -60,17 +60,17 @@ export function DayCloseForm({ t, day, country, currency, cashSales }: { t: Dict
 
   return (
     <section className="bg-white rounded-2xl border border-line p-4 space-y-3" aria-labelledby="dc-form">
-      <h2 id="dc-form" className="font-extrabold">
+      <h2 id="dc-form" className="font-semibold">
         {t.dcCountTitle}
       </h2>
       <div className="grid sm:grid-cols-2 gap-3">
         <label className="space-y-1">
-          <span className="block text-xs font-bold text-stone-500">{t.dcFloat}</span>
+          <span className="block text-xs font-semibold text-stone-500">{t.dcFloat}</span>
           <input className={`${input} ltr`} inputMode="decimal" value={float} onChange={(e) => setFloat(e.target.value)} placeholder="0" />
           <span className="block text-[11px] text-stone-500">{t.dcFloatHelp}</span>
         </label>
         <label className="space-y-1">
-          <span className="block text-xs font-bold text-stone-500">{t.dcPaidOut}</span>
+          <span className="block text-xs font-semibold text-stone-500">{t.dcPaidOut}</span>
           <input className={`${input} ltr`} inputMode="decimal" value={paidOut} onChange={(e) => setPaidOut(e.target.value)} placeholder="0" />
           <input className={input} value={paidOutNote} maxLength={200} onChange={(e) => setPaidOutNote(e.target.value)} placeholder={t.dcPaidOutNote} aria-label={t.dcPaidOutNote} />
         </label>
@@ -78,19 +78,19 @@ export function DayCloseForm({ t, day, country, currency, cashSales }: { t: Dict
 
       <div className="space-y-1">
         <div className="flex items-center justify-between gap-2">
-          <label htmlFor="dc-counted" className="text-xs font-bold text-stone-500">
+          <label htmlFor="dc-counted" className="text-xs font-semibold text-stone-500">
             {t.dcCounted}
           </label>
-          <button type="button" onClick={() => setShowCount(!showCount)} className="text-xs font-bold text-ember flex items-center gap-1">
+          <button type="button" onClick={() => setShowCount(!showCount)} className="text-xs font-semibold text-ember flex items-center gap-1">
             <Calculator className="w-3.5 h-3.5" aria-hidden /> {t.dcCountHelper}
           </button>
         </div>
-        <input id="dc-counted" className={`${input} ltr text-lg font-extrabold`} inputMode="decimal" value={counted} onChange={(e) => setCounted(e.target.value)} placeholder="0" />
+        <input id="dc-counted" className={`${input} ltr text-lg font-semibold`} inputMode="decimal" value={counted} onChange={(e) => setCounted(e.target.value)} placeholder="0" />
         {showCount && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
             {DENOMS[country].map((v) => (
               <label key={v} className="flex items-center gap-2 text-sm">
-                <span className="w-14 text-end font-bold ltr">{v}</span>
+                <span className="w-14 text-end font-semibold ltr">{v}</span>
                 <span aria-hidden>×</span>
                 <input
                   className="w-16 px-2 py-1 rounded-lg border border-line text-sm ltr"
@@ -106,33 +106,33 @@ export function DayCloseForm({ t, day, country, currency, cashSales }: { t: Dict
       </div>
 
       <label className="block space-y-1">
-        <span className="block text-xs font-bold text-stone-500">{t.dcNote}</span>
+        <span className="block text-xs font-semibold text-stone-500">{t.dcNote}</span>
         <input className={input} value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} />
       </label>
 
       {counted.trim() !== "" && (
-        <p className={`text-sm font-bold ${diff === 0 ? "text-emerald-700" : diff > 0 ? "text-amber-700" : "text-red-700"}`}>
+        <p className={`text-sm font-semibold ${diff === 0 ? "text-emerald-700" : diff > 0 ? "text-amber-700" : "text-red-700"}`}>
           {t.dcExpected} <span className="ltr">{money(expected, currency)}</span> ·{" "}
           {diff === 0 ? t.dcBalanced : fmt(diff > 0 ? t.dcOver : t.dcShort, { amount: money(Math.abs(diff), currency) })}
         </p>
       )}
       {err && (
-        <p role="alert" className="text-sm font-bold text-red-700">
+        <p role="alert" className="text-sm font-semibold text-red-700">
           {err}
         </p>
       )}
       {confirm ? (
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-sm font-bold">{t.dcConfirm}</p>
-          <button type="button" onClick={submit} disabled={busy} className="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-bold disabled:opacity-60">
+          <p className="text-sm font-semibold">{t.dcConfirm}</p>
+          <button type="button" onClick={submit} disabled={busy} className="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold disabled:opacity-60">
             {t.dcCloseNow}
           </button>
-          <button type="button" onClick={() => setConfirm(false)} className="px-4 py-2 rounded-xl text-sm font-bold text-stone-600">
+          <button type="button" onClick={() => setConfirm(false)} className="px-4 py-2 rounded-xl text-sm font-semibold text-stone-600">
             {t.cancel}
           </button>
         </div>
       ) : (
-        <button type="button" disabled={!valid} onClick={() => setConfirm(true)} className="px-4 py-2.5 rounded-xl bg-ink text-white text-sm font-bold disabled:opacity-50">
+        <button type="button" disabled={!valid} onClick={() => setConfirm(true)} className="px-4 py-2.5 rounded-xl bg-ink text-white text-sm font-semibold disabled:opacity-50">
           {t.dcClose}
         </button>
       )}

@@ -16,22 +16,22 @@ export function SalesTaxSection({ t, s }: { t: Dict; s: SalesReport }) {
     [t.slTips, s.totals.tips, t.slTipsHelp],
     [t.slTotal, s.totals.total],
   ];
-  const th = "p-2 text-start text-xs font-bold text-stone-500";
+  const th = "p-2 text-start text-xs font-semibold text-stone-500";
   const td = "p-2";
   return (
     <section className="bg-white rounded-2xl border border-line p-4 space-y-4" aria-labelledby="sales-tax">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 id="sales-tax" className="font-extrabold">
+          <h2 id="sales-tax" className="font-semibold">
             {t.slTitle}
           </h2>
           <p className="text-xs text-stone-500 mt-0.5 max-w-2xl">{t.slSub}</p>
         </div>
         <div className="flex gap-2">
-          <a href={`/api/host/reports/export?type=sales&${qs}`} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-line hover:bg-stone-50">
+          <a href={`/api/host/reports/export?type=sales&${qs}`} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-line hover:bg-stone-50">
             <Download className="w-3.5 h-3.5" aria-hidden /> {t.slExportSales}
           </a>
-          <a href={`/api/host/reports/export?type=tax&${qs}`} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-line hover:bg-stone-50">
+          <a href={`/api/host/reports/export?type=tax&${qs}`} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-line hover:bg-stone-50">
             <Download className="w-3.5 h-3.5" aria-hidden /> {t.slExportTax}
           </a>
         </div>
@@ -40,8 +40,8 @@ export function SalesTaxSection({ t, s }: { t: Dict; s: SalesReport }) {
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
         {tiles.map(([label, v, help]) => (
           <div key={label} className="rounded-xl border border-line p-3" title={help}>
-            <p className="text-[11px] font-bold text-stone-500">{label}</p>
-            <p className="text-lg font-extrabold mt-0.5">{m(v)}</p>
+            <p className="text-[11px] font-semibold text-stone-500">{label}</p>
+            <p className="text-lg font-semibold mt-0.5">{m(v)}</p>
           </div>
         ))}
       </div>
@@ -54,7 +54,7 @@ export function SalesTaxSection({ t, s }: { t: Dict; s: SalesReport }) {
       ) : (
         <div className="grid lg:grid-cols-2 gap-4">
           <div className="overflow-x-auto">
-            <h3 className="text-sm font-extrabold mb-1">{t.slTaxTitle}</h3>
+            <h3 className="text-sm font-semibold mb-1">{t.slTaxTitle}</h3>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-line">
@@ -79,7 +79,7 @@ export function SalesTaxSection({ t, s }: { t: Dict; s: SalesReport }) {
                     </td>
                     <td className={td}>{x.cash ? d.pm_cash : t.slCardOther}</td>
                     <td className={`${td} text-end`}>{m(x.taxable)}</td>
-                    <td className={`${td} text-end font-bold`}>{m(x.amount)}</td>
+                    <td className={`${td} text-end font-semibold`}>{m(x.amount)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -88,7 +88,7 @@ export function SalesTaxSection({ t, s }: { t: Dict; s: SalesReport }) {
 
           <div className="space-y-4 overflow-x-auto">
             <div>
-              <h3 className="text-sm font-extrabold mb-1">{t.slByKind}</h3>
+              <h3 className="text-sm font-semibold mb-1">{t.slByKind}</h3>
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-line">
@@ -106,14 +106,14 @@ export function SalesTaxSection({ t, s }: { t: Dict; s: SalesReport }) {
                       <td className={`${td} text-end`}>{k.bills}</td>
                       <td className={`${td} text-end`}>{m(k.net)}</td>
                       <td className={`${td} text-end`}>{m(k.tax)}</td>
-                      <td className={`${td} text-end font-bold`}>{m(k.total)}</td>
+                      <td className={`${td} text-end font-semibold`}>{m(k.total)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             <div>
-              <h3 className="text-sm font-extrabold mb-1">{t.slByMethod}</h3>
+              <h3 className="text-sm font-semibold mb-1">{t.slByMethod}</h3>
               <table className="w-full text-sm">
                 <tbody>
                   {s.methods.map((x) => (
@@ -122,7 +122,7 @@ export function SalesTaxSection({ t, s }: { t: Dict; s: SalesReport }) {
                       <td className={`${td} text-end`}>
                         {x.bills} {t.slBillsShort}
                       </td>
-                      <td className={`${td} text-end font-bold`}>{m(x.total)}</td>
+                      <td className={`${td} text-end font-semibold`}>{m(x.total)}</td>
                     </tr>
                   ))}
                 </tbody>

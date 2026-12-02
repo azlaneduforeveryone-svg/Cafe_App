@@ -125,7 +125,7 @@ export function BillingView(p: BillingProps) {
   return (
     <main id="main" className="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-6 py-6 space-y-5">
       <div>
-        <h1 className="display text-2xl font-bold">{t.billTitle}</h1>
+        <h1 className="display text-2xl font-semibold">{t.billTitle}</h1>
         <p className="text-sm text-stone-500 mt-1">{t.billSub}</p>
       </div>
 
@@ -144,7 +144,7 @@ export function BillingView(p: BillingProps) {
       <section className={`rounded-2xl border p-4 sm:p-5 flex gap-3 ${status.cls}`}>
         {status.icon}
         <div>
-          <h2 className="font-extrabold">{status.title}</h2>
+          <h2 className="font-semibold">{status.title}</h2>
           {status.body && <p className="text-sm text-stone-700 mt-0.5">{status.body}</p>}
         </div>
       </section>
@@ -152,9 +152,9 @@ export function BillingView(p: BillingProps) {
       {p.sub && p.sub.status !== "pending" && (
         <section className="bg-white rounded-2xl border border-line p-4 sm:p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-extrabold">{t.billSubStatus}</h2>
+            <h2 className="font-semibold">{t.billSubStatus}</h2>
             <span
-              className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+              className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
                 p.sub.status === "active" ? "bg-emerald-100 text-emerald-800" : p.sub.status === "past_due" ? "bg-amber-100 text-amber-900" : "bg-stone-100 text-stone-700"
               }`}
             >
@@ -170,7 +170,7 @@ export function BillingView(p: BillingProps) {
               {p.sub.cancelRequestedAt ? (
                 <div className="space-y-2">
                   <p className="text-sm text-stone-700">{fmt(t.billCancelRequested, { date: date(a.until) })}</p>
-                  <button type="button" disabled={busy} onClick={() => cancel(true)} className="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-line hover:bg-stone-50 disabled:opacity-60">
+                  <button type="button" disabled={busy} onClick={() => cancel(true)} className="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-line hover:bg-stone-50 disabled:opacity-60">
                     {t.billUndoCancel}
                   </button>
                 </div>
@@ -178,16 +178,16 @@ export function BillingView(p: BillingProps) {
                 <div className="space-y-2">
                   <p className="text-sm text-stone-700">{fmt(t.billCancelConfirm, { date: date(a.until) })}</p>
                   <div className="flex gap-2">
-                    <button type="button" disabled={busy} onClick={() => cancel(false)} className="px-3 py-2 rounded-xl text-xs font-bold bg-red-700 text-white hover:bg-red-800 disabled:opacity-60">
+                    <button type="button" disabled={busy} onClick={() => cancel(false)} className="px-3 py-2 rounded-xl text-xs font-semibold bg-red-700 text-white hover:bg-red-800 disabled:opacity-60">
                       {t.billCancelYes}
                     </button>
-                    <button type="button" onClick={() => setConfirmCancel(false)} className="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-line hover:bg-stone-50">
+                    <button type="button" onClick={() => setConfirmCancel(false)} className="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-line hover:bg-stone-50">
                       {t.cancel}
                     </button>
                   </div>
                 </div>
               ) : (
-                <button type="button" onClick={() => setConfirmCancel(true)} className="text-xs font-bold text-stone-500 hover:text-red-700 underline">
+                <button type="button" onClick={() => setConfirmCancel(true)} className="text-xs font-semibold text-stone-500 hover:text-red-700 underline">
                   {t.billCancel}
                 </button>
               )}
@@ -200,7 +200,7 @@ export function BillingView(p: BillingProps) {
         <section className="bg-ink text-cream rounded-2xl p-5 space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 className="text-lg font-extrabold text-white flex items-center gap-2">
+              <h2 className="text-lg font-semibold text-white flex items-center gap-2">
                 <Crown className="w-5 h-5 text-gold" aria-hidden />
                 {t.billPlanName}
               </h2>
@@ -214,7 +214,7 @@ export function BillingView(p: BillingProps) {
               </ul>
             </div>
             <p className="text-end">
-              <span className="block text-3xl font-extrabold text-gold ltr">{money(p.price.amount, p.price.currency)}</span>
+              <span className="block text-3xl font-semibold text-gold ltr">{money(p.price.amount, p.price.currency)}</span>
               <span className="text-xs text-stone-400">{t.billPerMonth}</span>
               {p.approx && <span className="block text-[11px] text-stone-400 ltr">{p.approx}</span>}
             </p>
@@ -229,7 +229,7 @@ export function BillingView(p: BillingProps) {
                 type="button"
                 disabled={busy}
                 onClick={subscribe}
-                className="w-full py-3 rounded-xl bg-ember hover:bg-ember-dark text-white text-sm font-extrabold flex items-center justify-center gap-2 disabled:opacity-60"
+                className="w-full py-3 rounded-xl bg-ember hover:bg-ember-dark text-white text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 {busy ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : <CreditCard className="w-4 h-4" aria-hidden />}
                 {t.billSubscribeCard}
@@ -238,12 +238,12 @@ export function BillingView(p: BillingProps) {
             </div>
           ) : (
             <div className="rounded-xl bg-ink-2 border border-stone-700 p-3.5 space-y-1">
-              <p className="font-bold text-sm text-white flex items-center gap-2">
+              <p className="font-semibold text-sm text-white flex items-center gap-2">
                 <Landmark className="w-4 h-4 text-gold" aria-hidden />
                 {p.paymentsLive ? t.billManualTitle : t.billSoonTitle}
               </p>
               <p className="text-xs text-stone-300">{p.paymentsLive ? t.billManualBody : t.billSoonBody}</p>
-              <p className="text-xs text-gold font-bold">
+              <p className="text-xs text-gold font-semibold">
                 {p.contact ? (
                   <>
                     {t.billContact.replace("{c}", "").trim()} <bdi dir="ltr">{p.contact}</bdi>
@@ -258,7 +258,7 @@ export function BillingView(p: BillingProps) {
       )}
 
       <section className="bg-white rounded-2xl border border-line p-4 sm:p-5">
-        <h2 className="font-extrabold flex items-center gap-2">
+        <h2 className="font-semibold flex items-center gap-2">
           <FileText className="w-4 h-4 text-stone-500" aria-hidden />
           {t.billInvoices}
         </h2>
@@ -286,7 +286,7 @@ export function BillingView(p: BillingProps) {
                     </td>
                     <td className="py-2 pe-3 text-end ltr">{money(i.total, i.currency)}</td>
                     <td className="py-2 text-end">
-                      <Link href={`/dashboard/billing/invoices/${i.id}`} className="text-xs font-bold text-ember hover:underline">
+                      <Link href={`/dashboard/billing/invoices/${i.id}`} className="text-xs font-semibold text-ember hover:underline">
                         {t.billView}
                       </Link>
                     </td>

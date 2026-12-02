@@ -38,7 +38,7 @@ export function StationsCard({ t, initial, onSaved }: { t: Dict; initial: Statio
 
   return (
     <section className="bg-white rounded-3xl border border-line shadow-sm p-5">
-      <h2 className="font-extrabold text-sm flex items-center gap-1.5">
+      <h2 className="font-semibold text-sm flex items-center gap-1.5">
         <ChefHat className="w-4 h-4 text-ember" aria-hidden />
         {t.stationsTitle}
       </h2>
@@ -57,20 +57,20 @@ export function StationsCard({ t, initial, onSaved }: { t: Dict; initial: Statio
       </div>
       <div className="flex flex-wrap items-center gap-2 mt-3">
         {rows.length === 0 ? (
-          <button type="button" onClick={() => setRows(presets)} className="px-3 py-2 rounded-xl bg-ink text-white text-xs font-bold inline-flex items-center gap-1">
+          <button type="button" onClick={() => setRows(presets)} className="px-3 py-2 rounded-xl bg-ink text-white text-xs font-semibold inline-flex items-center gap-1">
             <Plus className="w-4 h-4" aria-hidden />
             {t.stationsPresets}
           </button>
         ) : (
           rows.length < 8 && (
-            <button type="button" onClick={() => setRows((rs) => [...rs, { id: newId(), en: "", ar: "", ur: "" }])} className="px-3 py-2 rounded-xl bg-white border border-line text-xs font-bold inline-flex items-center gap-1 hover:bg-stone-50">
+            <button type="button" onClick={() => setRows((rs) => [...rs, { id: newId(), en: "", ar: "", ur: "" }])} className="px-3 py-2 rounded-xl bg-white border border-line text-xs font-semibold inline-flex items-center gap-1 hover:bg-stone-50">
               <Plus className="w-4 h-4" aria-hidden />
               {t.stationAdd}
             </button>
           )
         )}
         {dirty && (
-          <button type="button" disabled={busy} onClick={save} className="px-4 py-2 rounded-xl bg-ember text-white text-xs font-extrabold disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={save} className="px-4 py-2 rounded-xl bg-ember text-white text-xs font-semibold disabled:opacity-60">
             {busy ? t.saving : t.stationsSave}
           </button>
         )}

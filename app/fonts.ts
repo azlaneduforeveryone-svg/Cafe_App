@@ -70,19 +70,4 @@ export const nastaliq = localFont({
   preload: false,
 });
 
-/* Mono dashboard theme only (Phase 14a): Geist for text, Geist Mono for figures. Not preloaded, so
-   only staff who pick Mono download them. */
-export const geist = localFont({
-  src: [{ path: "./fonts/geist-latin-variable.woff2", weight: "100 900", style: "normal" }],
-  variable: "--ff-geist",
-  display: "swap",
-  preload: false,
-});
-export const geistMono = localFont({
-  src: [{ path: "./fonts/geist-mono-latin-variable.woff2", weight: "100 900", style: "normal" }],
-  variable: "--ff-geist-mono",
-  display: "swap",
-  preload: false,
-});
-
-export const fontVariables = [jakarta, playfair, plexArabic, amiri, gulzar, nastaliq, geist, geistMono].map((f) => f.variable).join(" ");
+export const fontVariables = [jakarta, playfair, plexArabic, amiri, gulzar, nastaliq].map((f) => f.variable).join(" ");

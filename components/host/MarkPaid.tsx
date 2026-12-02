@@ -19,7 +19,7 @@ export interface PaidExtras {
 export function BillStrip({ t, bill, currency }: { t: Dict; bill: BillSummary; currency: string }) {
   if (bill.status === "paid") {
     return (
-      <p className="flex flex-wrap items-center justify-between gap-1 px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-[11px] font-extrabold">
+      <p className="flex flex-wrap items-center justify-between gap-1 px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-[11px] font-semibold">
         <span className="flex items-center gap-1">
           <Check className="w-3 h-3" aria-hidden />
           {t.billPaidShort} <bdi dir="ltr">#{bill.receiptNo}</bdi>
@@ -38,8 +38,8 @@ export function BillStrip({ t, bill, currency }: { t: Dict; bill: BillSummary; c
     );
   }
   return (
-    <div className="px-2 py-1.5 rounded-lg bg-amber-100 text-amber-950 text-[11px] font-bold space-y-0.5">
-      <p className="flex items-center justify-between gap-1 font-extrabold">
+    <div className="px-2 py-1.5 rounded-lg bg-amber-100 text-amber-950 text-[11px] font-semibold space-y-0.5">
+      <p className="flex items-center justify-between gap-1 font-semibold">
         <span className="flex items-center gap-1">
           <Receipt className="w-3 h-3" aria-hidden />
           {t.billRequestedShort}
@@ -126,14 +126,14 @@ export function MarkPaidModal({
     <Modal title={title} onClose={onClose} closeLabel={t.close}>
       <div className="space-y-4">
         <div className="text-center">
-          <p className="text-xs font-bold text-stone-500">{t.billTotal}</p>
-          <p className="text-3xl font-extrabold ltr">{money(total, currency)}</p>
+          <p className="text-xs font-semibold text-stone-500">{t.billTotal}</p>
+          <p className="text-3xl font-semibold ltr">{money(total, currency)}</p>
           {bill && bill.splitWays > 1 && <p className="text-xs text-stone-600">{fmt(t.billEach, { n: bill.splitWays, amount: money(bill.perPerson, currency) })}</p>}
           {!bill && <p className="text-[11px] text-stone-500 mt-1">{t.markPaidNoRequest}</p>}
           {(!bill || method !== bill.method) && <p className="text-[11px] text-stone-500 mt-1">{t.markPaidRecalc}</p>}
         </div>
         <fieldset>
-          <legend className="text-xs font-extrabold text-stone-500 mb-2">{t.billMethod}</legend>
+          <legend className="text-xs font-semibold text-stone-500 mb-2">{t.billMethod}</legend>
           <div className="grid grid-cols-3 gap-2">
             {methods.map((m) => (
               <button
@@ -141,7 +141,7 @@ export function MarkPaidModal({
                 type="button"
                 aria-pressed={method === m}
                 onClick={() => setMethod(m)}
-                className={`py-2.5 px-1 rounded-xl text-xs font-extrabold border ${method === m ? "bg-ink text-white border-ink" : "bg-white border-line"}`}
+                className={`py-2.5 px-1 rounded-xl text-xs font-semibold border ${method === m ? "bg-ink text-white border-ink" : "bg-white border-line"}`}
               >
                 {methodLabel(t, m)}
               </button>
@@ -150,13 +150,13 @@ export function MarkPaidModal({
         </fieldset>
         {loyaltyOn && (
           <fieldset className="p-3 rounded-2xl bg-cream border border-line space-y-2">
-            <legend className="text-xs font-extrabold text-stone-500 px-1 flex items-center gap-1">
+            <legend className="text-xs font-semibold text-stone-500 px-1 flex items-center gap-1">
               <Gift className="w-3.5 h-3.5 text-ember" aria-hidden />
               {t.loyTitle}
             </legend>
             {guestPhone && !phone && (
               <p className="text-xs text-stone-700">
-                {t.loyGuestGave} <bdi dir="ltr" className="font-bold">{guestPhone}</bdi>
+                {t.loyGuestGave} <bdi dir="ltr" className="font-semibold">{guestPhone}</bdi>
               </p>
             )}
             <div className="flex gap-2">
@@ -174,7 +174,7 @@ export function MarkPaidModal({
                 <Search className="w-4 h-4" aria-hidden />
               </button>
             </div>
-            {lookupErr && <p role="alert" className="text-xs font-bold text-red-700">{t.loyBadPhone}</p>}
+            {lookupErr && <p role="alert" className="text-xs font-semibold text-red-700">{t.loyBadPhone}</p>}
             {looked && !member && !lookupErr && <p className="text-xs text-stone-600">{t.loyNewMember}</p>}
             {member && (
               <div className="space-y-2">
@@ -187,14 +187,14 @@ export function MarkPaidModal({
                 </p>
                 {member.rewards.some((w) => w.affordable) && (
                   <div className="space-y-1" role="radiogroup" aria-label={t.loyRedeem}>
-                    <p className="text-[11px] font-extrabold text-stone-500">{t.loyRedeem}</p>
+                    <p className="text-[11px] font-semibold text-stone-500">{t.loyRedeem}</p>
                     {[{ id: "", label: t.loyRedeemNone }, ...member.rewards.filter((w) => w.affordable).map((w) => ({ id: w.id, label: `${tr(w, "name", locale)} (${w.cost})` }))].map((o) => (
-                      <label key={o.id || "none"} className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-sm cursor-pointer ${rewardId === o.id ? "bg-white border-ink font-bold" : "border-line"}`}>
+                      <label key={o.id || "none"} className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-sm cursor-pointer ${rewardId === o.id ? "bg-white border-ink font-semibold" : "border-line"}`}>
                         <input type="radio" name="reward" checked={rewardId === o.id} onChange={() => setRewardId(o.id)} />
                         {o.label}
                       </label>
                     ))}
-                    {rewardId && <p className="text-[11px] text-amber-800 font-bold">{t.loyCheckName}</p>}
+                    {rewardId && <p className="text-[11px] text-amber-800 font-semibold">{t.loyCheckName}</p>}
                   </div>
                 )}
               </div>
@@ -210,7 +210,7 @@ export function MarkPaidModal({
             setBusy(false);
             if (ok) onClose();
           }}
-          className="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold disabled:opacity-60 flex items-center justify-center gap-2"
+          className="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-60 flex items-center justify-center gap-2"
         >
           <Check className="w-5 h-5" aria-hidden />
           {t.markPaidConfirm}
