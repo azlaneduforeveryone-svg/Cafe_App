@@ -339,7 +339,7 @@ function Heatmap({ t, locale, heat }: { t: Dict; locale: Locale; heat: Report["h
                       <div
                         title={tip}
                         className="w-6 h-6 rounded-[4px]"
-                        style={{ background: c ? `color-mix(in oklab, ${C_SEATED} ${Math.round(12 + share * 88)}%, white)` : "#f5f3ef" }}
+                        style={{ background: c ? `color-mix(in oklab, var(--color-ink) ${Math.round(10 + share * 80)}%, white)` : "#f5f3ef" }}
                       />
                     </td>
                   );
@@ -376,7 +376,7 @@ function Dishes({ t, locale, rep }: { t: Dict; locale: Locale; rep: Report }) {
                   <td className="py-2">
                     <p className="font-semibold leading-tight">{d.names[locale] || d.names.en}</p>
                     <div className="mt-1 h-1.5 rounded-full bg-stone-100 overflow-hidden">
-                      <div className="h-full rounded-full" style={{ width: `${share * 100}%`, background: C_SEATED }} />
+                      <div className="h-full rounded-full" style={{ width: `${share * 100}%`, background: "var(--color-stone-700)" }} />
                     </div>
                   </td>
                   <td className="py-2 text-end ltr">{d.qty}</td>

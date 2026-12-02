@@ -64,11 +64,11 @@ export function PaidSalesChart({ t, locale, s, today }: { t: Dict; locale: Local
       {total === 0 ? (
         <p className="mt-6 py-10 text-center text-sm text-stone-500">{t.psEmpty}</p>
       ) : (
-        <div className="mt-6">
+        <div className="mt-8">
           <div className="relative flex items-end gap-[2px] border-b border-stone-300" style={{ height: H }} dir="ltr">
             <div className="absolute inset-x-0 top-0 border-t border-dashed border-stone-200" aria-hidden />
             <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-stone-200" aria-hidden />
-            <span className="absolute -top-1 end-0 -translate-y-full text-[11px] text-stone-400 tabular-nums" aria-hidden>
+            <span className="absolute -top-1 start-0 -translate-y-full text-[11px] text-stone-400 tabular-nums" aria-hidden>
               {money(max, cur)}
             </span>
             {days.map((d) => {
@@ -98,7 +98,7 @@ export function PaidSalesChart({ t, locale, s, today }: { t: Dict; locale: Local
           </div>
           <div className="flex gap-[2px] mt-1" dir="ltr" aria-hidden>
             {days.map((d, i) => (
-              <span key={d.d} className={`flex-1 min-w-0 text-start text-[11px] whitespace-nowrap overflow-visible ${d.d === today ? "text-ember font-medium" : "text-stone-400"}`}>
+              <span key={d.d} className={`flex-1 min-w-0 text-center text-[11px] whitespace-nowrap overflow-visible ${d.d === today ? "text-ember font-medium" : "text-stone-400"}`}>
                 {d.d === today ? t.psToday : i % step === 0 ? axisDate(d.d) : ""}
               </span>
             ))}
