@@ -1,6 +1,7 @@
 import { HostTopBar } from "@/components/HostTopBar";
 import { LocaleRoot } from "@/components/LocaleRoot";
 import { ReportView } from "@/components/host/ReportView";
+import { PaidSalesChart } from "@/components/host/PaidSalesChart";
 import { SalesTaxSection } from "@/components/host/SalesTaxSection";
 import { requireStaff } from "@/lib/auth";
 import { dict } from "@/lib/i18n";
@@ -21,7 +22,12 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   return (
     <LocaleRoot locale={locale}>
       <HostTopBar t={t} locale={locale} restaurant={r} active="reports" />
-      <ReportView t={t} locale={locale} rep={rep} alerts={alerts} today={businessToday(r.country)} extra={<SalesTaxSection t={t} s={sales} />} />
+      <ReportView t={t} locale={locale} rep={rep} alerts={alerts} today={businessToday(r.country)} extra={
+          <>
+            <PaidSalesChart t={t} locale={locale} s={sales} today={businessToday(r.country)} />
+            <SalesTaxSection t={t} s={sales} />
+          </>
+        } />
     </LocaleRoot>
   );
 }

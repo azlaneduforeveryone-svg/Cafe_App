@@ -71,7 +71,7 @@ export interface FloorSnapshot {
   tables: FloorTable[];
   /** Waitlist parties that can be seated at a table. */
   waiting: { id: string; ticketNumber: number; name: string; partySize: number; status: string; hasPreOrder: boolean }[];
-  kpis: { activeTables: number; totalTables: number; ordersToday: number; revenueToday: number | null; ratingToday: number | null; ratingsToday: number };
+  kpis: { activeTables: number; totalTables: number; ordersToday: number; ordersYesterday: number; revenueToday: number | null; revenueYesterday: number | null; ratingToday: number | null; ratingsToday: number };
   wifi: { ssid: string; password: string };
 }
 export interface TableGuestSnapshot {
@@ -375,18 +375,23 @@ export interface Viewer {
 export async function floorSnapshot(r: Restaurant, viewer: Viewer): Promise<FloorSnapshot> {
   const db = adminClient();
   const since = new Date(Date.now() - SESSION_HOURS * 3_600_000).toISOString();
-  const [tables, sessions, alerts, today, waiting, rest] = await Promise.all([
+  const [tables, sessions, alerts, today, waiting, rest, paidRows] = await Promise.all([
     db.from("restaurant_tables").select("*").eq("restaurant_id", r.id).order("sort").order("table_number"),
     db.from("table_sessions").select("*").eq("restaurant_id", r.id).eq("kind", "table").is("closed_at", null).gte("opened_at", since),
     db.from("service_alerts").select("*").eq("restaurant_id", r.id).neq("status", "resolved").order("created_at"),
+    // Today and the same window yesterday (start of yesterday's business day to this time yesterday), for "vs yesterday".
     db
       .from("orders")
-      .select("status, total")
+      .select("created_at")
       .eq("restaurant_id", r.id)
       .eq("status", "accepted")
-      .gte("created_at", new Date(startOfBusinessDay(r)).toISOString()),
+      .gte("created_at", new Date(startOfBusinessDay(r) - DAY_MS).toISOString()),
     db.from("entries").select("id, ticket_number, name, party_size, status").eq("restaurant_id", r.id).in("status", ["waiting", "notified"]).order("joined_at"),
     db.from("restaurants").select("wifi_ssid, wifi_password").eq("id", r.id).single(),
+    // Paid bills are the money actually taken, so the floor's sales figure comes from them, not from orders.
+    can(viewer.role, "reports.view")
+      ? db.from("bills").select("total, paid_at").eq("restaurant_id", r.id).eq("status", "paid").gte("paid_at", new Date(startOfBusinessDay(r) - DAY_MS).toISOString())
+      : Promise.resolve({ data: null }),
   ]);
   const sess = (sessions.data ?? []) as SessionRow[];
   const sessIds = sess.map((s) => s.id);
@@ -431,7 +436,14 @@ export async function floorSnapshot(r: Restaurant, viewer: Viewer): Promise<Floo
       bill: s ? (bills.bySession.get(s.id) ?? null) : null,
     };
   });
-  const acc = (today.data ?? []) as { total: string | number }[];
+  const dayStart = startOfBusinessDay(r);
+  const nowMs = Date.now();
+  // "Yesterday" means yesterday's business day up to this same time, so a quiet morning is not compared with a full day.
+  const inToday = (iso: string | null) => !!iso && Date.parse(iso) >= dayStart;
+  const inYesterday = (iso: string | null) => !!iso && Date.parse(iso) >= dayStart - DAY_MS && Date.parse(iso) <= nowMs - DAY_MS;
+  const orderRows = (today.data ?? []) as { created_at: string }[];
+  const paid = (paidRows.data ?? null) as { total: string | number; paid_at: string | null }[] | null;
+  const sum = (rows: { total: string | number }[]) => Math.round(rows.reduce((t, b) => t + Number(b.total), 0) * 100) / 100;
   const wifiRow = rest.data as { wifi_ssid: string; wifi_password: string } | null;
   // "Waiters see only their tables": the manager's setting, applied here so other tables never reach the phone.
   const visible = viewer.role === "waiter" && r.waiterScope === "assigned" ? floor.filter((t) => t.staffId === viewer.userId) : floor;
@@ -461,15 +473,19 @@ export async function floorSnapshot(r: Restaurant, viewer: Viewer): Promise<Floo
     kpis: {
       activeTables: floor.filter((t) => t.session).length,
       totalTables: floor.length,
-      ordersToday: acc.length,
-      // Revenue is for the owner and manager only.
-      revenueToday: can(viewer.role, "reports.view") ? Math.round(acc.reduce((s, o) => s + Number(o.total), 0) * 100) / 100 : null,
+      ordersToday: orderRows.filter((o) => inToday(o.created_at)).length,
+      ordersYesterday: orderRows.filter((o) => inYesterday(o.created_at)).length,
+      // Paid sales are for the owner and manager only.
+      revenueToday: paid ? sum(paid.filter((b) => inToday(b.paid_at))) : null,
+      revenueYesterday: paid ? sum(paid.filter((b) => inYesterday(b.paid_at))) : null,
       ratingToday: rating.avg,
       ratingsToday: rating.count,
     },
     wifi: { ssid: wifiRow?.wifi_ssid ?? "", password: wifiRow?.wifi_password ?? "" },
   };
 }
+
+const DAY_MS = 86_400_000;
 
 export async function seatAtTable(r: Restaurant, tableId: string, entryId: unknown): Promise<Result> {
   if (!UUID.test(tableId) || typeof entryId !== "string" || !UUID.test(entryId)) return fail("not_found", 404);

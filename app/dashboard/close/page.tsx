@@ -31,7 +31,7 @@ export default async function DayClosePage({ searchParams }: { searchParams: Pro
   const row = (label: string, value: React.ReactNode, strong = false) => (
     <p className={`flex justify-between gap-3 ${strong ? "font-semibold" : ""}`}>
       <span>{label}</span>
-      {value}
+      <span className="font-mono tabular-nums">{value}</span>
     </p>
   );
   const diffText = (x: number) => (x === 0 ? t.dcBalanced : fmt(x > 0 ? t.dcOver : t.dcShort, { amount: money(Math.abs(x), cur) }));
@@ -57,38 +57,56 @@ export default async function DayClosePage({ searchParams }: { searchParams: Pro
           </form>
         </div>
 
-        <section className="bg-white rounded-2xl border border-line p-4 space-y-1.5 text-sm print:border-0 print:p-0">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <p className="font-semibold text-base">{restaurantName(restaurant, locale)}</p>
-              <p className="text-xs text-stone-500">
-                {c ? t.dcZReport : t.dcSoFar} · <span className="ltr">{v.day}</span>
-              </p>
-            </div>
-            {c && <PrintButton label={t.dcPrint} />}
+        {/* The till slip: reads like the paper slip a cashier hands over, figures in a fixed-width face, expected beside counted. */}
+        <section className="mx-auto w-full max-w-md bg-white rounded-xl border border-line shadow-sm text-sm print:border-0 print:shadow-none print:max-w-none">
+          <div className="px-5 pt-5 pb-3 text-center border-b border-dashed border-stone-300">
+            <p className="font-semibold text-base">{restaurantName(restaurant, locale)}</p>
+            <p className="text-xs text-stone-500 mt-0.5">
+              {c ? t.dcZReport : t.dcSoFar} · <span className="ltr font-mono">{v.day}</span>
+            </p>
           </div>
-          <div className="border-t border-dashed border-stone-300 pt-2 space-y-1">
+          <div className="px-5 py-3 space-y-1.5">
             {row(fmt(t.dcCashSales, { n: c ? c.cashBills : v.takings.cashBills }), m(c ? c.cashSales : v.takings.cashSales))}
             {row(t.dcCashTips, m(c ? c.cashTips : v.takings.cashTips))}
             {row(t.dcOtherSales, m(c ? c.otherSales : v.takings.otherSales))}
+            {c && row(t.dcFloat, m(c.openingFloat))}
+            {c && row(`${t.dcPaidOut}${c.paidOutNote ? ` (${c.paidOutNote})` : ""}`, m(c.paidOut))}
           </div>
           {c && (
-            <div className="border-t border-dashed border-stone-300 pt-2 space-y-1">
-              {row(t.dcFloat, m(c.openingFloat))}
-              {row(`${t.dcPaidOut}${c.paidOutNote ? ` (${c.paidOutNote})` : ""}`, m(c.paidOut))}
-              {row(t.dcExpected, m(c.expected), true)}
-              {row(t.dcCounted, m(c.counted), true)}
-              <p className={`font-semibold ${c.difference === 0 ? "text-emerald-700" : c.difference > 0 ? "text-amber-700" : "text-red-700"}`}>{diffText(c.difference)}</p>
-              {c.note && <p className="text-xs text-stone-600">{c.note}</p>}
-              <p className="text-xs text-stone-500">
-                {fmt(t.dcClosedBy, { name: c.closedBy })} · <span className="ltr">{new Date(c.closedAt).toLocaleString(locale === "en" ? "en-GB" : locale, { timeZone: tz, dateStyle: "medium", timeStyle: "short" })}</span>
-              </p>
-              {v.cashSinceClose !== 0 && (
-                <p role="alert" className="text-xs font-semibold text-red-700">
-                  {fmt(t.dcSinceClose, { amount: money(v.cashSinceClose, cur) })}
+            <>
+              <div className="grid grid-cols-2 border-y border-dashed border-stone-300">
+                <div className="px-5 py-3">
+                  <p className="text-xs text-stone-500">{t.dcExpected}</p>
+                  <p className="text-xl font-semibold font-mono tabular-nums mt-0.5">{m(c.expected)}</p>
+                </div>
+                <div className="px-5 py-3 border-s border-dashed border-stone-300">
+                  <p className="text-xs text-stone-500">{t.dcCounted}</p>
+                  <p className="text-xl font-semibold font-mono tabular-nums mt-0.5">{m(c.counted)}</p>
+                </div>
+              </div>
+              <div className="px-5 py-3 space-y-1.5">
+                <p
+                  className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-lg font-semibold ${
+                    c.difference === 0 ? "bg-emerald-50 text-emerald-800" : c.difference > 0 ? "bg-amber-50 text-amber-800" : "bg-red-50 text-red-800"
+                  }`}
+                >
+                  <span className={`w-2 h-2 rounded-full ${c.difference === 0 ? "bg-emerald-600" : c.difference > 0 ? "bg-amber-500" : "bg-red-600"}`} aria-hidden />
+                  {diffText(c.difference)}
                 </p>
-              )}
-            </div>
+                {c.note && <p className="text-xs text-stone-600">{c.note}</p>}
+                <p className="text-xs text-stone-500">
+                  {fmt(t.dcClosedBy, { name: c.closedBy })} · <span className="ltr">{new Date(c.closedAt).toLocaleString(locale === "en" ? "en-GB" : locale, { timeZone: tz, dateStyle: "medium", timeStyle: "short" })}</span>
+                </p>
+                {v.cashSinceClose !== 0 && (
+                  <p role="alert" className="text-xs font-semibold text-red-700">
+                    {fmt(t.dcSinceClose, { amount: money(v.cashSinceClose, cur) })}
+                  </p>
+                )}
+              </div>
+              <div className="no-print px-5 pb-4 flex justify-end">
+                <PrintButton label={t.dcPrint} />
+              </div>
+            </>
           )}
         </section>
 

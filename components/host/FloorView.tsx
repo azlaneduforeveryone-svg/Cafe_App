@@ -103,25 +103,38 @@ export function FloorView({ t, locale, initial }: { t: Dict; locale: Locale; ini
 
   return (
     <main id="main" className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-5">
-      {/* Shift header */}
-      <div className={`grid grid-cols-2 gap-3 ${data.kpis.revenueToday === null ? "lg:grid-cols-4" : "lg:grid-cols-5"}`}>
-        <Kpi label={t.kpiActiveTables} value={`${data.kpis.activeTables}/${data.kpis.totalTables}`} />
-        <Kpi label={t.kpiOrdersToday} value={String(data.kpis.ordersToday)} />
-        {data.kpis.revenueToday !== null && <Kpi label={t.kpiRevenueToday} value={money(data.kpis.revenueToday, data.currency)} />}
-        <Kpi label={t.kpiRatingToday} value={data.kpis.ratingToday === null ? "–" : `${data.kpis.ratingToday} / 5 (${data.kpis.ratingsToday})`} />
+      {/* Shift header: the page's actions on the title row, then one quiet strip of today's figures. */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-lg font-semibold text-ink">{t.floorNav}</h1>
         {may("tables.manage") && (
-        <div className="bg-white rounded-2xl border border-line p-3 flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => setManaging(true)} className="px-3 py-2 rounded-xl bg-ink text-white text-xs font-semibold inline-flex items-center gap-1.5">
-            <LayoutGrid className="w-4 h-4" aria-hidden />
-            {t.manageTables}
-          </button>
-          <Link href="/dashboard/floor/qr" className="px-3 py-2 rounded-xl bg-cream border border-line text-xs font-semibold inline-flex items-center gap-1.5">
-            <Printer className="w-4 h-4" aria-hidden />
-            {t.printQr}
-          </Link>
-        </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/dashboard/floor/qr" className="px-3 py-2 rounded-xl bg-white border border-line text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-stone-50 transition-colors">
+              <Printer className="w-4 h-4" aria-hidden />
+              {t.printQr}
+            </Link>
+            <button type="button" onClick={() => setManaging(true)} className="px-3 py-2 rounded-xl bg-ink text-white text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-ink-2 transition-colors">
+              <LayoutGrid className="w-4 h-4" aria-hidden />
+              {t.manageTables}
+            </button>
+          </div>
         )}
       </div>
+      <dl className={`grid grid-cols-2 gap-px bg-line rounded-2xl border border-line overflow-hidden ${data.kpis.revenueToday === null ? "lg:grid-cols-3" : "lg:grid-cols-4"} [&>div:last-child:nth-child(odd)]:col-span-2 lg:[&>div:last-child:nth-child(odd)]:col-span-1`}>
+        <Kpi label={t.kpiActiveTables} value={`${data.kpis.activeTables}/${data.kpis.totalTables}`} />
+        <Kpi label={t.kpiOrdersToday} value={String(data.kpis.ordersToday)} note={fmt(t.vsYesterday, { n: String(data.kpis.ordersYesterday) })} />
+        {data.kpis.revenueToday !== null && (
+          <Kpi
+            label={t.kpiPaidToday}
+            value={money(data.kpis.revenueToday, data.currency)}
+            note={fmt(t.vsYesterday, { n: money(data.kpis.revenueYesterday ?? 0, data.currency) })}
+          />
+        )}
+        <Kpi
+          label={t.kpiRatingToday}
+          value={data.kpis.ratingToday === null ? "-" : `${data.kpis.ratingToday} / 5`}
+          note={data.kpis.ratingToday === null ? undefined : fmt(t.ratingsCount, { n: String(data.kpis.ratingsToday) })}
+        />
+      </dl>
 
       <KitchenAlerts t={t} items={data.inbox} onDone={() => void refresh()} />
 
@@ -304,11 +317,12 @@ export function FloorView({ t, locale, initial }: { t: Dict; locale: Locale; ini
   );
 }
 
-function Kpi({ label, value }: { label: string; value: string }) {
+function Kpi({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="bg-white rounded-2xl border border-line p-3">
-      <p className="text-[11px] font-semibold text-stone-500">{label}</p>
-      <p className="text-2xl font-semibold mt-0.5 ltr text-start">{value}</p>
+    <div className="bg-white px-4 py-3">
+      <dt className="text-xs font-medium text-stone-500">{label}</dt>
+      <dd className="text-2xl font-semibold mt-0.5 ltr text-start tabular-nums">{value}</dd>
+      {note && <dd className="text-xs text-stone-500 mt-0.5">{note}</dd>}
     </div>
   );
 }
