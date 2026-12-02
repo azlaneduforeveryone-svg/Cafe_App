@@ -6,7 +6,8 @@ import { createHash, randomBytes } from "node:crypto";
 import { logActivity } from "./activity";
 import type { StaffContext } from "./auth";
 import { siteOrigin } from "./locale";
-import { INVITABLE, canManageRole, homeFor, seatLimit, type Role } from "./permissions";
+import { INVITABLE, canManageRole, homeFor, type Role } from "./permissions";
+import { getPlan } from "./plans";
 import { adminClient } from "./supabase/admin";
 import { createClient } from "./supabase/server";
 
@@ -106,7 +107,9 @@ export async function listStaff(ctx: StaffContext): Promise<{ staff: StaffMember
     expiresAt: Date.parse(i.expires_at),
   }));
   const used = staff.filter((s) => s.role !== "owner").length + invites.length;
-  return { staff, invites, seats: { used, limit: seatLimit(ctx.restaurant.plan === "pro") } };
+  // Same rule as tp_seat_limit() in SQL: the plan's limit while the restaurant has access, otherwise 2.
+  const limit = ctx.restaurant.plan === "pro" ? (await getPlan(ctx.restaurant.planTier)).staffLimit : 2;
+  return { staff, invites, seats: { used, limit } };
 }
 
 const clean = (v: unknown, max: number) => cleanName(v, max);

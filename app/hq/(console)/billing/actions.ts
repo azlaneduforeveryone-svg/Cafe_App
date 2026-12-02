@@ -18,6 +18,7 @@ export async function manualPaymentAction(f: FormData) {
     currency: str(f, "currency").toUpperCase(),
     method: str(f, "method") || "bank_transfer",
     note: str(f, "note"),
+    plan: str(f, "plan"),
   };
   const res = await recordManualPayment(input);
   await logHq(hq, res.ok ? "manual_payment" : "manual_payment_failed", { type: "restaurant", id: input.slug }, { ...input, invoice: res.ok ? res.value.number : null, error: res.ok ? null : res.error });

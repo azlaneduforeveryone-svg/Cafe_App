@@ -28,7 +28,7 @@ export default async function LoyaltyPage() {
         t={t}
         locale={locale}
         owner={owner}
-        isPro={restaurant.plan === "pro"}
+        isPro={!restaurant.locked}
         currency={currencyOf(restaurant)}
         settings={restaurant.loyalty}
         initialRewards={rewards}

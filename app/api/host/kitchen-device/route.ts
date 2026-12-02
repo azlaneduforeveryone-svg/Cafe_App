@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { fail, json, readBody, withStaff } from "@/lib/api";
+import { fail, json, readBody, withStaff, withStaffWrite } from "@/lib/api";
 import { logActivity } from "@/lib/activity";
 import { DEVICE_COOKIE, createDevice, deviceCookieOptions, listDevices, revokeDevice } from "@/lib/kitchenDevice";
 import { siteOrigin } from "@/lib/locale";
@@ -14,7 +14,7 @@ export async function GET() {
  * out on this browser, so nobody in the kitchen can reach the dashboard from it.
  */
 export async function POST(req: Request) {
-  return withStaff("kitchen.device", async (ctx) => {
+  return withStaffWrite("kitchen.device", async (ctx) => {
     const b = await readBody(req);
     const res = await createDevice(ctx, b.name);
     if (!res.ok) return fail(res.error, res.error === "too_many" ? 409 : 500);
@@ -28,7 +28,7 @@ export async function POST(req: Request) {
 
 /** ?id= switch a kitchen display off (e.g. a lost tablet). */
 export async function DELETE(req: Request) {
-  return withStaff("kitchen.device", async (ctx) => {
+  return withStaffWrite("kitchen.device", async (ctx) => {
     const ok = await revokeDevice(ctx, new URL(req.url).searchParams.get("id") ?? "");
     if (ok) await logActivity(ctx, "settings_changed", "kitchen_display_off");
     return ok ? json({ ok: true }) : fail("not_found", 404);

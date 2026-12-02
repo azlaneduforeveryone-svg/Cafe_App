@@ -1,6 +1,6 @@
 import { fail, json, readBody } from "@/lib/api";
 import { guestCancelTableOrder, saveTableOrder } from "@/lib/menu";
-import { entryByToken } from "@/lib/queue";
+import { entryByToken, restaurantLocked } from "@/lib/queue";
 
 type Ctx = { params: Promise<{ token: string }> };
 
@@ -9,6 +9,7 @@ export async function PUT(req: Request, { params }: Ctx) {
   const { token } = await params;
   const entry = await entryByToken(token);
   if (!entry) return fail("not_found", 404);
+  if (await restaurantLocked(entry.restaurantId)) return fail("restaurant_locked", 403);
   const res = await saveTableOrder(entry, await readBody(req));
   return res.ok ? json({ ok: true }) : fail(res.error, res.status);
 }

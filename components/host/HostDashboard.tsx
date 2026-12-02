@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Bell, Check, ChevronDown, Crown, Footprints, LayoutList, Megaphone, MessageSquare, Phone, PhoneOff, Plus, QrCode, ShoppingBag, Users, UtensilsCrossed } from "lucide-react";
+import { Bell, Check, ChevronDown, Crown, Footprints, LayoutList, Megaphone, Phone, PhoneOff, Plus, QrCode, ShoppingBag, Users, UtensilsCrossed } from "lucide-react";
 import { Modal } from "@/components/Modal";
 import { BillStrip, MarkPaidModal, type PaidExtras } from "./MarkPaid";
 import { KitchenAlerts } from "./KitchenAlerts";
@@ -132,7 +132,6 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
   }
 
   const totalGuests = entries.reduce((s, e) => s + e.partySize, 0);
-  const atLimit = r.plan === "free" && r.alertsUsed >= r.freeLimit;
   const graceSec = r.gracePeriodMin * 60;
 
   return (
@@ -188,38 +187,12 @@ export function HostDashboard({ t, locale, initial, role }: { t: Dict; locale: L
             />
           ) : (
           <div className="bg-white rounded-3xl border border-line shadow-xl overflow-hidden">
-            <div className={`grid grid-cols-2 gap-3 p-4 bg-cream border-b border-line ${r.plan === "pro" ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
+            <div className="grid grid-cols-3 gap-3 p-4 bg-cream border-b border-line">
               <Kpi label={t.waitingParties} value={entries.length} />
               <Kpi label={t.totalGuests} value={totalGuests} accent />
               <Kpi label={t.avgWait} value={stats.avgWaitToday ?? "–"} unit={stats.avgWaitToday !== null ? t.min : undefined} />
-              {/* Pro is already shown in the top bar; only the free plan's alert count earns a card here. */}
-              {r.plan !== "pro" && (
-              <Link href="/dashboard/billing" className="bg-white p-3 rounded-2xl border border-gold/60 hover:bg-amber-50/50 text-start transition-colors">
-                <span className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1">
-                  <MessageSquare className="w-3 h-3" aria-hidden />
-                  {t.alertsUsed}
-                </span>
-                <span className="text-2xl font-semibold text-ink">
-                  <span className="ltr">{`${r.alertsUsed}/${r.freeLimit}`}</span>
-                </span>
-              </Link>
-              )}
             </div>
 
-            {r.plan === "free" && (
-              <div className={`px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2 text-xs ${atLimit ? "bg-red-50 border-red-200" : "bg-amber-50/80 border-gold/30"}`}>
-                <div className="flex items-center gap-2 flex-1 min-w-48">
-                  <AlertTriangle className={`w-4 h-4 shrink-0 ${atLimit ? "text-red-600" : "text-ember"}`} aria-hidden />
-                  <span className="font-semibold text-ink">{atLimit ? t.limitTitle : t.alertsUsed}</span>
-                  <div className="flex-1 h-1.5 rounded-full bg-stone-200 overflow-hidden max-w-40" aria-hidden>
-                    <div className={`h-full ${atLimit ? "bg-red-500" : "bg-ember"}`} style={{ width: `${Math.min(100, (r.alertsUsed / r.freeLimit) * 100)}%` }} />
-                  </div>
-                </div>
-                <Link href="/dashboard/billing" className="font-semibold text-ember hover:underline">
-                  {t.upgrade}
-                </Link>
-              </div>
-            )}
 
             <div className="p-4">
               <div className="flex items-center justify-between mb-3 gap-2">

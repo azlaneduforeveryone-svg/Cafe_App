@@ -37,6 +37,16 @@ export interface Restaurant {
   basePlan: Plan;
   proUntil: number | null;
   trialEndsAt: number | null;
+  /** Paid plan (Phase 15a): decides the staff limit. Trials and Pro-by-hand are "business". */
+  planTier: "starter" | "business";
+  /**
+   * Phase 15b: no free plan. After the trial ends there are 3 grace days with warning banners; then,
+   * unless paid or set to Pro by hand, the restaurant is read-only (staff can look, print old receipts,
+   * export reports and pay) and guests can't join or order. The demo never locks.
+   */
+  locked: boolean;
+  /** In the 3 grace days after the trial: when the lock starts. Otherwise null. */
+  lockAt: number | null;
   mealPeriods: MealPeriod[];
   stations: Station[];
   alertsUsed: number;

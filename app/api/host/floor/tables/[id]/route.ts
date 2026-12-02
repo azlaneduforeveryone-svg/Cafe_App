@@ -1,7 +1,7 @@
 import { adminClient } from "@/lib/supabase/admin";
 import { mayUseTable } from "@/lib/access";
 import { logActivity } from "@/lib/activity";
-import { fail, json, readBody, withStaff } from "@/lib/api";
+import { fail, json, readBody, withStaffWrite } from "@/lib/api";
 import { closeTable, deleteTable, openTable, rotateQr, seatAtTable, updateTable } from "@/lib/tables";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -10,7 +10,7 @@ type Ctx = { params: Promise<{ id: string }> };
 export async function PUT(req: Request, { params }: Ctx) {
   const { id } = await params;
   const body = await readBody(req);
-  return withStaff("tables.manage", async ({ restaurant }) => {
+  return withStaffWrite("tables.manage", async ({ restaurant }) => {
     const res = await updateTable(restaurant, id, body);
     return res.ok ? json({ ok: true }) : fail(res.error, res.status);
   });
@@ -18,7 +18,7 @@ export async function PUT(req: Request, { params }: Ctx) {
 
 export async function DELETE(_req: Request, { params }: Ctx) {
   const { id } = await params;
-  return withStaff("tables.manage", async ({ restaurant }) => {
+  return withStaffWrite("tables.manage", async ({ restaurant }) => {
     const res = await deleteTable(restaurant, id);
     return res.ok ? json({ ok: true }) : fail(res.error, res.status);
   });
@@ -29,7 +29,7 @@ export async function POST(req: Request, { params }: Ctx) {
   const { id } = await params;
   const body = await readBody(req);
   // New QR codes are a manager job; opening, closing and seating are floor work.
-  return withStaff(body.action === "rotate_qr" ? "tables.manage" : "floor.tables", async (ctx) => {
+  return withStaffWrite(body.action === "rotate_qr" ? "tables.manage" : "floor.tables", async (ctx) => {
     const { restaurant } = ctx;
     if (!(await mayUseTable(ctx, id))) return fail("not_your_table", 403);
     const res =

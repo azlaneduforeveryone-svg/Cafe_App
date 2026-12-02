@@ -1,10 +1,10 @@
-import { fail, json, readBody, withStaff } from "@/lib/api";
+import { fail, json, readBody, withStaffWrite } from "@/lib/api";
 import { updateContact, updateLegal } from "@/lib/business";
 
 /** Guest-facing phone and address (owner and manager). */
 export async function PUT(req: Request) {
   const body = await readBody(req);
-  return withStaff("settings.manage", async (ctx) => {
+  return withStaffWrite("settings.manage", async (ctx) => {
     const res = await updateContact(ctx, body);
     return res.ok ? json({ ok: true }) : fail(res.error, res.status);
   });
@@ -13,7 +13,7 @@ export async function PUT(req: Request) {
 /** Legal name, CR and VAT (owner only). */
 export async function PATCH(req: Request) {
   const body = await readBody(req);
-  return withStaff("business.legal", async (ctx) => {
+  return withStaffWrite("business.legal", async (ctx) => {
     const res = await updateLegal(ctx, body);
     return res.ok ? json({ ok: true }) : fail(res.error, res.status);
   });

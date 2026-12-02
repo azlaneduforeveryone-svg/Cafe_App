@@ -14,6 +14,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ tableId:
   const secret = new URL(req.url).searchParams.get("k") ?? "";
   const origin = await siteOrigin();
   const tr = await tableWithRestaurant(tableId);
+  // Locked restaurant (Phase 15b): don't open a table session; the restaurant page explains.
+  if (tr?.restaurant.locked) return NextResponse.redirect(`${origin}/r/${tr.restaurant.slug}`, { status: 303 });
   const scan = tr ? await scanTable(tableId, secret) : null;
   if (!tr || !scan) return NextResponse.redirect(`${origin}/table-not-found`, { status: 303 });
   // Staff-opened section and nobody seated here yet: ask the guest to wait for staff.

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, CheckCircle2, CreditCard, Crown, FileText, Landmark, Loader2 } from "lucide-react";
+import { AlertTriangle, Check, CreditCard, Crown, FileText, Landmark, Loader2 } from "lucide-react";
 import { fmt } from "@/lib/format";
 import type { Dict } from "@/lib/i18n";
 import { money } from "@/lib/pricing";
@@ -14,11 +14,17 @@ export interface BillingProps {
   locale: Locale;
   access: { kind: "paid" | "trial" | "comp" | "free"; until: number | null };
   trialEnded: boolean;
+  /** Phase 15b: read-only now, or the date the grace days end. */
+  locked: boolean;
+  lockAt: number | null;
   sub: { status: string; provider: "safepay" | "manual"; cancelRequestedAt: number | null; currentPeriodEnd: number | null } | null;
   invoices: { id: string; number: string; issuedAt: number; periodStart: number; periodEnd: number; total: number; currency: string }[];
-  price: { amount: number; currency: string };
-  /** "≈ SAR 81 · ≈ USD 22" for restaurants outside Pakistan (they are charged in PKR). */
-  approx?: string | null;
+  /** The two plans, Starter first. approx: "≈ SAR 40 · ≈ USD 11" for restaurants outside Pakistan. */
+  plans: { code: "starter" | "business"; price: number; currency: string; staffLimit: number; approx: string | null; canCheckout: boolean }[];
+  /** The plan the restaurant is on while it has access (trials count as Business). */
+  currentPlan: "starter" | "business" | null;
+  /** Staff besides the owner, to warn before choosing Starter. */
+  staffCount: number;
   taxNote: string | null;
   canPayOnline: boolean;
   /** False while Safepay is in test mode: show "online payment coming soon". */
@@ -32,6 +38,8 @@ export interface BillingProps {
 }
 
 const INTL: Record<Locale, string> = { en: "en-GB", ar: "ar", ur: "ur" };
+/** Every feature, in both plans (text keys pf1 to pf16). */
+const FEATURES = Array.from({ length: 16 }, (_, i) => `pf${i + 1}`);
 
 export function BillingView(p: BillingProps) {
   const { t, locale } = p;
@@ -78,11 +86,11 @@ export function BillingView(p: BillingProps) {
 
   const errText = (code: string) => d[`billErr_${code}`] ?? t.errorGeneric;
 
-  async function subscribe() {
+  async function subscribe(plan: "starter" | "business") {
     setBusy(true);
     setError("");
     try {
-      const res = await fetch("/api/host/billing/checkout", { method: "POST" });
+      const res = await fetch("/api/host/billing/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan }) });
       const j = (await res.json()) as { url?: string; error?: string };
       if (res.ok && j.url) {
         window.location.assign(j.url);
@@ -114,12 +122,10 @@ export function BillingView(p: BillingProps) {
     paid: { title: t.billStatusPaid, body: fmt(t.billPaidUntil, { date: date(a.until) }), cls: "bg-emerald-50 border-emerald-200", icon: <Crown className="w-5 h-5 text-emerald-700" aria-hidden /> },
     trial: { title: t.billStatusTrial, body: fmt(t.billTrialUntil, { date: date(a.until) }), cls: "bg-amber-50 border-amber-200", icon: <Crown className="w-5 h-5 text-amber-700" aria-hidden /> },
     comp: { title: t.billStatusComp, body: "", cls: "bg-emerald-50 border-emerald-200", icon: <Crown className="w-5 h-5 text-emerald-700" aria-hidden /> },
-    free: {
-      title: t.billStatusFree,
-      body: [p.trialEnded ? t.billTrialOver : "", fmt(t.billFreeBody, { limit: p.freeLimit })].filter(Boolean).join(" "),
-      cls: "bg-white border-line",
-      icon: <Crown className="w-5 h-5 text-stone-400" aria-hidden />,
-    },
+    // No free plan (Phase 15b): grace days after the trial, then read-only.
+    free: p.locked
+      ? { title: t.billStatusLocked, body: t.billLockedBody, cls: "bg-red-50 border-red-200", icon: <AlertTriangle className="w-5 h-5 text-red-700" aria-hidden /> }
+      : { title: t.billStatusGrace, body: fmt(t.billGraceBody, { date: date(p.lockAt) }), cls: "bg-amber-50 border-amber-200", icon: <AlertTriangle className="w-5 h-5 text-amber-700" aria-hidden /> },
   }[a.kind];
 
   return (
@@ -196,66 +202,89 @@ export function BillingView(p: BillingProps) {
         </section>
       )}
 
-      {showSubscribe && !waiting && (
-        <section className="bg-ink text-cream rounded-2xl p-5 space-y-4">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-                <Crown className="w-5 h-5 text-gold" aria-hidden />
-                {t.billPlanName}
-              </h2>
-              <ul className="mt-2 space-y-1 text-sm text-stone-300">
-                {[t.proF1, t.proF2, t.proF3, t.proF4].map((f) => (
-                  <li key={f} className="flex gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-gold shrink-0 mt-0.5" aria-hidden />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <p className="text-end">
-              <span className="block text-3xl font-semibold text-gold ltr">{money(p.price.amount, p.price.currency)}</span>
-              <span className="text-xs text-stone-400">{t.billPerMonth}</span>
-              {p.approx && <span className="block text-[11px] text-stone-400 ltr">{p.approx}</span>}
+      {/* The two plans. Same features; they differ only in staff. */}
+      <section aria-labelledby="plans-title" className="space-y-3">
+        <div>
+          <h2 id="plans-title" className="text-lg font-semibold">{t.planChoose}</h2>
+          <p className="text-sm text-stone-500 mt-0.5">{t.planChooseSub}</p>
+          {a.kind === "trial" && <p className="text-sm text-stone-700 mt-2">{t.planTrialNote}</p>}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {p.plans.map((pl) => {
+            const name = pl.code === "starter" ? t.planStarter : t.planBusiness;
+            const current = (a.kind === "paid" || a.kind === "comp") && p.currentPlan === pl.code;
+            const tooMany = pl.code === "starter" && p.staffCount > pl.staffLimit;
+            return (
+              <article key={pl.code} className={`rounded-2xl border p-5 flex flex-col gap-4 ${current ? "bg-white border-ink ring-1 ring-ink" : "bg-white border-line"}`}>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="text-base font-semibold flex items-center gap-2">
+                      {pl.code === "business" ? <Crown className="w-4 h-4 text-ember" aria-hidden /> : null}
+                      {name}
+                    </h3>
+                    <p className="text-sm text-stone-600 mt-0.5">{fmt(t.planStaff, { n: pl.staffLimit })}</p>
+                  </div>
+                  {current && <span className="px-2 py-0.5 rounded-md bg-ink text-white text-xs font-medium">{t.planCurrent}</span>}
+                </div>
+                <p>
+                  <span className="text-3xl font-semibold ltr tabular-nums">{money(pl.price, pl.currency)}</span>
+                  <span className="text-sm text-stone-500 ms-1">{t.billPerMonth}</span>
+                  {pl.approx && <span className="block text-xs text-stone-500 ltr mt-0.5">{pl.approx}</span>}
+                </p>
+                {showSubscribe && !waiting && p.isOwner && p.canPayOnline && pl.canCheckout && !current && (
+                  <div className="mt-auto space-y-1.5">
+                    <button
+                      type="button"
+                      disabled={busy || tooMany}
+                      onClick={() => subscribe(pl.code)}
+                      className={`w-full py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60 transition-colors ${
+                        pl.code === "business" ? "bg-ember hover:bg-ember-dark text-white" : "bg-ink hover:bg-ink-2 text-white"
+                      }`}
+                    >
+                      {busy ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : <CreditCard className="w-4 h-4" aria-hidden />}
+                      {fmt(t.planSubscribe, { plan: name })}
+                    </button>
+                    {tooMany && <p className="text-xs text-amber-800">{fmt(t.planTooManyStaff, { n: pl.staffLimit })}</p>}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+        {p.taxNote && <p className="text-xs text-stone-500">{p.taxNote}</p>}
+        {showSubscribe && !waiting && !p.isOwner && <p className="text-sm text-stone-600">{t.billOwnerOnly}</p>}
+        {showSubscribe && !waiting && p.isOwner && p.canPayOnline && <p className="text-xs text-stone-500">{t.billSafepayNote}</p>}
+        {showSubscribe && !waiting && p.isOwner && !p.canPayOnline && (
+          <div className="rounded-xl bg-white border border-line p-4 space-y-1">
+            <p className="font-semibold text-sm flex items-center gap-2">
+              <Landmark className="w-4 h-4 text-ember" aria-hidden />
+              {p.paymentsLive ? t.billManualTitle : t.billSoonTitle}
+            </p>
+            <p className="text-sm text-stone-600">{p.paymentsLive ? t.billManualBody : t.billSoonBody}</p>
+            <p className="text-sm font-semibold text-ember">
+              {p.contact ? (
+                <>
+                  {t.billContact.replace("{c}", "").trim()} <bdi dir="ltr">{p.contact}</bdi>
+                </>
+              ) : (
+                t.billNoContact
+              )}
             </p>
           </div>
-          {p.taxNote && <p className="text-[11px] text-stone-400">{p.taxNote}</p>}
+        )}
+      </section>
 
-          {!p.isOwner ? (
-            <p className="text-sm text-stone-300">{t.billOwnerOnly}</p>
-          ) : p.canPayOnline ? (
-            <div className="space-y-2">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={subscribe}
-                className="w-full py-3 rounded-xl bg-ember hover:bg-ember-dark text-white text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
-              >
-                {busy ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : <CreditCard className="w-4 h-4" aria-hidden />}
-                {t.billSubscribeCard}
-              </button>
-              <p className="text-[11px] text-stone-400">{t.billSafepayNote}</p>
-            </div>
-          ) : (
-            <div className="rounded-xl bg-ink-2 border border-stone-700 p-3.5 space-y-1">
-              <p className="font-semibold text-sm text-white flex items-center gap-2">
-                <Landmark className="w-4 h-4 text-gold" aria-hidden />
-                {p.paymentsLive ? t.billManualTitle : t.billSoonTitle}
-              </p>
-              <p className="text-xs text-stone-300">{p.paymentsLive ? t.billManualBody : t.billSoonBody}</p>
-              <p className="text-xs text-gold font-semibold">
-                {p.contact ? (
-                  <>
-                    {t.billContact.replace("{c}", "").trim()} <bdi dir="ltr">{p.contact}</bdi>
-                  </>
-                ) : (
-                  t.billNoContact
-                )}
-              </p>
-            </div>
-          )}
-        </section>
-      )}
+      <section aria-labelledby="included-title" className="bg-white rounded-2xl border border-line p-5">
+        <h2 id="included-title" className="font-semibold">{t.planIncluded}</h2>
+        <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2 text-sm text-stone-700">
+          {FEATURES.map((k) => (
+            <li key={k} className="flex gap-2">
+              <Check className="w-4 h-4 text-ember shrink-0 mt-0.5" aria-hidden />
+              {d[k]}
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section className="bg-white rounded-2xl border border-line p-4 sm:p-5">
         <h2 className="font-semibold flex items-center gap-2">

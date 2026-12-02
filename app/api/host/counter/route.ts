@@ -1,6 +1,6 @@
 import { mayUseTable } from "@/lib/access";
 import { logActivity } from "@/lib/activity";
-import { fail, json, readBody, withStaff } from "@/lib/api";
+import { fail, json, readBody, withStaff, withStaffWrite } from "@/lib/api";
 import { counterOrder, counterSnapshot } from "@/lib/counter";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ export async function GET() {
 /** Staff take an order: { target: "takeaway", name? } | { target: "session", sessionId } | { target: "table", tableId }, plus { items, note? }. */
 export async function POST(req: Request) {
   const body = await readBody(req);
-  return withStaff("orders.counter", async (ctx) => {
+  return withStaffWrite("orders.counter", async (ctx) => {
     // "Waiters see only their tables" also limits which tables they can order for.
     if (body.target === "table" && typeof body.tableId === "string" && !(await mayUseTable(ctx, body.tableId))) return fail("not_your_table", 403);
     const res = await counterOrder(ctx.restaurant, body);

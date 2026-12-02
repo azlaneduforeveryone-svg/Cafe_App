@@ -58,8 +58,6 @@ export function canManageRole(actor: Role, target: Role): boolean {
   return actor === "manager" && (target === "reception" || target === "waiter");
 }
 
-/** Staff seats besides the owner. */
-export const seatLimit = (isPro: boolean) => (isPro ? 20 : 2);
 
 /** The first screen each role lands on. */
 export function homeFor(role: Role): string {

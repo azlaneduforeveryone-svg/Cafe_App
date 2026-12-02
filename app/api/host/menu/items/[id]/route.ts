@@ -1,5 +1,5 @@
 import { logActivity } from "@/lib/activity";
-import { fail, json, readBody, withStaff } from "@/lib/api";
+import { fail, json, readBody, withStaffWrite } from "@/lib/api";
 import { adminClient } from "@/lib/supabase/admin";
 import { deleteItem, setItemStock, updateItem, type StockMode } from "@/lib/menu";
 
@@ -19,7 +19,7 @@ export async function PUT(req: Request, { params }: Ctx) {
   const keys = Object.keys(body);
   const stockOnly = keys.length === 1 && (MODES.includes(body.stock as StockMode) || typeof body.available === "boolean");
   // Sold out / back in stock is a kitchen job; changing a dish or its price is a manager's.
-  return withStaff(stockOnly ? "menu.stock" : "menu.edit", async (ctx) => {
+  return withStaffWrite(stockOnly ? "menu.stock" : "menu.edit", async (ctx) => {
     const { restaurant } = ctx;
     const { data: before } = await adminClient().from("menu_items").select("name_en, price").eq("id", id).eq("restaurant_id", restaurant.id).maybeSingle();
     const prev = before as { name_en: string; price: number | string } | null;
@@ -42,7 +42,7 @@ export async function PUT(req: Request, { params }: Ctx) {
 
 export async function DELETE(_req: Request, { params }: Ctx) {
   const { id } = await params;
-  return withStaff("menu.edit", async (ctx) => {
+  return withStaffWrite("menu.edit", async (ctx) => {
     const { restaurant } = ctx;
     const { data: before } = await adminClient().from("menu_items").select("name_en").eq("id", id).eq("restaurant_id", restaurant.id).maybeSingle();
     const res = await deleteItem(restaurant, id);

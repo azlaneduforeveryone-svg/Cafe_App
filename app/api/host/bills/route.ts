@@ -1,10 +1,10 @@
 import { logActivity } from "@/lib/activity";
-import { fail, json, readBody, withStaff } from "@/lib/api";
+import { fail, json, readBody, withStaffWrite } from "@/lib/api";
 import { markPaid } from "@/lib/bills";
 
 /** Staff confirm payment: { sessionId } for a table, or { entryId } for a seated ticket, plus optional { method }. */
 export async function POST(req: Request) {
-  return withStaff("bills.pay", async (ctx) => {
+  return withStaffWrite("bills.pay", async (ctx) => {
     const body = await readBody(req);
     const res = await markPaid(ctx.restaurant, body);
     if (res.ok) {

@@ -11,7 +11,7 @@ function navFor(hq: HqContext) {
   const items: { href: string; label: string }[] = [{ href: "/hq", label: "Overview" }];
   if (!hq.mfa) return items;
   if (hqCan(hq, "clients") || hqCan(hq, "subscriptions") || hqCan(hq, "account_help")) items.push({ href: "/hq/clients", label: "Clients" });
-  if (hqCan(hq, "subscriptions")) items.push({ href: "/hq/billing", label: "Billing" });
+  if (hqCan(hq, "subscriptions")) items.push({ href: "/hq/billing", label: "Billing" }, { href: "/hq/plans", label: "Plans" });
   if (hqCan(hq, "invoices")) items.push({ href: "/hq/invoices", label: "Invoices" });
   if (hqCan(hq, "finance")) items.push({ href: "/hq/finance", label: "Finance" });
   if (hq.owner) items.push({ href: "/hq/team", label: "Team" }, { href: "/hq/audit", label: "Audit log" });

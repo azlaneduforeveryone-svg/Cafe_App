@@ -31,3 +31,12 @@ export async function withStaff(permission: Permission | Permission[], handler: 
   if (!needed.some((p) => can(ctx.staff.role, p))) return fail("forbidden", 403);
   return handler(ctx);
 }
+
+/**
+ * withStaff for routes that change something (Phase 15b). When the restaurant is locked (trial over
+ * and the 3 grace days passed, not paid) the change is refused with 402 subscription_required.
+ * Staff can still read, print old receipts, export reports and pay (those routes use withStaff).
+ */
+export async function withStaffWrite(permission: Permission | Permission[], handler: (ctx: StaffContext) => Response | Promise<Response>) {
+  return withStaff(permission, (ctx) => (ctx.restaurant.locked ? fail("subscription_required", 402) : handler(ctx)));
+}

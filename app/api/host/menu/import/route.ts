@@ -1,5 +1,5 @@
 import { logActivity } from "@/lib/activity";
-import { fail, json, withStaff } from "@/lib/api";
+import { fail, json, withStaffWrite } from "@/lib/api";
 import { isDemoRestaurant } from "@/lib/demo";
 import { applyImport, MAX_FILE_BYTES, planImport, readUpload } from "@/lib/menuIO";
 
@@ -11,7 +11,7 @@ export const runtime = "nodejs";
  * Checking returns the counts and every row problem; saving refuses while any problem remains.
  */
 export async function POST(req: Request) {
-  return withStaff("menu.edit", async (ctx) => {
+  return withStaffWrite("menu.edit", async (ctx) => {
     if (isDemoRestaurant(ctx.restaurant)) return fail("demo_locked", 403);
     const form = await req.formData().catch(() => null);
     const file = form?.get("file");

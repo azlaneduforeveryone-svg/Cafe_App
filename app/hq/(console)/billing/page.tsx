@@ -2,7 +2,8 @@ import Link from "next/link";
 import { adminOverview, billingConfig, GRACE_DAYS } from "@/lib/billing";
 import { requireHq } from "@/lib/hq";
 import { siteOrigin } from "@/lib/locale";
-import { approxText, money, PLAN } from "@/lib/pricing";
+import { approxText, money } from "@/lib/pricing";
+import { getPlans } from "@/lib/plans";
 import { safepayConfig } from "@/lib/safepay";
 import {
   linkEventAction,
@@ -33,7 +34,7 @@ export default async function HqBillingPage({
 }) {
   await requireHq({ perm: "subscriptions" });
   const { msg } = await searchParams;
-  const data = await adminOverview();
+  const [data, plans] = await Promise.all([adminOverview(), getPlans()]);
   const sp = safepayConfig();
   const cfg = billingConfig();
   const origin = await siteOrigin();
@@ -69,8 +70,14 @@ export default async function HqBillingPage({
             </code>
           </li>
           <li>
-            Price: {money(PLAN.pro, PLAN.currency)} a month for every country, charged in PKR into the
-            Pakistani account ({approxText(PLAN.pro)}; edit PLAN in lib/pricing.ts). Grace after a paid period: {GRACE_DAYS} days.
+            Prices (charged in PKR into the Pakistani account, every country):{" "}
+            {plans.map((pl, i) => (
+              <span key={pl.code}>
+                {i > 0 && " · "}
+                {pl.code === "starter" ? "Starter" : "Business"} {money(pl.pricePKR, "PKR")} ({approxText(pl.pricePKR)})
+              </span>
+            ))}
+            . Change them on the <Link href="/hq/plans" className="text-ember underline">Plans</Link> page. Grace after a paid period: {GRACE_DAYS} days.
           </li>
           <li>
             Invoices issued as <b>{cfg.seller.name}</b>
@@ -190,6 +197,12 @@ export default async function HqBillingPage({
               required
               className="w-full border border-line rounded-lg px-2 py-1.5"
             />
+          </Field>
+          <Field label="Plan">
+            <select name="plan" defaultValue="business" className="w-full border border-line rounded-lg px-2 py-1.5">
+              <option value="starter">Starter</option>
+              <option value="business">Business</option>
+            </select>
           </Field>
           <Field label="Months">
             <input

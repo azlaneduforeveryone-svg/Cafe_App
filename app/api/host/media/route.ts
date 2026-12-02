@@ -1,4 +1,4 @@
-import { fail, json, withStaff } from "@/lib/api";
+import { fail, json, withStaffWrite } from "@/lib/api";
 import { publicUrl, uploadImage } from "@/lib/media";
 import { setLogo } from "@/lib/menu";
 import { isDemoRestaurant } from "@/lib/demo";
@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   const file = form?.get("file");
   const kind = form?.get("kind") === "logo" ? "logo" : "item";
   if (!(file instanceof File)) return fail("no_file", 400);
-  return withStaff(kind === "logo" ? "settings.manage" : "menu.edit", async ({ restaurant }) => {
+  return withStaffWrite(kind === "logo" ? "settings.manage" : "menu.edit", async ({ restaurant }) => {
     // Shared demo login: no uploads, so nobody can put their own pictures on the public demo.
     if (isDemoRestaurant(restaurant)) return fail("demo_locked", 403);
     const up = await uploadImage(restaurant.id, kind, file);

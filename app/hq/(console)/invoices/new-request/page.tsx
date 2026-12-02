@@ -2,7 +2,7 @@ import Link from "next/link";
 import { NewRequestForm } from "@/components/hq/DocActions";
 import { requireHq } from "@/lib/hq";
 import { restaurantChoices, sellerBank } from "@/lib/hqInvoices";
-import { PLAN } from "@/lib/pricing";
+import { getPlan } from "@/lib/plans";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,9 @@ export const dynamic = "force-dynamic";
 export default async function NewRequestPage() {
   await requireHq({ perm: "invoices" });
   const restaurants = await restaurantChoices();
-  const prices = { PK: { pro: PLAN.pro, currency: PLAN.currency }, SA: { pro: PLAN.pro, currency: PLAN.currency } };
+  // Pre-fills the Business price; change the amount for a Starter restaurant.
+  const business = (await getPlan("business")).pricePKR;
+  const prices = { PK: { pro: business, currency: "PKR" }, SA: { pro: business, currency: "PKR" } };
   return (
     <div className="space-y-4">
       <Link href="/hq/invoices?tab=requests" className="text-xs font-bold text-ember hover:underline">

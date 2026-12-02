@@ -7,6 +7,7 @@ import { dict } from "@/lib/i18n";
 import { guestLocale } from "@/lib/locale";
 import { restaurantName } from "@/lib/format";
 import { getRestaurantBySlug, toPublic } from "@/lib/queue";
+import { GuestLocked } from "@/components/guest/GuestLocked";
 
 /** Shown after scanning a closed table in a staff-opened section (QA report SEC-08). */
 export default async function SeatWaitPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -16,6 +17,13 @@ export default async function SeatWaitPage({ params }: { params: Promise<{ slug:
   const locale = await guestLocale(r.country);
   const t = dict(locale);
   const p = toPublic(r);
+  if (r.locked) {
+    return (
+      <LocaleRoot locale={locale}>
+        <GuestLocked t={t} locale={locale} restaurant={p} />
+      </LocaleRoot>
+    );
+  }
   return (
     <LocaleRoot locale={locale}>
       <main id="main" className="flex-1 flex flex-col items-center justify-center text-center gap-4 p-8 bg-cream">

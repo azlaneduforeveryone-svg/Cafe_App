@@ -4,7 +4,7 @@ import { Brand } from "./Brand";
 import { LangSwitch } from "./LangSwitch";
 import { LogoutButton } from "./LogoutButton";
 import { HOST_COOKIE } from "@/lib/locale";
-import { FREE_LIMIT, alertsUsedNow, toPublic } from "@/lib/queue";
+import { toPublic } from "@/lib/queue";
 import { fmt, restaurantName } from "@/lib/format";
 import { showOurBrand } from "@/lib/whiteLabel";
 import { getStaff } from "@/lib/auth";
@@ -23,7 +23,6 @@ export async function HostTopBar({
   restaurant: Restaurant;
   active: "queue" | "floor" | "counter" | "receipts" | "close" | "kitchen" | "menu" | "loyalty" | "trivia" | "reports" | "staff" | "settings" | "plans";
 }) {
-  const alertsUsed = alertsUsedNow(restaurant);
   const role = (await getStaff())?.staff.role;
   const may = (p: Permission) => can(role, p);
   const all = [
@@ -42,12 +41,15 @@ export async function HostTopBar({
     { key: "plans", href: "/dashboard/billing", label: t.plans, Icon: Crown, perm: "billing.manage" },
   ] as const;
   const nav = all.filter((n) => may(n.perm));
-  const atLimit = restaurant.plan === "free" && alertsUsed >= FREE_LIMIT;
+  // No free plan (Phase 15b): after the trial, grace days with a warning, then read-only.
+  const atLimit = restaurant.plan === "free";
+  const lockDate = restaurant.lockAt ? new Date(restaurant.lockAt).toLocaleDateString(locale === "ar" ? "ar-SA-u-nu-latn" : locale === "ur" ? "ur-PK" : "en-GB", { day: "numeric", month: "short", timeZone: restaurant.country === "SA" ? "Asia/Riyadh" : "Asia/Karachi" }) : "";
   // On a free trial (not paid, not set to Pro by hand): show the days left, not "unlimited".
   const trialEnds = trialEnd(restaurant, locale);
   const logoUrl = toPublic(restaurant).logoUrl;
 
   return (
+    <>
     <header className="no-print sticky top-0 z-40 bg-ink text-cream border-b border-ink-2 shadow-lg">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
@@ -113,12 +115,7 @@ export async function HostTopBar({
                 t.proUnlimited
               )
             ) : (
-              <span>
-                <span className="ltr">
-                  {alertsUsed}/{FREE_LIMIT}
-                </span>{" "}
-                {t.alertsUsed}
-              </span>
+              <span>{restaurant.locked ? t.lockedBadge : t.graceBadge}</span>
             )}
           </Link>
           )}
@@ -127,6 +124,21 @@ export async function HostTopBar({
         </div>
       </div>
     </header>
+    {(restaurant.locked || restaurant.lockAt) && (
+      <div role="status" className={`no-print border-b text-sm ${restaurant.locked ? "bg-red-50 border-red-200 text-red-900" : "bg-amber-50 border-amber-200 text-amber-900"}`}>
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <p>{restaurant.locked ? t.lockedStaff : fmt(t.graceStaff, { date: lockDate })}</p>
+          {may("billing.manage") ? (
+            <Link href="/dashboard/billing" className="font-semibold underline whitespace-nowrap">
+              {t.lockedChoosePlan}
+            </Link>
+          ) : (
+            <span className="text-xs">{t.lockedAskOwner}</span>
+          )}
+        </div>
+      </div>
+    )}
+    </>
   );
 }
 

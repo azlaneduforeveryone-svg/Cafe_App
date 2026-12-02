@@ -28,7 +28,7 @@ export default async function StaffPage() {
         t={t}
         locale={locale}
         myRole={ctx.staff.role}
-        isPro={ctx.restaurant.plan === "pro"}
+        isPro={ctx.restaurant.plan === "pro" && ctx.restaurant.planTier === "business"}
         currency={currencyOf(ctx.restaurant)}
         waiterScope={ctx.restaurant.waiterScope}
         country={ctx.restaurant.country}

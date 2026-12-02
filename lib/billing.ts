@@ -1,7 +1,7 @@
 import "server-only";
 import crypto from "node:crypto";
 import type { StaffContext } from "./auth";
-import { PLAN } from "./pricing";
+import { getPlan, getPlans, isPlanCode, knownSafepayPlanIds, type PlanCode } from "./plans";
 import { broadcastChange } from "./realtime";
 import { checkoutUrl, fromMinor, getAuthToken, safepayConfig, stampToDate, subIdOf, verifySignature, type SafepayEvent } from "./safepay";
 import { adminClient } from "./supabase/admin";
@@ -26,6 +26,9 @@ const fail = (error: string, status: number) => ({ ok: false as const, error, st
 
 export const GRACE_DAYS = 3;
 export const PLAN_DESCRIPTION = "Table & Bell Pro, monthly";
+/** Invoice line for a plan (Phase 15a). */
+export const planDescription = (code: PlanCode, months = 1) =>
+  `Table & Bell ${code === "starter" ? "Starter" : "Business"}, ${months === 1 ? "monthly" : `${months} months`}`;
 
 /**
  * The tax on a new invoice: HQ's default sales tax code for the restaurant's country (Phase 11b);
@@ -51,9 +54,10 @@ export function billingConfig() {
   };
 }
 
-/** Every subscription is charged in PKR into the Pakistani account, whatever the restaurant's country. */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export const priceOf = (_c?: Country) => ({ amount: PLAN.pro, currency: PLAN.currency });
+/** A plan's price. Every subscription is charged in PKR into the Pakistani account, whatever the restaurant's country. */
+export async function priceOf(code: PlanCode) {
+  return { amount: (await getPlan(code)).pricePKR, currency: "PKR" };
+}
 
 /**
  * Card checkout only when Safepay takes real payments. In Safepay's test mode no restaurant is
@@ -94,6 +98,8 @@ interface SubRow {
   reference: string;
   provider_sub_id: string | null;
   provider_plan_id: string | null;
+  /** Phase 15a; missing on rows read before migration 0039. */
+  plan_tier?: string | null;
   customer_email: string;
   amount: string | number;
   currency: string;
@@ -245,10 +251,21 @@ const LIVE: SubStatus[] = ["active", "past_due", "paused"];
 // Checkout and cancellation (owner only)
 // ---------------------------------------------------------------------------
 
-export async function startCheckout(ctx: StaffContext, origin: string): Promise<Result<string>> {
+export async function startCheckout(ctx: StaffContext, origin: string, planCode: unknown): Promise<Result<string>> {
   const r = ctx.restaurant;
   if (ctx.staff.role !== "owner") return fail("owner_only", 403);
   if (!canPayOnline(r.country)) return fail("not_available", 400);
+  if (!isPlanCode(planCode)) return fail("bad_plan", 400);
+  const plan = await getPlan(planCode);
+  const cfg = safepayConfig();
+  // Business falls back to the SAFEPAY_PLAN_ID_PK server setting; Starter needs its own Safepay plan set in HQ.
+  const safepayPlanId = plan.safepayPlanId || (planCode === "business" ? cfg.planIdPK : "");
+  if (!safepayPlanId) return fail("not_available", 400);
+  // Moving to Starter must not leave more staff than Starter allows.
+  if (planCode === "starter") {
+    const { count } = await adminClient().from("staff").select("user_id", { count: "exact", head: true }).eq("restaurant_id", r.id).neq("role", "owner");
+    if ((count ?? 0) > plan.staffLimit) return fail("too_many_staff", 409);
+  }
 
   const current = await latestSubscription(r.id);
   // Still live (even with a cancellation requested): never start a second, parallel subscription.
@@ -258,14 +275,14 @@ export async function startCheckout(ctx: StaffContext, origin: string): Promise<
   // Older unfinished checkouts of this restaurant can't be matched to a payment any more.
   await db.from("subscriptions").update({ status: "abandoned", updated_at: new Date().toISOString() }).eq("restaurant_id", r.id).eq("status", "pending");
 
-  const cfg = safepayConfig();
-  const price = priceOf(r.country);
+  const price = { amount: plan.pricePKR, currency: "PKR" };
   const reference = `tp_${crypto.randomUUID()}`;
   const { error } = await db.from("subscriptions").insert({
     restaurant_id: r.id,
     provider: "safepay",
     reference,
-    provider_plan_id: cfg.planIdPK,
+    provider_plan_id: safepayPlanId,
+    plan_tier: planCode,
     customer_email: ctx.staff.email.toLowerCase(),
     amount: price.amount,
     currency: price.currency,
@@ -277,7 +294,7 @@ export async function startCheckout(ctx: StaffContext, origin: string): Promise<
     return {
       ok: true,
       value: checkoutUrl({
-        planId: cfg.planIdPK,
+        planId: safepayPlanId,
         token,
         redirectUrl: `${origin}/dashboard/billing?checkout=return`,
         cancelUrl: `${origin}/dashboard/billing?checkout=cancelled`,
@@ -383,7 +400,8 @@ async function handleSafepay(e: SafepayEvent): Promise<Outcome> {
   const type = e.type ?? "";
   if (!type.startsWith("subscription.")) return { result: "ignored", detail: "not a subscription event" };
   const cfg = safepayConfig();
-  if (e.data?.plan_id && cfg.planIdPK && e.data.plan_id !== cfg.planIdPK) {
+  const ours = await knownSafepayPlanIds(cfg.planIdPK);
+  if (e.data?.plan_id && ours.size > 0 && !ours.has(e.data.plan_id)) {
     return { result: "ignored", detail: `other plan ${e.data.plan_id}` };
   }
 
@@ -418,13 +436,15 @@ async function handleSafepay(e: SafepayEvent): Promise<Outcome> {
       p_period_start: start.toISOString(),
       p_period_end: end.toISOString(),
       p_method: "card",
-      p_description: PLAN_DESCRIPTION,
+      p_description: planDescription(isPlanCode(sub.plan_tier) ? sub.plan_tier : "business"),
       p_tax_rate: tax.rate,
       p_tax_label: tax.rate ? tax.label : "",
       p_seller: b.seller,
       p_grace_days: GRACE_DAYS,
       p_note: "",
     });
+    // The restaurant is now on the plan this subscription is for.
+    if (!error) await db.from("restaurants").update({ plan_tier: isPlanCode(sub.plan_tier) ? sub.plan_tier : "business" }).eq("id", sub.restaurant_id);
     if (error) return { result: "error", detail: error.message, subscriptionId: sub.id, restaurantId: sub.restaurant_id };
     if (tax.codeId) await db.from("invoices").update({ tax_code_id: tax.codeId }).eq("provider_txn_id", txn);
     if (e.data?.customer_email && !sub.customer_email) {
@@ -527,7 +547,8 @@ export async function adminOverview() {
 }
 
 /** Bank transfer or other offline payment: issues the invoice and extends Pro from today or from the current end. */
-export async function recordManualPayment(o: { slug: string; months: number; amount: number; currency: string; method: string; note: string }): Promise<Result<Invoice>> {
+export async function recordManualPayment(o: { slug: string; months: number; amount: number; currency: string; method: string; note: string; plan?: unknown }): Promise<Result<Invoice>> {
+  const planCode: PlanCode = isPlanCode(o.plan) ? o.plan : "business";
   const db = adminClient();
   const months = Math.round(o.months);
   if (!(months >= 1 && months <= 24) || !(o.amount >= 0) || !/^[A-Z]{3}$/.test(o.currency)) return fail("invalid", 400);
@@ -542,7 +563,7 @@ export async function recordManualPayment(o: { slug: string; months: number; amo
   const ref = `manual_${crypto.randomUUID()}`;
   const { data: sub, error } = await db
     .from("subscriptions")
-    .insert({ restaurant_id: r.id, provider: "manual", reference: ref, amount: o.amount, currency: o.currency })
+    .insert({ restaurant_id: r.id, provider: "manual", reference: ref, amount: o.amount, currency: o.currency, plan_tier: planCode })
     .select("id")
     .single();
   if (error || !sub) return fail("server_error", 500);
@@ -557,7 +578,7 @@ export async function recordManualPayment(o: { slug: string; months: number; amo
       p_period_start: start.toISOString(),
       p_period_end: end.toISOString(),
       p_method: o.method || "bank_transfer",
-      p_description: months === 1 ? PLAN_DESCRIPTION : `Table & Bell Pro, ${months} months`,
+      p_description: planDescription(planCode, months),
       p_tax_rate: tax.rate,
       p_tax_label: tax.rate ? tax.label : "",
       p_seller: b.seller,
@@ -574,6 +595,7 @@ export async function recordManualPayment(o: { slug: string; months: number; amo
   if (tax.codeId) await db.from("invoices").update({ tax_code_id: tax.codeId }).eq("id", (inv as InvoiceRow).id);
   // A manual payment doesn't renew by itself.
   await db.from("subscriptions").update({ status: "ended" }).eq("id", sub.id);
+  await db.from("restaurants").update({ plan_tier: planCode }).eq("id", r.id as string);
   await broadcastChange(r.id as string);
   return { ok: true, value: toInvoice(inv as InvoiceRow) };
 }
@@ -592,8 +614,12 @@ export async function linkEvent(eventId: string, slug: string): Promise<Result<O
   const { data: existing } = await db.from("subscriptions").select("id, restaurant_id").eq("provider_sub_id", subId).maybeSingle();
   if (existing && existing.restaurant_id !== r.id) return fail("subscription_belongs_to_another_restaurant", 409);
   if (!existing) {
-    const price = priceOf(r.country as Country);
+    // Which of our plans this Safepay plan id belongs to (Business if it is the server setting or unknown).
+    const matched = (await getPlans()).find((p) => p.safepayPlanId && p.safepayPlanId === e.data?.plan_id);
+    const planCode: PlanCode = matched?.code ?? "business";
+    const price = await priceOf(planCode);
     const { error } = await db.from("subscriptions").insert({
+      plan_tier: planCode,
       restaurant_id: r.id,
       provider: "safepay",
       reference: `tp_${crypto.randomUUID()}`,

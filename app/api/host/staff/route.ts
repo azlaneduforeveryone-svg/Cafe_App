@@ -1,4 +1,4 @@
-import { fail, json, readBody, withStaff } from "@/lib/api";
+import { fail, json, readBody, withStaff, withStaffWrite } from "@/lib/api";
 import { changeRole, createInvite, listStaff, removeStaff, revokeInvite, setReopenGrant, setWaiterScope } from "@/lib/staff";
 
 export async function GET() {
@@ -14,7 +14,7 @@ export async function GET() {
  * { action: "reopen_grant", userId, on: true | false }  (owner only: one-time 2-hour permission to reopen a day close)
  */
 export async function POST(req: Request) {
-  return withStaff("staff.manage", async (ctx) => {
+  return withStaffWrite("staff.manage", async (ctx) => {
     const b = await readBody(req);
     const res =
       b.action === "invite"

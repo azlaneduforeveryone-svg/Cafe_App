@@ -1,6 +1,6 @@
 import { mayUseTable, tableOfOrder } from "@/lib/access";
 import { logActivity } from "@/lib/activity";
-import { fail, json, readBody, withStaff } from "@/lib/api";
+import { fail, json, readBody, withStaffWrite } from "@/lib/api";
 import { can } from "@/lib/permissions";
 import { hostOrderAction, markServed } from "@/lib/menu";
 
@@ -9,7 +9,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
   const { action } = await readBody(req);
   if (action !== "accept" && action !== "cancel" && action !== "served") return fail("bad_action", 400);
-  return withStaff(["orders.pre", "orders.table", "orders.serve"], async (ctx) => {
+  return withStaffWrite(["orders.pre", "orders.table", "orders.serve"], async (ctx) => {
     const { restaurant } = ctx;
     const o = await tableOfOrder(ctx, id);
     if (!o) return fail("not_found", 404);

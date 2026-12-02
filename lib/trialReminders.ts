@@ -3,7 +3,9 @@ import { adminClient } from "./supabase/admin";
 import { esc, sendEmail } from "./email";
 import { DEMO_SLUG } from "./demo";
 import { PHONE_DOMAIN } from "./staff";
-import { PLAN, approxText, money } from "./pricing";
+import { approxText, money } from "./pricing";
+import { getPlans } from "./plans";
+import { LOCK_GRACE_DAYS } from "./queue";
 import { canPayOnline } from "./billing";
 import type { Country } from "./types";
 
@@ -11,7 +13,7 @@ import type { Country } from "./types";
  * Daily job (Vercel Cron, see vercel.json): emails restaurant owners about their free Pro trial.
  *   - 3 days before it ends
  *   - on the last day
- *   - once it has ended (they are now on the Free plan)
+ *   - once it has ended (3 grace days, then read-only until they subscribe; Phase 15b)
  * Paid restaurants, restaurants set to Pro by hand, the demo, and mobile-number logins are skipped.
  * Each step is claimed in the database before sending, so a step is never emailed twice.
  */
@@ -72,6 +74,7 @@ export async function runTrialReminders(now = Date.now()) {
   }
 
   const summary = { checked: 0, sent: 0, skipped: 0, failed: 0 };
+  const prices = await planPrices();
   for (const r of (data ?? []) as Row[]) {
     summary.checked++;
     const step = stepFor(r, now);
@@ -86,7 +89,7 @@ export async function runTrialReminders(now = Date.now()) {
     const { data: claimed } = await db.from("restaurants").update({ [col]: new Date(now).toISOString() }).eq("id", r.id).is(col, null).select("id").maybeSingle();
     if (!claimed) continue;
 
-    const mail = compose(step, r, now);
+    const mail = compose(step, r, now, prices);
     const res = await sendEmail({ to, ...mail });
     if (res.ok) summary.sent++;
     else {
@@ -103,35 +106,43 @@ export async function runTrialReminders(now = Date.now()) {
 // Email content
 // ---------------------------------------------------------------------------
 
-function compose(step: Step, r: Row, now: number) {
-  const price = `${money(PLAN.pro, PLAN.currency)}${r.country === "PK" ? "" : ` (${approxText(PLAN.pro)})`}`;
+type Prices = { starter: number; business: number };
+async function planPrices(): Promise<Prices> {
+  const plans = await getPlans();
+  return { starter: plans.find((p) => p.code === "starter")!.pricePKR, business: plans.find((p) => p.code === "business")!.pricePKR };
+}
+
+function compose(step: Step, r: Row, now: number, prices: Prices) {
+  const one = (pkr: number) => `${money(pkr, "PKR")}${r.country === "PK" ? "" : ` (${approxText(pkr)})`}`;
+  const price = `${one(prices.starter)} (Starter, owner + 5 staff) or ${one(prices.business)} (Business, owner + 20 staff)`;
   // Point owners to card checkout only when it takes real payments (not Safepay's test mode).
   const online = canPayOnline(r.country);
   const ends = new Date(r.trial_ends_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: r.country === "SA" ? "Asia/Riyadh" : "Asia/Karachi" });
   const days = Math.max(1, Math.ceil((Date.parse(r.trial_ends_at) - now) / DAY));
+  const lockOn = new Date(Date.parse(r.trial_ends_at) + LOCK_GRACE_DAYS * DAY).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: r.country === "SA" ? "Asia/Riyadh" : "Asia/Karachi" });
   const billing = `${SITE}/dashboard/billing`;
   const howToPay = online
-    ? `Subscribe from your Plans page for ${price} a month. You can cancel any time.`
-    : `Paid plans (Pro is ${price} a month) open soon. We will email you as soon as you can subscribe. Questions? Just reply to this email.`;
+    ? `Subscribe from your Plans page: ${price} a month. You can cancel any time.`
+    : `Paid plans (${price} a month) open soon. We will email you as soon as you can subscribe. Questions? Just reply to this email.`;
 
   const subject =
     step === "3d"
-      ? `Your Table & Bell Pro trial ends in ${days} days`
+      ? `Your Table & Bell trial ends in ${days} days`
       : step === "1d"
-        ? "Your Table & Bell Pro trial ends tomorrow"
-        : "Your Table & Bell Pro trial has ended";
+        ? "Your Table & Bell trial ends tomorrow"
+        : "Your Table & Bell trial has ended";
 
   const lead =
     step === "3d"
-      ? `Your free Pro trial for ${r.name} ends on ${ends}.`
+      ? `Your free trial for ${r.name} ends on ${ends}.`
       : step === "1d"
-        ? `Your free Pro trial for ${r.name} ends on ${ends}, in less than a day.`
-        : `Your free Pro trial for ${r.name} ended on ${ends}. Your restaurant is now on the Free plan, and nothing has been deleted.`;
+        ? `Your free trial for ${r.name} ends on ${ends}, in less than a day.`
+        : `Your free trial for ${r.name} ended on ${ends}. Everything keeps working until ${lockOn}. Nothing has been deleted.`;
 
   const keep =
     step === "ended"
-      ? "On the Free plan you keep the waitlist, menu, table ordering, floor and kitchen screens, with 150 buzzer alerts a month and up to 2 staff. Loyalty and unlimited alerts need Pro."
-      : "When the trial ends, your restaurant moves to the Free plan automatically. You keep the waitlist, menu, table ordering, floor and kitchen screens, with 150 buzzer alerts a month and up to 2 staff. Loyalty, unlimited alerts and up to 20 staff need Pro.";
+      ? `After ${lockOn} the restaurant becomes read-only until you subscribe: guests can't join the waitlist or order, and staff can't make changes. You can still view everything, print old receipts and export reports.`
+      : `There is no free plan. When the trial ends you have ${LOCK_GRACE_DAYS} more days, then the restaurant becomes read-only until you subscribe: guests can't join the waitlist or order, and staff can't make changes. Your data is kept.`;
 
   const button = online ? "Choose a plan" : "Open my plan";
   const text = [
@@ -181,8 +192,9 @@ You are receiving this because you own a Table &amp; Bell restaurant account.
 }
 
 /** For the preview route and tests: the email a given step would send, without sending it. */
-export function previewTrialEmail(step: Step, sample: { name: string; country: Country; endsInDays: number }) {
+export async function previewTrialEmail(step: Step, sample: { name: string; country: Country; endsInDays: number }) {
   const now = Date.now();
+  const prices = await planPrices();
   return compose(
     step,
     {
@@ -198,5 +210,6 @@ export function previewTrialEmail(step: Step, sample: { name: string; country: C
       trial_ended_email_at: null,
     },
     now,
+    prices,
   );
 }

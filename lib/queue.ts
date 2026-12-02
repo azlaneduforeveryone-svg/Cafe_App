@@ -28,6 +28,11 @@ import type {
 } from "./types";
 
 export const FREE_LIMIT = 150;
+/**
+ * Phase 15b: no free plan, so no monthly alert cap. Restaurants have every feature on a trial, in the
+ * grace days and on a paid plan; locked restaurants can't send alerts at all (staff writes are refused).
+ */
+const NO_ALERT_CAP = 1_000_000;
 const MAX_ACTIVE = 300;
 const ACTIVE = ["waiting", "notified"];
 
@@ -53,6 +58,7 @@ export interface RestaurantRow {
   plan: Plan;
   pro_until?: string | null;
   trial_ends_at?: string | null;
+  plan_tier?: string | null;
   alerts_used: number;
   alerts_period: string;
   next_ticket: number;
@@ -103,6 +109,16 @@ interface EntryRow {
 
 const ms = (t: string | null) => (t ? Date.parse(t) : null);
 
+/** Days after the trial ends before a restaurant that hasn't paid becomes read-only (Phase 15b). */
+export const LOCK_GRACE_DAYS = 3;
+
+/** Not paid, not Pro by hand, not on trial, and the grace days have passed. The demo never locks. */
+function lockOf(slug: string, isPro: boolean, trialEndsAt: number | null, now: number): { locked: boolean; lockAt: number | null } {
+  if (isPro || isDemoRestaurant({ slug })) return { locked: false, lockAt: null };
+  const lockAt = (trialEndsAt ?? 0) + LOCK_GRACE_DAYS * 86_400_000;
+  return lockAt > now ? { locked: false, lockAt } : { locked: true, lockAt: null };
+}
+
 export function toRestaurant(row: RestaurantRow): Restaurant {
   const proUntil = ms(row.pro_until ?? null);
   const trialEndsAt = ms(row.trial_ends_at ?? null);
@@ -126,6 +142,8 @@ export function toRestaurant(row: RestaurantRow): Restaurant {
     basePlan: row.plan,
     proUntil,
     trialEndsAt,
+    planTier: row.plan_tier === "starter" ? "starter" : "business",
+    ...lockOf(row.slug, isPro, trialEndsAt, now),
     alertsUsed: row.alerts_used,
     alertsPeriod: row.alerts_period,
     nextTicket: row.next_ticket,
@@ -202,6 +220,11 @@ export async function getRestaurantBySlug(slug: string): Promise<Restaurant | nu
   // A suspended restaurant is "not found" for guests and kitchen displays (Phase 10b).
   const { data } = await adminClient().from("restaurants").select("*").eq("slug", slug).is("suspended_at", null).maybeSingle();
   return data ? toRestaurant(data as RestaurantRow) : null;
+}
+
+/** Phase 15b: guests can't join or order while the restaurant is locked (trial over, not paid). */
+export async function restaurantLocked(id: string): Promise<boolean> {
+  return (await getRestaurantById(id))?.locked ?? false;
 }
 
 export async function getRestaurantById(id: string): Promise<Restaurant | null> {
@@ -532,7 +555,7 @@ export async function hostAction(r: Restaurant, entryId: string, action: HostAct
 
   if (action === "notify") {
     const { data, error } = await adminClient()
-      .rpc("tp_notify", { p_restaurant_id: r.id, p_entry_id: entryId, p_free_limit: FREE_LIMIT })
+      .rpc("tp_notify", { p_restaurant_id: r.id, p_entry_id: entryId, p_free_limit: NO_ALERT_CAP })
       .single();
     if (error) {
       const e = dbError(error.message);

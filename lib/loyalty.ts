@@ -174,7 +174,8 @@ const num = (v: unknown) => (typeof v === "number" ? v : typeof v === "string" &
 export async function saveLoyaltySettings(r: Restaurant, b: Record<string, unknown>): Promise<Result> {
   const mode = b.mode;
   if (mode !== "off" && mode !== "stamps" && mode !== "points") return fail("invalid", 400);
-  if (mode !== "off" && r.plan !== "pro") return fail("pro_required", 402);
+  // Every plan includes loyalty (Phase 15a); only a locked restaurant is refused, as for any change.
+  if (mode !== "off" && r.locked) return fail("subscription_required", 402);
   const stampsNeeded = Math.round(num(b.stampsNeeded));
   const stampMinSpend = num(b.stampMinSpend);
   const spendPerPoint = num(b.spendPerPoint);

@@ -1,5 +1,5 @@
 import { mayUseTable } from "@/lib/access";
-import { fail, json, readBody, withStaff } from "@/lib/api";
+import { fail, json, readBody, withStaffWrite } from "@/lib/api";
 import { adminClient } from "@/lib/supabase/admin";
 import { resolveAlert } from "@/lib/tables";
 
@@ -7,7 +7,7 @@ import { resolveAlert } from "@/lib/tables";
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { action } = await readBody(req);
-  return withStaff("floor.alerts", async (ctx) => {
+  return withStaffWrite("floor.alerts", async (ctx) => {
     const { restaurant } = ctx;
     const { data: a } = await adminClient().from("service_alerts").select("table_id").eq("id", id).eq("restaurant_id", restaurant.id).maybeSingle();
     if (!a) return fail("not_found", 404);

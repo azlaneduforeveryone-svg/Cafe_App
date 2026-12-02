@@ -11,6 +11,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
   const { slug } = await params;
   const r = await getRestaurantBySlug(slug);
   if (!r) return fail("not_found", 404);
+  if (r.locked) return fail("restaurant_locked", 403);
 
   // Already in line from this phone? Send them back to that ticket instead of making a new one.
   const jar = await cookies();

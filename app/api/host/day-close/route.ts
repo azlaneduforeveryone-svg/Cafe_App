@@ -1,12 +1,12 @@
 import { logActivity } from "@/lib/activity";
-import { fail, json, readBody, withStaff } from "@/lib/api";
+import { fail, json, readBody, withStaffWrite } from "@/lib/api";
 import { closeDay } from "@/lib/dayClose";
 import { isDemoRestaurant } from "@/lib/demo";
 
 /** { day, openingFloat, paidOut, paidOutNote, counted, note } closes the till for that business day. */
 export async function POST(req: Request) {
   const body = await readBody(req);
-  return withStaff("cash.close", async (ctx) => {
+  return withStaffWrite("cash.close", async (ctx) => {
     // A close is permanent; on the shared demo one visitor would lock the day for everyone after them.
     if (isDemoRestaurant(ctx.restaurant)) return fail("demo_locked", 403);
     const res = await closeDay(ctx.restaurant, ctx.staff, body);

@@ -3,6 +3,7 @@ import { LocaleRoot } from "@/components/LocaleRoot";
 import { GuestFrame } from "@/components/guest/GuestFrame";
 import { DemoLinks } from "@/components/guest/DemoLinks";
 import { JoinForm } from "@/components/guest/JoinForm";
+import { GuestLocked } from "@/components/guest/GuestLocked";
 import { RestaurantContact } from "@/components/guest/RestaurantContact";
 import { demoLinks } from "@/lib/demoLinks";
 import { dict } from "@/lib/i18n";
@@ -16,6 +17,13 @@ export default async function JoinPage({ params }: { params: Promise<{ slug: str
   const locale = await guestLocale(r.country);
   const t = dict(locale);
   const restaurant = toPublic(r);
+  if (r.locked) {
+    return (
+      <LocaleRoot locale={locale}>
+        <GuestLocked t={t} locale={locale} restaurant={restaurant} />
+      </LocaleRoot>
+    );
+  }
   const [{ eta, waiting }, demo] = await Promise.all([joinInfo(r), demoLinks(r)]);
 
   return (
