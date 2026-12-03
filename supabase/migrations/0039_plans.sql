@@ -17,6 +17,8 @@ create table if not exists public.hq_plans (
 );
 alter table public.hq_plans enable row level security;
 -- No policies: only the server (service role) reads or writes plans.
+revoke all on public.hq_plans from public, anon, authenticated;
+grant select, insert, update on public.hq_plans to service_role;
 
 insert into public.hq_plans (code, price_pkr, staff_limit, sort)
 values ('starter', 2999, 5, 1), ('business', 5499, 20, 2)

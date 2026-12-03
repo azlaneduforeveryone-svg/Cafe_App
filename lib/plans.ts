@@ -38,6 +38,8 @@ type Row = { code: string; price_pkr: string | number; staff_limit: number; safe
 export const getPlans = cache(async (): Promise<PlanInfo[]> => {
   const { data, error } = await adminClient().from("hq_plans").select("code, price_pkr, staff_limit, safepay_plan_id, updated_at, updated_by");
   const found = new Map<PlanCode, PlanInfo>();
+  // Falling back to the built-in prices hides problems, so say so in the server log.
+  if (error) console.error("[plans] could not read hq_plans, using built-in prices:", error.message);
   if (!error) {
     for (const r of (data ?? []) as Row[]) {
       if (!isPlanCode(r.code)) continue;
@@ -86,7 +88,10 @@ export async function updatePlan(
   const { error } = await adminClient()
     .from("hq_plans")
     .upsert({ code, price_pkr: price, staff_limit: limit, safepay_plan_id: planId, updated_at: new Date().toISOString(), updated_by: ctx.email });
-  if (error) return { ok: false, error: "server_error" };
+  if (error) {
+    console.error("[plans] could not save plan:", error.message);
+    return { ok: false, error: "server_error" };
+  }
   await logHq(ctx, "plan_updated", { type: "plan", id: code, label: code }, {
     price_pkr: { from: before.pricePKR, to: price },
     staff_limit: { from: before.staffLimit, to: limit },
