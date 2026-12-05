@@ -21,6 +21,7 @@ export function AuthForm({
   initialError,
   initialStep,
   next = "/dashboard",
+  hideSignupLink = false,
 }: {
   mode: "login" | "signup";
   t: Dict;
@@ -31,6 +32,8 @@ export function AuthForm({
   initialStep?: "code";
   /** Already checked on the server (dashboard pages only). */
   next?: string;
+  /** HQ login: employees never sign up a restaurant from here (QA 5 Dec: S2). */
+  hideSignupLink?: boolean;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -194,12 +197,14 @@ export function AuthForm({
         {busy ? "..." : mode === "signup" ? t.createAccount : t.signIn}
       </button>
 
+      {!hideSignupLink && (
       <p className="text-center text-sm text-stone-600">
         {mode === "signup" ? t.haveAccount : t.noAccount}{" "}
         <Link href={mode === "signup" ? "/login" : "/signup"} className="font-bold text-ember hover:underline">
           {mode === "signup" ? t.signIn : t.signup}
         </Link>
       </p>
+      )}
     </form>
   );
 }

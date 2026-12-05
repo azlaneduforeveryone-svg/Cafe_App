@@ -7,7 +7,7 @@ export function BrandIntro({ label }: { label: string }) {
     <div className="bg-[#1a1b20]">
       <div className="max-w-6xl mx-auto px-4 flex justify-center">
         <video
-          className="w-full max-w-[420px] aspect-video motion-reduce:hidden [mask-image:radial-gradient(ellipse_at_center,black_60%,transparent_100%)]"
+          className="w-full max-w-[280px] aspect-video motion-reduce:hidden [mask-image:radial-gradient(ellipse_at_center,black_60%,transparent_100%)]"
           autoPlay
           muted
           loop
@@ -20,7 +20,7 @@ export function BrandIntro({ label }: { label: string }) {
           <source src="/brand/logo-anim.mp4" type="video/mp4" />
         </video>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo-anim-poster.jpg" alt={label} className="hidden motion-reduce:block w-full max-w-[420px] aspect-video" />
+        <img src="/brand/logo-anim-poster.jpg" alt={label} className="hidden motion-reduce:block w-full max-w-[280px] aspect-video" />
       </div>
     </div>
   );

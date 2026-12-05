@@ -1,24 +1,66 @@
 import Link from "next/link";
-import { Bell, Clock, Globe, MessageCircle, QrCode, Smartphone, Sparkles, Timer, Users } from "lucide-react";
+import { Bell, Check, Clock, Globe, MessageCircle, QrCode, Smartphone, Sparkles, Timer, Users } from "lucide-react";
 import { Brand } from "@/components/Brand";
 import { BrandIntro } from "@/components/BrandIntro";
 import { LangSwitch } from "@/components/LangSwitch";
 import { LocaleRoot } from "@/components/LocaleRoot";
 import { getStaff } from "@/lib/auth";
 import { fmt } from "@/lib/format";
-import { dict } from "@/lib/i18n";
+import { dict, isLocale } from "@/lib/i18n";
 import { HOST_COOKIE, hostLocale } from "@/lib/locale";
-import { FREE_LIMIT, getRestaurantBySlug } from "@/lib/queue";
+import { getRestaurantBySlug } from "@/lib/queue";
 import { ContactEmails } from "@/components/ContactEmails";
 import { salesContact } from "@/lib/contact";
 import { DEMO_SLUG } from "@/lib/demo";
 import { LegalLinks } from "@/components/LegalLinks";
+import { CompanyInfo } from "@/components/CompanyInfo";
+import { COMPANY } from "@/lib/company";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+type Search = Promise<{ lang?: string }>;
 
-export default async function Landing() {
-  const locale = await hostLocale();
+/** Title and description in the page's language, with hreflang links so Google finds /?lang=ar and /?lang=ur (QA 5 Dec: U1). */
+export async function generateMetadata({ searchParams }: { searchParams: Search }): Promise<Metadata> {
+  const { lang } = await searchParams;
+  const locale = isLocale(lang) ? lang : await hostLocale();
+  const t = dict(locale);
+  const url = (l: string) => (l === "en" ? "/" : `/?lang=${l}`);
+  return {
+    title: { absolute: t.metaHomeTitle },
+    description: t.metaHomeDesc,
+    alternates: { canonical: url(locale), languages: { en: url("en"), ar: url("ar"), ur: url("ur"), "x-default": url("en") } },
+    openGraph: { title: t.metaHomeTitle, description: t.metaHomeDesc, locale: locale === "ar" ? "ar_SA" : locale === "ur" ? "ur_PK" : "en_US" },
+  };
+}
+
+/** Structured data for search engines: who runs the site and what the product is. */
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      name: COMPANY.legalName,
+      url: COMPANY.website,
+      email: COMPANY.email,
+      telephone: COMPANY.phone,
+      address: { "@type": "PostalAddress", streetAddress: COMPANY.address, addressLocality: "Islamabad", addressCountry: "PK" },
+      brand: { "@type": "Brand", name: "Table & Bell" },
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Table & Bell",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      url: COMPANY.website,
+      inLanguage: ["en", "ar", "ur"],
+      publisher: { "@type": "Organization", name: COMPANY.legalName },
+    },
+  ],
+};
+
+export default async function Landing({ searchParams }: { searchParams: Search }) {
+  const { lang } = await searchParams;
+  const locale = isLocale(lang) ? lang : await hostLocale();
   const t = dict(locale);
   const staff = await getStaff();
   const hasDemo = (await getRestaurantBySlug(DEMO_SLUG).catch(() => null)) !== null;
@@ -34,11 +76,16 @@ export default async function Landing() {
     { Icon: Globe, title: t.feat1Title, body: t.feat1Body },
     { Icon: Clock, title: t.feat2Title, body: t.feat2Body },
     { Icon: Users, title: t.feat3Title, body: t.feat3Body },
-    { Icon: Sparkles, title: t.feat4Title, body: fmt(t.feat4Body, { limit: FREE_LIMIT }) },
+    { Icon: Sparkles, title: t.feat4Title, body: t.feat4Body },
   ];
+
+  // The wider product, shown on the homepage too (QA 5 Dec: U2). Same texts as the Plans page list.
+  const d = t as unknown as Record<string, string>;
+  const more = ["pf2", "pf3", "pf4", "pf5", "pf6", "pf7", "pf8", "pf9"].map((k) => d[k]);
 
   return (
     <LocaleRoot locale={locale}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       {/* Company employees only; restaurants use "Log in" below. */}
       <div className="bg-black text-stone-400 text-[11px]">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 py-1 flex justify-end gap-1.5">
@@ -158,6 +205,18 @@ export default async function Landing() {
               </div>
             ))}
           </div>
+          <div className="mt-14">
+            <h2 className="display text-2xl sm:text-3xl font-bold">{t.moreTitle}</h2>
+            <p className="text-stone-600 mt-1 mb-6">{t.moreSub}</p>
+            <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-3 text-sm text-stone-700">
+              {more.map((line) => (
+                <li key={line} className="flex gap-2">
+                  <Check className="w-4 h-4 text-ember shrink-0 mt-0.5" aria-hidden />
+                  {line}
+                </li>
+              ))}
+            </ul>
+          </div>
           <div className="mt-10 p-6 rounded-3xl bg-ink text-cream flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <Timer className="w-6 h-6 text-gold" aria-hidden />
@@ -190,7 +249,10 @@ export default async function Landing() {
 
       <footer className="border-t border-line py-6 text-center text-xs text-stone-500">
         <LegalLinks t={t} />
-        <p className="mt-2">© {new Date().getFullYear()} Table &amp; Bell</p>
+        <CompanyInfo t={t} className="mt-3 max-w-3xl mx-auto px-4" />
+        <p className="mt-2">
+          © {new Date().getFullYear()} {COMPANY.legalName}
+        </p>
       </footer>
     </LocaleRoot>
   );

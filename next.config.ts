@@ -68,7 +68,7 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders },
       // App pages are private: keep them out of search engines.
       {
-        source: "/:area(dashboard|r|t|invite|admin|hq|kitchen-display|reset-password|table-not-found)/:path*",
+        source: "/:area(dashboard|r|t|invite|admin|hq|kitchen-display|reset-password|forgot-password|table-not-found|auth|suspended)/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
     ];

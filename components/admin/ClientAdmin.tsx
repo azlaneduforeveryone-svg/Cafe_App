@@ -90,7 +90,7 @@ export function ClientAdmin({ clients }: { clients: ClientRow[] }) {
       <form onSubmit={submit} className="bg-white border border-line rounded-2xl p-5 space-y-6">
         <div>
           <h2 className="text-lg font-extrabold">Create restaurant for a client</h2>
-          <p className="text-stone-500">The owner gets a one-time link (valid 7 days) to set a password. Their 14-day trial starts when they join.</p>
+          <p className="text-stone-500">The owner gets a one-time link (valid 7 days) to set a password. Their 15-day trial starts when they join.</p>
         </div>
 
         <Section title="Restaurant">

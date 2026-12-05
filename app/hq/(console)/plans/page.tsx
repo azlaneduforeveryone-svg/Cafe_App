@@ -35,7 +35,7 @@ export default async function HqPlansPage({ searchParams }: { searchParams: Prom
           <form key={p.code} action={savePlanAction} className="bg-white rounded-2xl border border-line p-5 space-y-3">
             <input type="hidden" name="code" value={p.code} />
             <div className="flex items-baseline justify-between gap-2">
-              <h2 className="text-lg font-semibold">{p.code === "starter" ? "Starter" : "Business"}</h2>
+              <h2 className="text-lg font-semibold">{p.code === "starter" ? "Starter" : "Pro"}</h2>
               <span className="text-sm text-stone-500">
                 {money(p.pricePKR, "PKR")} · {approxText(p.pricePKR)}
               </span>

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Brand } from "./Brand";
 import { LocaleRoot } from "./LocaleRoot";
 import { LEGAL_UI, UPDATED, type LegalText } from "@/lib/legal";
-import { LOCALES, LOCALE_LABELS } from "@/lib/i18n";
+import { LOCALES, LOCALE_LABELS, dict } from "@/lib/i18n";
+import { CompanyInfo } from "./CompanyInfo";
 import type { Locale } from "@/lib/types";
 
 /**
@@ -70,7 +71,8 @@ export function LegalDoc({ doc, locale, path }: { doc: LegalText; locale: Locale
           </section>
         ))}
       </main>
-      <footer className="border-t border-line py-6 text-center text-xs text-stone-500 flex items-center justify-center gap-3">
+      <footer className="border-t border-line py-6 text-center text-xs text-stone-500 space-y-3">
+        <div className="flex items-center justify-center gap-3">
         <Link href={`/privacy${q}`} className="hover:underline">
           {ui.privacy}
         </Link>
@@ -82,6 +84,8 @@ export function LegalDoc({ doc, locale, path }: { doc: LegalText; locale: Locale
         <Link href="/" className="hover:underline">
           {ui.home}
         </Link>
+        </div>
+        <CompanyInfo t={dict(locale)} className="max-w-3xl mx-auto px-4" />
       </footer>
     </LocaleRoot>
   );

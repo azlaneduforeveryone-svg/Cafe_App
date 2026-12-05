@@ -74,7 +74,7 @@ export default async function HqBillingPage({
             {plans.map((pl, i) => (
               <span key={pl.code}>
                 {i > 0 && " · "}
-                {pl.code === "starter" ? "Starter" : "Business"} {money(pl.pricePKR, "PKR")} ({approxText(pl.pricePKR)})
+                {pl.code === "starter" ? "Starter" : "Pro"} {money(pl.pricePKR, "PKR")} ({approxText(pl.pricePKR)})
               </span>
             ))}
             . Change them on the <Link href="/hq/plans" className="text-ember underline">Plans</Link> page. Grace after a paid period: {GRACE_DAYS} days.
@@ -201,7 +201,7 @@ export default async function HqBillingPage({
           <Field label="Plan">
             <select name="plan" defaultValue="business" className="w-full border border-line rounded-lg px-2 py-1.5">
               <option value="starter">Starter</option>
-              <option value="business">Business</option>
+              <option value="business">Pro</option>
             </select>
           </Field>
           <Field label="Months">

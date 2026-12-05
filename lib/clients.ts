@@ -11,7 +11,7 @@ export type AdminActor = { staff: { userId: string } };
 /**
  * Platform admin: set up a restaurant for a client and send the owner a one-time link.
  * The restaurant has no staff until the owner opens the link and sets a password;
- * the 14-day trial starts that day. One login still belongs to one restaurant only.
+ * the 15-day trial starts that day. One login still belongs to one restaurant only.
  */
 
 type Result<T = undefined> = { ok: true; value: T } | { ok: false; error: string };

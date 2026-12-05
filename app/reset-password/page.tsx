@@ -4,6 +4,9 @@ import { ResetForm } from "@/components/PasswordForms";
 import { createClient } from "@/lib/supabase/server";
 import { dict } from "@/lib/i18n";
 import { hostLocale } from "@/lib/locale";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Set a new password", robots: { index: false, follow: false } };
 
 /** Reached from the reset email link, which logs the user in first (see /auth/confirm). */
 export default async function ResetPasswordPage() {

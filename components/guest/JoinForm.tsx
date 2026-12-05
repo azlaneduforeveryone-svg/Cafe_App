@@ -3,13 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, Ticket } from "lucide-react";
+import { Bell, Minus, Plus, Ticket } from "lucide-react";
 import { unlockAudio } from "@/lib/chime";
 import { fmt } from "@/lib/format";
 import type { Dict } from "@/lib/i18n";
 import type { Locale, PublicRestaurant } from "@/lib/types";
 
 const SIZES = [1, 2, 3, 4, 5, 6, 7, 8];
+/** The server accepts up to 30 (lib/queue.ts joinQueue). */
+const MAX_PARTY = 30;
 export const ticketKey = (slug: string) => `tp_ticket_${slug}`;
 
 export function JoinForm({ t, locale, restaurant, eta, waiting }: { t: Dict; locale: Locale; restaurant: PublicRestaurant; eta: number; waiting: number }) {
@@ -119,16 +121,42 @@ export function JoinForm({ t, locale, restaurant, eta, waiting }: { t: Dict; loc
             <button
               type="button"
               key={n}
-              aria-pressed={partySize === n}
-              onClick={() => setPartySize(n)}
+              aria-pressed={n === 8 ? partySize >= 8 : partySize === n}
+              onClick={() => setPartySize(n === 8 ? Math.max(8, partySize) : n)}
               className={`py-2.5 rounded-xl text-sm font-extrabold border transition-all ${
-                partySize === n ? "bg-ink text-white border-ink shadow-sm" : "bg-white text-stone-700 border-line hover:border-stone-400"
+                (n === 8 ? partySize >= 8 : partySize === n) ? "bg-ink text-white border-ink shadow-sm" : "bg-white text-stone-700 border-line hover:border-stone-400"
               }`}
             >
               <span className="ltr">{n === 8 ? "8+" : n}</span>
             </button>
           ))}
         </div>
+        {/* Large groups give the exact number so the host can join tables (QA 5 Dec: B8). */}
+        {partySize >= 8 && (
+          <div className="mt-2 flex items-center justify-center gap-3">
+            <button
+              type="button"
+              aria-label={t.partyLess}
+              disabled={partySize <= 8}
+              onClick={() => setPartySize((n) => Math.max(8, n - 1))}
+              className="w-10 h-10 rounded-xl border border-line bg-white flex items-center justify-center disabled:opacity-40"
+            >
+              <Minus className="w-4 h-4" aria-hidden />
+            </button>
+            <span className="min-w-[3ch] text-center text-lg font-extrabold ltr tabular-nums" aria-live="polite">
+              {partySize}
+            </span>
+            <button
+              type="button"
+              aria-label={t.partyMore}
+              disabled={partySize >= MAX_PARTY}
+              onClick={() => setPartySize((n) => Math.min(MAX_PARTY, n + 1))}
+              className="w-10 h-10 rounded-xl border border-line bg-white flex items-center justify-center disabled:opacity-40"
+            >
+              <Plus className="w-4 h-4" aria-hidden />
+            </button>
+          </div>
+        )}
       </fieldset>
 
       {restaurant.sections.length > 1 && (

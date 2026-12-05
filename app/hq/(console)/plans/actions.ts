@@ -19,5 +19,5 @@ export async function savePlanAction(f: FormData) {
     bad_plan_id: "The Safepay plan id can't contain spaces.",
     server_error: "Couldn't save. Has migration 0039 been run?",
   };
-  redirect("/hq/plans?msg=" + encodeURIComponent(res.ok ? `Saved ${code === "starter" ? "Starter" : "Business"}. New checkouts use the new values.` : (text[res.error] ?? res.error)));
+  redirect("/hq/plans?msg=" + encodeURIComponent(res.ok ? `Saved ${code === "starter" ? "Starter" : "Pro"}. New checkouts use the new values.` : (text[res.error] ?? res.error)));
 }

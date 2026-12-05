@@ -15,23 +15,37 @@ import { getPlans } from "@/lib/plans";
 import { paymentsLive } from "@/lib/billing";
 import type { Country } from "@/lib/types";
 import { LegalLinks } from "@/components/LegalLinks";
+import { CompanyInfo } from "@/components/CompanyInfo";
+import { isLocale } from "@/lib/i18n";
+import { headers } from "next/headers";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Plans and pricing",
-  description: "Two plans, every feature in both: waitlist, QR ordering, floor, counter, kitchen, bills, day close and reports. 14-day free trial, no card needed.",
-  alternates: { canonical: "/pricing" },
-};
+type Search = Promise<{ region?: string; lang?: string }>;
 
+/** Title and description in the page's language, with hreflang links (QA 5 Dec: U1). */
+export async function generateMetadata({ searchParams }: { searchParams: Search }): Promise<Metadata> {
+  const { lang } = await searchParams;
+  const locale = isLocale(lang) ? lang : await hostLocale();
+  const t = dict(locale);
+  const url = (l: string) => (l === "en" ? "/pricing" : `/pricing?lang=${l}`);
+  return {
+    title: t.metaPricingTitle,
+    description: t.metaPricingDesc,
+    alternates: { canonical: url(locale), languages: { en: url("en"), ar: url("ar"), ur: url("ur"), "x-default": url("en") } },
+  };
+}
 
-export default async function PricingPage({ searchParams }: { searchParams: Promise<{ region?: string }> }) {
-  const { region: raw } = await searchParams;
+export default async function PricingPage({ searchParams }: { searchParams: Search }) {
+  const { region: raw, lang } = await searchParams;
   const q = typeof raw === "string" ? raw.toUpperCase() : undefined; // ?region=sa works too (QA report BUG-16)
-  const locale = await hostLocale();
+  const locale = isLocale(lang) ? lang : await hostLocale();
   const t = dict(locale);
   const live = paymentsLive();
   const ctx = await getStaff();
-  const region: Country = q === "SA" || q === "PK" ? q : ctx?.restaurant.country ?? (locale === "ar" ? "SA" : "PK");
+  // No ?region: the restaurant's own country, else the visitor's country as Vercel reports it (QA 5 Dec: B7).
+  const ipCountry = (await headers()).get("x-vercel-ip-country")?.toUpperCase();
+  const region: Country =
+    q === "SA" || q === "PK" ? q : ctx?.restaurant.country ?? (ipCountry === "SA" ? "SA" : ipCountry === "PK" ? "PK" : locale === "ar" ? "SA" : "PK");
   // Every plan is charged in PKR; other regions see an approximate local amount.
   const plans = await getPlans();
   const d = t as unknown as Record<string, string>;
@@ -48,7 +62,10 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
             <Brand name={t.brand} />
             <div className="flex items-center gap-2">
               <LangSwitch current={locale} cookie={HOST_COOKIE} />
-              <Link href="/signup" className="whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-xl bg-ember text-white text-xs font-extrabold">
+              <Link href="/login" className="whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-xl bg-ink-2 border border-stone-700 hover:bg-stone-800 text-white text-xs font-bold">
+                {t.login}
+              </Link>
+              <Link href="/signup" className="max-[420px]:hidden whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-xl bg-ember text-white text-xs font-extrabold">
                 {t.signup}
               </Link>
             </div>
@@ -96,17 +113,20 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
                 </div>
                 <p>
                   <span className="text-3xl font-semibold ltr tabular-nums">{money(pl.pricePKR, "PKR")}</span> <span className="text-sm text-stone-500">{t.perMonth}</span>
-                  {region !== "PK" && <span className="block text-xs text-stone-500 ltr mt-1">{approxText(pl.pricePKR)}</span>}
+                  {region !== "PK" && <span className="block text-base font-semibold text-ink ltr mt-1">{approxText(pl.pricePKR)}</span>}
                 </p>
                 <div className="mt-auto">
                   {ctx ? (
                     <Link href="/dashboard/billing" className={`block w-full py-3 rounded-xl text-white text-sm font-semibold text-center transition-colors ${pl.code === "business" ? "bg-ember hover:bg-ember-dark" : "bg-ink hover:bg-ink-2"}`}>
-                      {t.billSubscribeCta}
+                      {fmt(t.buyPlan, { plan: name })}
                     </Link>
                   ) : (
-                    <Link href="/signup" className={`block w-full py-3 rounded-xl text-white text-sm font-semibold text-center transition-colors ${pl.code === "business" ? "bg-ember hover:bg-ember-dark" : "bg-ink hover:bg-ink-2"}`}>
-                      {t.signup}
-                    </Link>
+                    <>
+                      {/* A new visitor needs an account first: signup starts the trial, then they buy from Billing. */}
+                      <Link href={`/signup?plan=${pl.code}`} className={`block w-full py-3 rounded-xl text-white text-sm font-semibold text-center transition-colors ${pl.code === "business" ? "bg-ember hover:bg-ember-dark" : "bg-ink hover:bg-ink-2"}`}>
+                        {fmt(t.buyPlan, { plan: name })}
+                      </Link>
+                    </>
                   )}
                 </div>
               </div>
@@ -154,8 +174,9 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
           </div>
         )}
       </main>
-      <footer className="border-t border-line py-6 text-center text-xs text-stone-500">
+      <footer className="border-t border-line py-6 text-center text-xs text-stone-500 space-y-3">
         <LegalLinks t={t} />
+        <CompanyInfo t={t} className="max-w-3xl mx-auto px-4" />
       </footer>
     </LocaleRoot>
   );

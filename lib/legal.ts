@@ -10,9 +10,9 @@ export type LegalSection = { h: string; p?: string[]; list?: string[] };
 export type LegalText = { title: string; intro: string; sections: LegalSection[] };
 
 export const UPDATED: Record<Locale, string> = {
-  en: "29 November 2026",
-  ar: "29 نوفمبر 2026",
-  ur: "29 نومبر 2026",
+  en: "5 December 2026",
+  ar: "5 ديسمبر 2026",
+  ur: "5 دسمبر 2026",
 };
 
 export const LEGAL_UI: Record<
@@ -58,6 +58,7 @@ export const PRIVACY: Record<Locale, LegalText> = {
         h: "Who we are and our role",
         p: [
           "Table & Bell (tableandbell.com) is software that restaurants use to run a digital waiting list, take orders at the table, and manage service.",
+          "Table & Bell is provided by Mahmood & Sons Technologies (Private) Limited, a company registered in Pakistan (SECP CUIN 0369490, FBR NTN K733022, PSEB registration Z-25-23860/26), with its registered office at Double Flat, 2nd Floor, Satti Plaza, Gul Ahmed Block, Phase 4-C (C11-4), Ghauri Town, Islamabad, Pakistan. In this policy, \"we\" and \"us\" mean that company.",
           "For information about guests, the restaurant you are visiting decides why and how it is used, and Table & Bell processes it on the restaurant's behalf. For information about restaurant owners and staff accounts, Table & Bell is responsible for it.",
         ],
       },
@@ -103,7 +104,7 @@ export const PRIVACY: Record<Locale, LegalText> = {
         p: [
           "Guest information is shown only to the staff of the restaurant you visit. Each restaurant's information is kept separate from every other restaurant.",
           "We use trusted service providers to run Table & Bell: Supabase (database and login), Vercel (hosting), Resend (system emails), Zoho (company email) and Safepay (subscription payments). They may process information only to provide their service to us and must protect it.",
-          "Our providers keep data in secure, professionally run data centres. Details of where data is stored are available on request.",
+          "Our providers keep data in secure, professionally run data centres. Information may be stored and processed in a country other than your own; we choose providers that protect it to a high standard, and we transfer personal information across borders only as the data protection laws that apply to you allow. Details of where data is stored are available on request.",
           "We may disclose information if the law requires it, or to protect the safety of people or the security of the service.",
         ],
       },
@@ -158,6 +159,7 @@ export const PRIVACY: Record<Locale, LegalText> = {
         h: "من نحن ودورنا",
         p: [
           "Table & Bell (tableandbell.com) برنامج تستخدمه المطاعم لإدارة قائمة انتظار رقمية، واستقبال الطلبات من الطاولة، وإدارة الخدمة.",
+          "تقدّم خدمة Table & Bell شركة محمود آند سنز تكنولوجيز (برايفت) ليمتد (Mahmood & Sons Technologies (Private) Limited)، وهي شركة مسجلة في باكستان (رقم SECP CUIN 0369490، والرقم الضريبي FBR NTN K733022، وتسجيل PSEB رقم Z-25-23860/26)، ومقرها المسجل: Double Flat, 2nd Floor, Satti Plaza, Gul Ahmed Block, Phase 4-C (C11-4), Ghauri Town, Islamabad, Pakistan. ويُقصد بكلمة \"نحن\" في هذه السياسة هذه الشركة.",
           "بالنسبة لمعلومات الضيوف، يحدد المطعم الذي تزوره سبب استخدامها وطريقته، وتعالجها Table & Bell نيابةً عن المطعم. أما معلومات مالكي المطاعم وحسابات الموظفين، فإن Table & Bell هي المسؤولة عنها.",
         ],
       },
@@ -203,7 +205,7 @@ export const PRIVACY: Record<Locale, LegalText> = {
         p: [
           "لا تُعرض معلومات الضيوف إلا لموظفي المطعم الذي تزوره. وتُحفظ معلومات كل مطعم منفصلة عن معلومات أي مطعم آخر.",
           "نستعين بمزوّدي خدمات موثوقين لتشغيل Table & Bell: Supabase (قاعدة البيانات وتسجيل الدخول)، وVercel (الاستضافة)، وResend (رسائل البريد الإلكتروني الآلية)، وZoho (البريد الإلكتروني للشركة)، وSafepay (مدفوعات الاشتراكات). ولا يجوز لهم معالجة المعلومات إلا لتقديم خدماتهم لنا، ويلتزمون بحمايتها.",
-          "يحتفظ مزوّدونا بالبيانات في مراكز بيانات آمنة تُدار باحترافية. وتتوفر تفاصيل أماكن حفظ البيانات عند الطلب.",
+          "يحتفظ مزوّدونا بالبيانات في مراكز بيانات آمنة تُدار باحترافية. وقد تُحفظ المعلومات وتُعالج في بلد غير بلدك؛ ونختار مزوّدين يحمونها بمستوى عالٍ، ولا ننقل البيانات الشخصية عبر الحدود إلا بما تسمح به أنظمة حماية البيانات المطبقة عليك. وتتوفر تفاصيل أماكن حفظ البيانات عند الطلب.",
           "يجوز لنا الإفصاح عن المعلومات إذا اقتضى النظام ذلك، أو لحماية سلامة الأشخاص أو أمن الخدمة.",
         ],
       },
@@ -258,6 +260,7 @@ export const PRIVACY: Record<Locale, LegalText> = {
         h: "ہم کون ہیں اور ہمارا کردار",
         p: [
           "Table & Bell (tableandbell.com) ایک سافٹ ویئر ہے جسے ریسٹورنٹ ڈیجیٹل ویٹنگ لسٹ چلانے، ٹیبل پر آرڈر لینے اور سروس سنبھالنے کے لیے استعمال کرتے ہیں۔",
+          "Table & Bell فراہم کرنے والی کمپنی محمود اینڈ سنز ٹیکنالوجیز (پرائیویٹ) لمیٹڈ (Mahmood & Sons Technologies (Private) Limited)، جو پاکستان میں رجسٹرڈ کمپنی ہے (SECP CUIN 0369490، FBR NTN K733022، PSEB رجسٹریشن Z-25-23860/26)، اور جس کا رجسٹرڈ دفتر Double Flat, 2nd Floor, Satti Plaza, Gul Ahmed Block, Phase 4-C (C11-4), Ghauri Town, Islamabad, Pakistan میں ہے۔ اس پالیسی میں \"ہم\" سے مراد یہی کمپنی ہے۔",
           "مہمانوں کی معلومات کے بارے میں، جس ریسٹورنٹ میں آپ جاتے ہیں وہی طے کرتا ہے کہ انہیں کیوں اور کیسے استعمال کیا جائے، اور Table & Bell ان پر ریسٹورنٹ کی جانب سے کام کرتا ہے۔ ریسٹورنٹ کے مالکان اور عملے کے اکاؤنٹس کی معلومات کی ذمہ داری Table & Bell پر ہے۔",
         ],
       },
@@ -303,7 +306,7 @@ export const PRIVACY: Record<Locale, LegalText> = {
         p: [
           "مہمانوں کی معلومات صرف اسی ریسٹورنٹ کے عملے کو دکھائی جاتی ہیں جہاں آپ جاتے ہیں۔ ہر ریسٹورنٹ کی معلومات دوسرے تمام ریسٹورنٹس سے الگ رکھی جاتی ہیں۔",
           "Table & Bell چلانے کے لیے ہم قابلِ اعتماد سروس فراہم کنندگان استعمال کرتے ہیں: Supabase (ڈیٹا بیس اور لاگ ان)، Vercel (ہوسٹنگ)، Resend (سسٹم ای میلز)، Zoho (کمپنی ای میل) اور Safepay (سبسکرپشن ادائیگیاں)۔ وہ معلومات صرف ہمیں اپنی سروس دینے کے لیے استعمال کر سکتے ہیں اور ان کی حفاظت کے پابند ہیں۔",
-          "ہمارے فراہم کنندگان ڈیٹا کو محفوظ اور پیشہ ورانہ طور پر چلائے جانے والے ڈیٹا سینٹرز میں رکھتے ہیں۔ ڈیٹا کہاں محفوظ ہے، اس کی تفصیلات درخواست پر دستیاب ہیں۔",
+          "ہمارے فراہم کنندگان ڈیٹا کو محفوظ اور پیشہ ورانہ طور پر چلائے جانے والے ڈیٹا سینٹرز میں رکھتے ہیں۔ معلومات آپ کے ملک کے علاوہ کسی اور ملک میں محفوظ اور پراسیس ہو سکتی ہیں؛ ہم ایسے فراہم کنندگان منتخب کرتے ہیں جو انہیں اعلیٰ معیار سے محفوظ رکھیں، اور ذاتی معلومات صرف اسی حد تک سرحد پار منتقل کرتے ہیں جتنی آپ پر لاگو ڈیٹا تحفظ کے قوانین اجازت دیں۔ ڈیٹا کہاں محفوظ ہے، اس کی تفصیلات درخواست پر دستیاب ہیں۔",
           "اگر قانون اس کا تقاضا کرے، یا لوگوں کی حفاظت یا سروس کی سیکیورٹی کے لیے ضروری ہو، تو ہم معلومات ظاہر کر سکتے ہیں۔",
         ],
       },
@@ -360,6 +363,7 @@ export const TERMS: Record<Locale, LegalText> = {
         h: "About these terms",
         p: [
           'These terms apply to restaurants that create a Table & Bell account ("you") and to everyone who uses Table & Bell pages, including guests. By creating an account or using the service, you agree to them.',
+          "Table & Bell is provided by Mahmood & Sons Technologies (Private) Limited, a company registered in Pakistan (SECP CUIN 0369490, FBR NTN K733022, PSEB registration Z-25-23860/26), with its registered office at Double Flat, 2nd Floor, Satti Plaza, Gul Ahmed Block, Phase 4-C (C11-4), Ghauri Town, Islamabad, Pakistan (\"we\", \"us\"). These terms are an agreement between you and that company.",
           "The person who creates the account confirms they are allowed to accept these terms for the restaurant.",
           "These terms are also available in Arabic and Urdu. If the versions differ, the English version applies.",
         ],
@@ -398,10 +402,11 @@ export const TERMS: Record<Locale, LegalText> = {
       {
         h: "Plans, trials and billing",
         list: [
-          "The Free plan has usage limits shown on the pricing page, including a monthly number of buzzer alerts and staff seats.",
-          "New restaurants may receive a free Pro trial. When it ends, the account continues on the Free plan unless you subscribe.",
-          "Paid plans are billed in advance each month through our payment provider. Prices are shown on the pricing page and may include or exclude taxes as stated there.",
-          "You can cancel at any time. Cancellation takes effect at the end of the current paid month, and the account then moves to the Free plan. Fees already paid are not refunded unless the law requires it.",
+          "There is no free plan. Table & Bell has two paid plans, Starter and Pro, with the same features; they differ only in how many staff can log in. Prices are shown on the pricing page.",
+          "Every new restaurant gets a 15-day free trial with every feature. No card is needed to start the trial.",
+          "If no plan is active when the trial ends, the account stays fully usable for 3 more days and we show a warning. After that the account becomes read-only: you can still view your data, print past receipts, export reports and buy a plan, but guests cannot join the waiting list or order, and staff cannot seat guests, take orders or edit the menu. Buying a plan restores full use straight away. Nothing is deleted because the account is read-only.",
+          "Paid plans are billed in advance each month in Pakistani rupees (PKR). Amounts in other currencies are shown only as a guide. Prices may include or exclude taxes as stated on the pricing page or invoice.",
+          "You can cancel at any time. Cancellation takes effect at the end of the current paid month, and the account then becomes read-only as described above. Fees already paid are not refunded unless the law requires it.",
           "We will give at least 30 days' notice by email before changing the price of an existing subscription.",
         ],
       },
@@ -437,7 +442,7 @@ export const TERMS: Record<Locale, LegalText> = {
       {
         h: "Governing law",
         p: [
-          "Table & Bell is owned and operated from Pakistan. These terms are governed by the laws of Pakistan, and the courts of Pakistan have jurisdiction over any dispute about them.",
+          "Table & Bell is owned and operated by Mahmood & Sons Technologies (Private) Limited in Pakistan. These terms are governed by the laws of Pakistan, and the courts of Pakistan have jurisdiction over any dispute about them.",
           "If you are a consumer, this does not take away any protection you have under the laws of the country where you live.",
         ],
       },
@@ -499,10 +504,11 @@ export const TERMS: Record<Locale, LegalText> = {
       {
         h: "الخطط والفترات التجريبية والفوترة",
         list: [
-          "للخطة المجانية حدود استخدام موضحة في صفحة الأسعار، منها عدد شهري من تنبيهات الجرس وعدد مقاعد الموظفين.",
-          "قد تحصل المطاعم الجديدة على فترة تجريبية مجانية لخطة Pro. وعند انتهائها، يستمر الحساب على الخطة المجانية ما لم تشترك.",
+          "لا توجد خطة مجانية. لدى Table & Bell خطتان مدفوعتان، الأساسية وبرو، بالميزات نفسها، ويختلفان فقط في عدد الموظفين الذين يمكنهم الدخول. الأسعار موضحة في صفحة الأسعار.",
+          "يحصل كل مطعم جديد على فترة تجريبية مجانية لمدة 15 يومًا بكل الميزات، دون الحاجة إلى بطاقة دفع.",
+          "إذا لم تكن هناك خطة فعالة عند انتهاء الفترة التجريبية، يبقى الحساب قابلاً للاستخدام الكامل 3 أيام إضافية مع تنبيه. بعد ذلك يصبح الحساب للقراءة فقط: يمكنك عرض بياناتك وطباعة الإيصالات السابقة وتصدير التقارير وشراء خطة، لكن لا يمكن للضيوف الانضمام إلى قائمة الانتظار أو الطلب، ولا يمكن للموظفين إجلاس الضيوف أو أخذ الطلبات أو تعديل القائمة. شراء خطة يعيد الاستخدام الكامل فورًا، ولا يُحذف شيء بسبب وضع القراءة فقط.",
           "تُفوتر الخطط المدفوعة مقدماً كل شهر عبر مزوّد خدمة الدفع لدينا. وتظهر الأسعار في صفحة الأسعار، وقد تشمل الضرائب أو لا تشملها وفق ما هو موضح هناك.",
-          "يمكنك الإلغاء في أي وقت. ويسري الإلغاء في نهاية الشهر المدفوع الحالي، ثم ينتقل الحساب إلى الخطة المجانية. ولا تُسترد الرسوم المدفوعة ما لم يلزم النظام بذلك.",
+          "يمكنك الإلغاء في أي وقت. ويسري الإلغاء في نهاية الشهر المدفوع الحالي، ثم يصبح الحساب للقراءة فقط كما هو موضح أعلاه. ولا تُسترد الرسوم المدفوعة ما لم يلزم النظام بذلك.",
           "سنرسل إشعاراً بالبريد الإلكتروني قبل 30 يوماً على الأقل من تغيير سعر أي اشتراك قائم.",
         ],
       },
@@ -538,7 +544,7 @@ export const TERMS: Record<Locale, LegalText> = {
       {
         h: "القانون الواجب التطبيق",
         p: [
-          "Table & Bell مملوكة وتُدار من باكستان. وتخضع هذه الشروط لقوانين باكستان، وتختص محاكم باكستان بالنظر في أي نزاع يتعلق بها.",
+          "تقدّم خدمة Table & Bell شركة محمود آند سنز تكنولوجيز (برايفت) ليمتد (Mahmood & Sons Technologies (Private) Limited)، وهي شركة مسجلة في باكستان (رقم SECP CUIN 0369490، والرقم الضريبي FBR NTN K733022، وتسجيل PSEB رقم Z-25-23860/26)، ومقرها المسجل: Double Flat, 2nd Floor, Satti Plaza, Gul Ahmed Block, Phase 4-C (C11-4), Ghauri Town, Islamabad, Pakistan، وتُدار من باكستان. وتخضع هذه الشروط لقوانين باكستان، وتختص محاكم باكستان بالنظر في أي نزاع يتعلق بها.",
           "إذا كنت مستهلكاً، فإن ذلك لا يسلبك أي حماية تتمتع بها بموجب أنظمة الدولة التي تقيم فيها.",
         ],
       },
@@ -600,10 +606,11 @@ export const TERMS: Record<Locale, LegalText> = {
       {
         h: "پلانز، ٹرائل اور بلنگ",
         list: [
-          "مفت پلان کی استعمال کی حدود قیمتوں کے صفحے پر دکھائی گئی ہیں، جن میں ماہانہ بزر الرٹس کی تعداد اور عملے کی سیٹوں کی تعداد شامل ہے۔",
-          "نئے ریسٹورنٹس کو Pro کا مفت ٹرائل مل سکتا ہے۔ ٹرائل ختم ہونے پر اکاؤنٹ مفت پلان پر جاری رہتا ہے، جب تک آپ سبسکرائب نہ کریں۔",
+          "کوئی مفت پلان نہیں ہے۔ Table & Bell کے دو بامعاوضہ پلان ہیں، اسٹارٹر اور پرو، جن میں ایک جیسے فیچرز ہیں؛ فرق صرف یہ ہے کہ کتنے اسٹاف لاگ اِن کر سکتے ہیں۔ قیمتیں قیمتوں کے صفحے پر دکھائی گئی ہیں۔",
+          "ہر نئے ریسٹورنٹ کو تمام فیچرز کے ساتھ 15 دن کا مفت ٹرائل ملتا ہے۔ ٹرائل شروع کرنے کے لیے کارڈ کی ضرورت نہیں۔",
+          "اگر ٹرائل ختم ہونے پر کوئی پلان فعال نہ ہو تو اکاؤنٹ مزید 3 دن مکمل طور پر قابلِ استعمال رہتا ہے اور ہم انتباہ دکھاتے ہیں۔ اس کے بعد اکاؤنٹ صرف دیکھنے کے لیے (read-only) ہو جاتا ہے: آپ اپنا ڈیٹا دیکھ سکتے ہیں، پرانی رسیدیں پرنٹ کر سکتے ہیں، رپورٹس ایکسپورٹ کر سکتے ہیں اور پلان خرید سکتے ہیں، لیکن مہمان ویٹنگ لسٹ میں شامل نہیں ہو سکتے یا آرڈر نہیں دے سکتے، اور اسٹاف مہمانوں کو بٹھا نہیں سکتے، آرڈر نہیں لے سکتے یا مینو میں تبدیلی نہیں کر سکتے۔ پلان خریدتے ہی سب کچھ فوراً بحال ہو جاتا ہے۔ read-only ہونے کی وجہ سے کچھ بھی حذف نہیں ہوتا۔",
           "بامعاوضہ پلانز کا بل ہر ماہ پیشگی ہمارے پیمنٹ فراہم کنندہ کے ذریعے بنتا ہے۔ قیمتیں قیمتوں کے صفحے پر دکھائی گئی ہیں اور وہاں بیان کے مطابق ٹیکس سمیت یا ٹیکس کے بغیر ہو سکتی ہیں۔",
-          "آپ کسی بھی وقت منسوخ کر سکتے ہیں۔ منسوخی موجودہ ادا شدہ ماہ کے اختتام پر مؤثر ہوتی ہے، اور پھر اکاؤنٹ مفت پلان پر منتقل ہو جاتا ہے۔ پہلے سے ادا شدہ فیس واپس نہیں کی جاتی، سوائے اس کے کہ قانون اس کا تقاضا کرے۔",
+          "آپ کسی بھی وقت منسوخ کر سکتے ہیں۔ منسوخی موجودہ ادا شدہ ماہ کے اختتام پر مؤثر ہوتی ہے، اور پھر اکاؤنٹ اوپر بیان کردہ طریقے سے read-only ہو جاتا ہے۔ پہلے سے ادا شدہ فیس واپس نہیں کی جاتی، سوائے اس کے کہ قانون اس کا تقاضا کرے۔",
           "کسی موجودہ سبسکرپشن کی قیمت تبدیل کرنے سے کم از کم 30 دن پہلے ہم ای میل کے ذریعے اطلاع دیں گے۔",
         ],
       },
@@ -639,7 +646,7 @@ export const TERMS: Record<Locale, LegalText> = {
       {
         h: "نافذ العمل قانون",
         p: [
-          "Table & Bell پاکستان سے ملکیت اور انتظام رکھتا ہے۔ یہ شرائط پاکستان کے قوانین کے تابع ہیں، اور ان سے متعلق کسی بھی تنازعے پر پاکستان کی عدالتوں کو دائرہ اختیار حاصل ہے۔",
+          "Table & Bell فراہم کرنے والی کمپنی محمود اینڈ سنز ٹیکنالوجیز (پرائیویٹ) لمیٹڈ (Mahmood & Sons Technologies (Private) Limited)، جو پاکستان میں رجسٹرڈ کمپنی ہے (SECP CUIN 0369490، FBR NTN K733022، PSEB رجسٹریشن Z-25-23860/26)، اور جس کا رجسٹرڈ دفتر Double Flat, 2nd Floor, Satti Plaza, Gul Ahmed Block, Phase 4-C (C11-4), Ghauri Town, Islamabad, Pakistan میں ہے، اور اس کا انتظام پاکستان سے ہوتا ہے۔ یہ شرائط پاکستان کے قوانین کے تابع ہیں، اور ان سے متعلق کسی بھی تنازعے پر پاکستان کی عدالتوں کو دائرہ اختیار حاصل ہے۔",
           "اگر آپ صارف ہیں تو یہ شق آپ سے وہ کوئی تحفظ نہیں چھینتی جو آپ کو اپنے ملک کے قوانین کے تحت حاصل ہے۔",
         ],
       },
