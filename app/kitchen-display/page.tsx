@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 /** The kitchen tablet's tab shows the restaurant, not Table & Bell (except on the demo). */
 export async function generateMetadata(): Promise<Metadata> {
   const d = await getDevice();
-  return d ? restaurantMetadata(toPublic(d.restaurant), "Kitchen display") : { robots: { index: false, follow: false } };
+  return d ? restaurantMetadata(toPublic(d.restaurant), "Kitchen display") : { title: "Kitchen display", robots: { index: false, follow: false } };
 }
 
 /** Locked kitchen display: tickets, Ready, Out of stock. Nothing else is reachable from here. */

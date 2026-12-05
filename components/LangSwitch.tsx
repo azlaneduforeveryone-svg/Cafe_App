@@ -23,7 +23,15 @@ export function LangSwitch({ current, cookie, tone = "dark" }: { current: Locale
           aria-pressed={l === current}
           onClick={() => {
             setLangCookie(cookie, l);
-            router.refresh();
+            // A ?lang= address (shared or from search) would override the cookie, so update it too.
+            const url = new URL(window.location.href);
+            if (url.searchParams.has("lang")) {
+              if (l === "en") url.searchParams.delete("lang");
+              else url.searchParams.set("lang", l);
+              router.replace(url.pathname + url.search + url.hash);
+            } else {
+              router.refresh();
+            }
           }}
           className={`px-2.5 py-1 rounded-md transition-all ${
             l === current

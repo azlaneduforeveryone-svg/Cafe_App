@@ -229,7 +229,7 @@ export function BillingView(p: BillingProps) {
                 <p>
                   <span className="text-3xl font-semibold ltr tabular-nums">{money(pl.price, pl.currency)}</span>
                   <span className="text-sm text-stone-500 ms-1">{t.billPerMonth}</span>
-                  {pl.approx && <span className="block text-xs text-stone-500 ltr mt-0.5">{pl.approx}</span>}
+                  {pl.approx && <span className="block text-sm font-semibold text-ink ltr mt-0.5">{pl.approx}</span>}
                 </p>
                 {showSubscribe && !waiting && p.isOwner && p.canPayOnline && pl.canCheckout && !current && (
                   <div className="mt-auto space-y-1.5">

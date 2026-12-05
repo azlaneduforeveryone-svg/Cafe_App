@@ -2,6 +2,9 @@ import { AuthShell } from "@/components/AuthShell";
 import { ForgotForm } from "@/components/PasswordForms";
 import { dict } from "@/lib/i18n";
 import { hostLocale } from "@/lib/locale";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Forgot password", robots: { index: false, follow: false } };
 
 export default async function ForgotPasswordPage() {
   const locale = await hostLocale();

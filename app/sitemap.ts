@@ -4,22 +4,17 @@ const SITE = "https://tableandbell.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  // Each legal page in English, Arabic and Urdu, each listing the other two.
-  const legal = (path: string): MetadataRoute.Sitemap => {
-    const languages = { en: `${SITE}${path}`, ar: `${SITE}${path}?lang=ar`, ur: `${SITE}${path}?lang=ur` };
-    return Object.values(languages).map((url) => ({
-      url,
-      lastModified: now,
-      changeFrequency: "yearly" as const,
-      priority: 0.3,
-      alternates: { languages },
-    }));
+  // Each public page in English, Arabic and Urdu, each listing the other two.
+  const inAll = (path: string, changeFrequency: "weekly" | "monthly" | "yearly", priority: number): MetadataRoute.Sitemap => {
+    const sep = path.includes("?") ? "&" : "?";
+    const languages = { en: `${SITE}${path}`, ar: `${SITE}${path}${sep}lang=ar`, ur: `${SITE}${path}${sep}lang=ur` };
+    return Object.values(languages).map((url) => ({ url, lastModified: now, changeFrequency, priority, alternates: { languages } }));
   };
   return [
-    { url: `${SITE}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
-    { url: `${SITE}/pricing`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    ...inAll("/", "weekly", 1),
+    ...inAll("/pricing", "monthly", 0.8),
     { url: `${SITE}/signup`, lastModified: now, changeFrequency: "yearly", priority: 0.5 },
-    ...legal("/privacy"),
-    ...legal("/terms"),
+    ...inAll("/privacy", "yearly", 0.3),
+    ...inAll("/terms", "yearly", 0.3),
   ];
 }

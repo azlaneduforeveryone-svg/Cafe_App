@@ -3,6 +3,9 @@ import { SearchX } from "lucide-react";
 import { LocaleRoot } from "@/components/LocaleRoot";
 import { dict } from "@/lib/i18n";
 import { hostLocale } from "@/lib/locale";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Page not found", robots: { index: false, follow: false } };
 
 export default async function NotFound() {
   const locale = await hostLocale();

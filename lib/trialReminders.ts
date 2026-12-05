@@ -114,7 +114,7 @@ async function planPrices(): Promise<Prices> {
 
 function compose(step: Step, r: Row, now: number, prices: Prices) {
   const one = (pkr: number) => `${money(pkr, "PKR")}${r.country === "PK" ? "" : ` (${approxText(pkr)})`}`;
-  const price = `${one(prices.starter)} (Starter, owner + 5 staff) or ${one(prices.business)} (Business, owner + 20 staff)`;
+  const price = `${one(prices.starter)} (Starter, owner + 5 staff) or ${one(prices.business)} (Pro, owner + 20 staff)`;
   // Point owners to card checkout only when it takes real payments (not Safepay's test mode).
   const online = canPayOnline(r.country);
   const ends = new Date(r.trial_ends_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: r.country === "SA" ? "Asia/Riyadh" : "Asia/Karachi" });

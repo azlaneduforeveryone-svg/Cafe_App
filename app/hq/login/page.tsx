@@ -38,6 +38,7 @@ export default async function HqLoginPage({ searchParams }: { searchParams: Prom
             t={t}
             defaultCountry="PK"
             next="/hq"
+            hideSignupLink
             initialError={error === "invalid" ? t.errInvalid : error === "rate_limited" ? t.errRateLimit : error === "link" ? t.errLink : undefined}
             initialStep={step === "code" ? "code" : undefined}
           />

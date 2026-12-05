@@ -28,7 +28,7 @@ export const GRACE_DAYS = 3;
 export const PLAN_DESCRIPTION = "Table & Bell Pro, monthly";
 /** Invoice line for a plan (Phase 15a). */
 export const planDescription = (code: PlanCode, months = 1) =>
-  `Table & Bell ${code === "starter" ? "Starter" : "Business"}, ${months === 1 ? "monthly" : `${months} months`}`;
+  `Table & Bell ${code === "starter" ? "Starter" : "Pro"}, ${months === 1 ? "monthly" : `${months} months`}`;
 
 /**
  * The tax on a new invoice: HQ's default sales tax code for the restaurant's country (Phase 11b);
