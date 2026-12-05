@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, Check, Clock, Globe, MessageCircle, QrCode, Smartphone, Sparkles, Timer, Users } from "lucide-react";
+import { Bell, Check, Clock, Globe, Mail, MessageCircle, QrCode, Smartphone, Sparkles, Timer, Users } from "lucide-react";
 import { Brand } from "@/components/Brand";
 import { BrandIntro } from "@/components/BrandIntro";
 import { LangSwitch } from "@/components/LangSwitch";
@@ -10,7 +10,7 @@ import { dict, isLocale } from "@/lib/i18n";
 import { HOST_COOKIE, hostLocale } from "@/lib/locale";
 import { getRestaurantBySlug } from "@/lib/queue";
 import { ContactEmails } from "@/components/ContactEmails";
-import { salesContact } from "@/lib/contact";
+import { COMPANY_EMAILS, salesContact } from "@/lib/contact";
 import { DEMO_SLUG } from "@/lib/demo";
 import { LegalLinks } from "@/components/LegalLinks";
 import { CompanyInfo } from "@/components/CompanyInfo";
@@ -66,6 +66,8 @@ export default async function Landing({ searchParams }: { searchParams: Search }
   const hasDemo = (await getRestaurantBySlug(DEMO_SLUG).catch(() => null)) !== null;
   const contact = salesContact();
   const waDemo = contact.whatsapp ? `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(fmt(t.demoWaMsg, { brand: t.brand }))}` : null;
+  // No WhatsApp number configured: "Book a demo" opens an email to sales instead of disappearing (QA retest 5 Dec: R4).
+  const mailDemo = `mailto:${COMPANY_EMAILS.sales}?subject=${encodeURIComponent(fmt(t.demoWaMsg, { brand: t.brand }))}`;
 
   const steps = [
     { Icon: QrCode, title: t.how1Title, body: t.how1Body },
@@ -124,7 +126,7 @@ export default async function Landing({ searchParams }: { searchParams: Search }
               <QrCode className="w-3.5 h-3.5" aria-hidden />
               {t.heroBadge}
             </span>
-            <h1 className="display text-3xl sm:text-5xl font-bold leading-tight text-ink">{t.heroTitle}</h1>
+            <h1 className="display text-3xl sm:text-5xl font-bold leading-tight text-ink text-balance">{t.heroTitle}</h1>
             <p className="text-stone-600 text-base sm:text-lg max-w-xl">{t.heroSub}</p>
             <div className="flex flex-wrap gap-3">
               <Link
@@ -133,17 +135,14 @@ export default async function Landing({ searchParams }: { searchParams: Search }
               >
                 {t.ctaStart}
               </Link>
-              {waDemo && (
-                <a
-                  href={waDemo}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-[#128c4b] hover:bg-[#0f7a41] text-white font-extrabold text-sm"
-                >
-                  <MessageCircle className="w-4 h-4" aria-hidden />
-                  {t.ctaBookDemo}
-                </a>
-              )}
+              <a
+                href={waDemo ?? mailDemo}
+                {...(waDemo ? { target: "_blank", rel: "noreferrer" } : {})}
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-[#128c4b] hover:bg-[#0f7a41] text-white font-extrabold text-sm"
+              >
+                {waDemo ? <MessageCircle className="w-4 h-4" aria-hidden /> : <Mail className="w-4 h-4" aria-hidden />}
+                {t.ctaBookDemo}
+              </a>
               {hasDemo && (
                 <Link
                   href={`/r/${DEMO_SLUG}`}

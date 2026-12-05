@@ -16,6 +16,7 @@ import { paymentsLive } from "@/lib/billing";
 import type { Country } from "@/lib/types";
 import { LegalLinks } from "@/components/LegalLinks";
 import { CompanyInfo } from "@/components/CompanyInfo";
+import { COMPANY_EMAILS } from "@/lib/contact";
 import { isLocale } from "@/lib/i18n";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
@@ -117,9 +118,19 @@ export default async function PricingPage({ searchParams }: { searchParams: Sear
                 </p>
                 <div className="mt-auto">
                   {ctx ? (
-                    <Link href="/dashboard/billing" className={`block w-full py-3 rounded-xl text-white text-sm font-semibold text-center transition-colors ${pl.code === "business" ? "bg-ember hover:bg-ember-dark" : "bg-ink hover:bg-ink-2"}`}>
-                      {fmt(t.buyPlan, { plan: name })}
-                    </Link>
+                    live ? (
+                      <Link href="/dashboard/billing" className={`block w-full py-3 rounded-xl text-white text-sm font-semibold text-center transition-colors ${pl.code === "business" ? "bg-ember hover:bg-ember-dark" : "bg-ink hover:bg-ink-2"}`}>
+                        {fmt(t.buyPlan, { plan: name })}
+                      </Link>
+                    ) : (
+                      // No card checkout yet: "Buy" asks sales for a bank transfer invoice instead of a dead end (QA retest 5 Dec: R5).
+                      <a
+                        href={`mailto:${COMPANY_EMAILS.sales}?subject=${encodeURIComponent(`${fmt(t.buyPlan, { plan: name })}: ${ctx.restaurant.name}`)}`}
+                        className={`block w-full py-3 rounded-xl text-white text-sm font-semibold text-center transition-colors ${pl.code === "business" ? "bg-ember hover:bg-ember-dark" : "bg-ink hover:bg-ink-2"}`}
+                      >
+                        {fmt(t.buyPlan, { plan: name })}
+                      </a>
+                    )
                   ) : (
                     <>
                       {/* A new visitor needs an account first: signup starts the trial, then they buy from Billing. */}

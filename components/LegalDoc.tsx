@@ -19,9 +19,8 @@ export function LegalDoc({ doc, locale, path }: { doc: LegalText; locale: Locale
     <LocaleRoot locale={locale} className="bg-cream">
       <header className="bg-ink">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-          <Link href="/" aria-label="Table & Bell">
-            <Brand name="Table & Bell" />
-          </Link>
+          {/* Brand is already a link to "/": wrapping it in another <a> broke hydration (QA retest 5 Dec: R2). */}
+          <Brand name="Table & Bell" />
           <nav dir="ltr" aria-label={ui.language} className="flex items-center p-0.5 rounded-lg border bg-ink-2 border-stone-700 text-xs font-bold">
             {LOCALES.map((l) => (
               <Link
